@@ -1078,7 +1078,8 @@
                 "nameIncludes": [
                   "วานร"
                 ],
-                "costMax": 4
+                "costMax": 4,
+                "type": "Avatar"
               },
               "dest": "avatar",
               "paidCost": false,

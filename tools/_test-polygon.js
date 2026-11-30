@@ -79,10 +79,13 @@ test('ลูเซเน่: POWER +2 เมื่อมีโพลีกอน
   assert(E.nameMatches(st.inst[ln], 'จอมเวทย์'), 'นับเป็นจอมเวทย์');
 });
 
-test('โฮคุ: POWER +1 เมื่อมี Avatar ใบอื่น · นับเป็นสัตว์', () => {
-  const st = mk({ 'BT09-007': 1, 'BT09-006': 1 });
+test('โฮคุ: POWER +1 เมื่อมีโพลิกอนใบอื่นฝ่ายเรา · นับเป็นสัตว์', () => {
+  const st = mk({ 'BT09-007': 1, 'BT09-006': 1, 'SD01-003': 1 }, { 'SD01-003': 1 });
   const h = find(st, 'BT09-007'); put(st, h, 'A.avatar');
   assert.strictEqual(E.effPower(st, h), 4);
+  put(st, find(st, 'SD01-003'), 'A.avatar');
+  put(st, find(st, 'SD01-003', 'B'), 'B.avatar');
+  assert.strictEqual(E.effPower(st, h), 4, 'Avatar อื่นที่ไม่ใช่โพลิกอน (ทั้งสองฝ่าย) ไม่บวก');
   const lu = find(st, 'BT09-006'); put(st, lu, 'A.avatar');
   assert.strictEqual(E.effPower(st, h), 5);
   assert(E.cardSymbols(st, h).includes('สัตว์'));

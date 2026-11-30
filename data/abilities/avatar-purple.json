@@ -4531,7 +4531,7 @@
                 ]
               },
               "dest": "hand",
-              "restTo": "bottom",
+              "restTo": "choose",
               "thenIfFound": [
                 {
                   "op": "modifyPower",

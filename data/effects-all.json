@@ -6941,7 +6941,8 @@
                 "nameIncludes": [
                   "วานร"
                 ],
-                "costMax": 4
+                "costMax": 4,
+                "type": "Avatar"
               },
               "dest": "avatar",
               "paidCost": false,
@@ -13479,10 +13480,23 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyedInBattleBySelf",
-            "if": "otherOwnAvatarNameIncludes:วานร"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "allowOwnBattlePhase": true,
+          "requireBattleKillThisTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "วานร"
+                ]
+              },
+              "excludeSelf": true
+            }
+          },
+          "condLabel": "ต้องมี \"วานร\" ใบอื่นบน Avatar Zone",
           "cost": [
             {
               "op": "discard",
@@ -13492,12 +13506,13 @@
           ],
           "actions": [
             {
-              "op": "untapSelf"
+              "op": "untap",
+              "target": "self"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทำลายศัตรูจากการต่อสู้สำเร็จ (มีวานรอื่น) ทิ้งมือ 1 เปลี่ยนเป็นตื่น"
     },
     {
@@ -14607,7 +14622,10 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
-          "requireOtherAvatar": true,
+          "requireOwnOtherNameIncludes": [
+            "โพลิกอน",
+            "โพลีกอน"
+          ],
           "actions": [
             {
               "op": "modifyPower",
@@ -17227,26 +17245,21 @@
       "name": "ไอ้นัท - คนบ้าจั่ว",
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "declareAttack",
+            "if": "source==self"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "bounce",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "costMax": 3,
-                "count": 1
-              }
+              "op": "draw",
+              "count": 1
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เด้ง Avatar ศัตรู Cost <= 3 กลับขึ้นมือ"
     },
     {
@@ -19567,19 +19580,39 @@
       "name": "ไอ้นัท คนข้ามเวลา",
       "abilities": [
         {
-          "keyword": "คำสั่งเสีย",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyed"
+            "on": "activated"
           },
+          "oncePerTurn": true,
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"ไอ้นัท\" ใบอื่นในนรก",
           "actions": [
             {
-              "op": "draw",
-              "count": 1
+              "op": "hellPick",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              },
+              "dest": "attachSelf"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "คำสั่งเสีย : จั่วการ์ด 1 ใบ"
     },
     {
@@ -19598,19 +19631,25 @@
               "filter": {
                 "nameIncludes": [
                   "ไอ้นัท"
-                ]
+                ],
+                "type": "Avatar"
               },
-              "dest": "attachToSelf"
+              "dest": "attachSelf"
             }
           ]
         },
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "enemyActivateAbility",
-            "if": "onlyTalingchanAvatarsOnField"
+            "on": "enemyActivateAbility"
           },
+          "fromField": true,
           "oncePerTurn": true,
+          "fieldOnlyNameIncludes": [
+            "อัศวินตลิ่งชัน",
+            "เซอร์นัท",
+            "ไอ้นัท"
+          ],
           "cost": [
             {
               "op": "exileAttachedCards",
@@ -19643,7 +19682,8 @@
         }
       ],
       "parseStatus": "auto",
-      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม"
+      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม",
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
     },
     {
       "code": "BT11-004",
@@ -19864,7 +19904,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "lostOnLeave": true
             }
           ]
         }
@@ -21678,6 +21719,18 @@
           "trigger": {
             "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท",
+                  "เซอร์นัท"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ไอ้นัท\" หรือ \"เซอร์นัท\" บน Avatar Zone เรา",
           "actions": [
             {
               "op": "summonKnightTalingchanFromHellAndDrawIfChachaMemmi"
@@ -23773,7 +23826,7 @@
                 "symbol": "ต่างชาติ"
               },
               "dest": "hand",
-              "restTo": "bottom"
+              "restTo": "choose"
             }
           ]
         }
@@ -24165,7 +24218,7 @@
                 ]
               },
               "dest": "hand",
-              "restTo": "bottom",
+              "restTo": "choose",
               "thenIfFound": [
                 {
                   "op": "modifyPower",
@@ -47556,8 +47609,14 @@
           },
           "actions": [
             {
-              "op": "destroyEnemyAvatar",
-              "count": 1
+              "op": "chooseDestroy",
+              "side": "enemy",
+              "zones": [
+                "avatar"
+              ],
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         }

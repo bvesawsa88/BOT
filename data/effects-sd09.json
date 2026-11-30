@@ -449,8 +449,14 @@
           },
           "actions": [
             {
-              "op": "destroyEnemyAvatar",
-              "count": 1
+              "op": "chooseDestroy",
+              "side": "enemy",
+              "zones": [
+                "avatar"
+              ],
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         }

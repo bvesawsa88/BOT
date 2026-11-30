@@ -29,19 +29,39 @@
       "name": "ไอ้นัท คนข้ามเวลา",
       "abilities": [
         {
-          "keyword": "คำสั่งเสีย",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyed"
+            "on": "activated"
           },
+          "oncePerTurn": true,
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"ไอ้นัท\" ใบอื่นในนรก",
           "actions": [
             {
-              "op": "draw",
-              "count": 1
+              "op": "hellPick",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              },
+              "dest": "attachSelf"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "คำสั่งเสีย : จั่วการ์ด 1 ใบ"
     },
     {
@@ -60,19 +80,25 @@
               "filter": {
                 "nameIncludes": [
                   "ไอ้นัท"
-                ]
+                ],
+                "type": "Avatar"
               },
-              "dest": "attachToSelf"
+              "dest": "attachSelf"
             }
           ]
         },
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "enemyActivateAbility",
-            "if": "onlyTalingchanAvatarsOnField"
+            "on": "enemyActivateAbility"
           },
+          "fromField": true,
           "oncePerTurn": true,
+          "fieldOnlyNameIncludes": [
+            "อัศวินตลิ่งชัน",
+            "เซอร์นัท",
+            "ไอ้นัท"
+          ],
           "cost": [
             {
               "op": "exileAttachedCards",
@@ -105,7 +131,8 @@
         }
       ],
       "parseStatus": "auto",
-      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม"
+      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม",
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
     },
     {
       "code": "BT11-004",
@@ -326,7 +353,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "lostOnLeave": true
             }
           ]
         }
@@ -2140,6 +2168,18 @@
           "trigger": {
             "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท",
+                  "เซอร์นัท"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ไอ้นัท\" หรือ \"เซอร์นัท\" บน Avatar Zone เรา",
           "actions": [
             {
               "op": "summonKnightTalingchanFromHellAndDrawIfChachaMemmi"

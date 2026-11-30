@@ -199,7 +199,10 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
-          "requireOtherAvatar": true,
+          "requireOwnOtherNameIncludes": [
+            "โพลิกอน",
+            "โพลีกอน"
+          ],
           "actions": [
             {
               "op": "modifyPower",

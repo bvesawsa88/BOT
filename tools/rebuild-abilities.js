@@ -19,7 +19,7 @@ const COLOR_TH = { red: 'แดง', blue: 'ฟ้า', purple: 'ม่วง', 
 
 const META_KEYS = [
   'deckActivateFirstMain', 'summonOnlyByNameIncludes', 'immuneOppAbilityDestroy', 'controlImmuneIf', 'deckGemForSelf', 'extraNormalMagicName', 'sendSelfToHellIf', 'protectReplaceCombatOnly', 'costDeltaIf', 'ownHandCostAura', 'destroyReplaceAttachFromHell', 'summonWhenScoutedBySymbol', 'scoutBonusForNames', 'hellGemForSummon', 'hellGemWhenPaid', 'ignoreNegativePowerIfHostNameIncludes', 'ignorePowerBuffsExceptAttachedName', 'cannotAttackUnlessAttachedName', 'immuneOppMagicIfOwnSymbolOther', 'noHostPowerText', 'uniqueMagicMax', 'returnToDeckOnHostDestroy', 'countsAsAvatarWhileAttached', 'controlImmuneOwnAvatarsIf', 'lifeHitsWhenDirectAttack', 'hostImmuneSymbol',
-  'noPaidSummon', 'noHandSummon', 'milledOptional', 'millBonusExtra', 'millBonusExceptSelf',
+  'noPaidSummon', 'noHandSummon', 'inheritAttachedAbilitiesNameIncludes', 'milledOptional', 'millBonusExtra', 'millBonusExceptSelf',
   'halvePrintedInsteadDestroy', 'forceAllAvatarSymbol', 'nameAliases', 'sacrificeSummon',
   'freeSummonIf', 'uniqueOnField', 'exactGemPay', 'allColors', 'blockLifeUnreveal',
   'grantKeywordAura', 'grantKeywordIfAllyNameIncludes', 'grantKeywordIfLandNameIncludes',

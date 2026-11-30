@@ -1022,7 +1022,7 @@
                 "symbol": "ต่างชาติ"
               },
               "dest": "hand",
-              "restTo": "bottom"
+              "restTo": "choose"
             }
           ]
         }

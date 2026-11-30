@@ -75,12 +75,17 @@ function tick(st, seed) {
   ok(e && (e.extraSymbols || []).includes('สัตว์'), 'hoku extra symbol animal');
 }
 
-/* 2) มี Avatar ใบอื่น → POWER +1 */
+/* 2) +1 เฉพาะเมื่อมี "โพลิกอน" ใบอื่นบน Avatar Zone ฝ่ายเรา — Avatar อื่น / โพลิกอนฝั่งศัตรู ไม่นับ */
 {
   const st = emptyState();
   const hoku = put(st, 'A.avatar', 'BT09-007');
   put(st, 'B.avatar', 'SD01-003');
-  ok(BoT.effPower(st, hoku) === 5, 'hoku +1 with other avatar: ' + BoT.effPower(st, hoku));
+  put(st, 'A.avatar', 'SD01-003');
+  ok(BoT.effPower(st, hoku) === 4, 'hoku no bonus from non-polygon avatars: ' + BoT.effPower(st, hoku));
+  put(st, 'B.avatar', 'BT09-006');
+  ok(BoT.effPower(st, hoku) === 4, 'hoku no bonus from enemy polygon: ' + BoT.effPower(st, hoku));
+  put(st, 'A.avatar', 'BT09-006');
+  ok(BoT.effPower(st, hoku) === 5, 'hoku +1 with own other polygon: ' + BoT.effPower(st, hoku));
 }
 
 /* 3) ศัตรูต้องโจมตีโฮคุ */

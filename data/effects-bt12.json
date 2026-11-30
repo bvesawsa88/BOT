@@ -1415,7 +1415,7 @@
                 "symbol": "ต่างชาติ"
               },
               "dest": "hand",
-              "restTo": "bottom"
+              "restTo": "choose"
             }
           ]
         }
@@ -1807,7 +1807,7 @@
                 ]
               },
               "dest": "hand",
-              "restTo": "bottom",
+              "restTo": "choose",
               "thenIfFound": [
                 {
                   "op": "modifyPower",

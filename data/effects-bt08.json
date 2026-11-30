@@ -1378,10 +1378,23 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyedInBattleBySelf",
-            "if": "otherOwnAvatarNameIncludes:วานร"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "allowOwnBattlePhase": true,
+          "requireBattleKillThisTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "วานร"
+                ]
+              },
+              "excludeSelf": true
+            }
+          },
+          "condLabel": "ต้องมี \"วานร\" ใบอื่นบน Avatar Zone",
           "cost": [
             {
               "op": "discard",
@@ -1391,12 +1404,13 @@
           ],
           "actions": [
             {
-              "op": "untapSelf"
+              "op": "untap",
+              "target": "self"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ปีศาจวานร",
       "note": "ทำลายศัตรูจากการต่อสู้สำเร็จ (มีวานรอื่น) ทิ้งมือ 1 เปลี่ยนเป็นตื่น"
     },

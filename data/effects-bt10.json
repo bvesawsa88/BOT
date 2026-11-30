@@ -375,26 +375,21 @@
       "code": "BT10-008",
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "declareAttack",
+            "if": "source==self"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "bounce",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "costMax": 3,
-                "count": 1
-              }
+              "op": "draw",
+              "count": 1
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ไอ้นัท - คนบ้าจั่ว",
       "note": "จุติ : เด้ง Avatar ศัตรู Cost <= 3 กลับขึ้นมือ"
     },

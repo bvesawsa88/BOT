@@ -1576,19 +1576,25 @@
               "filter": {
                 "nameIncludes": [
                   "ไอ้นัท"
-                ]
+                ],
+                "type": "Avatar"
               },
-              "dest": "attachToSelf"
+              "dest": "attachSelf"
             }
           ]
         },
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "enemyActivateAbility",
-            "if": "onlyTalingchanAvatarsOnField"
+            "on": "enemyActivateAbility"
           },
+          "fromField": true,
           "oncePerTurn": true,
+          "fieldOnlyNameIncludes": [
+            "อัศวินตลิ่งชัน",
+            "เซอร์นัท",
+            "ไอ้นัท"
+          ],
           "cost": [
             {
               "op": "exileAttachedCards",
@@ -1621,7 +1627,8 @@
         }
       ],
       "parseStatus": "auto",
-      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม"
+      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม",
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
     },
     {
       "name": "เณรคู ศิษย์เอกพระอาจารย์",
@@ -4009,7 +4016,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "lostOnLeave": true
             }
           ]
         }
@@ -6380,19 +6388,39 @@
       ],
       "abilities": [
         {
-          "keyword": "คำสั่งเสีย",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyed"
+            "on": "activated"
           },
+          "oncePerTurn": true,
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"ไอ้นัท\" ใบอื่นในนรก",
           "actions": [
             {
-              "op": "draw",
-              "count": 1
+              "op": "hellPick",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท"
+                ],
+                "nameNotEquals": "ไอ้นัท คนข้ามเวลา"
+              },
+              "dest": "attachSelf"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "คำสั่งเสีย : จั่วการ์ด 1 ใบ"
     },
     {
@@ -6427,26 +6455,21 @@
       ],
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "declareAttack",
+            "if": "source==self"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "bounce",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "costMax": 3,
-                "count": 1
-              }
+              "op": "draw",
+              "count": 1
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เด้ง Avatar ศัตรู Cost <= 3 กลับขึ้นมือ"
     },
     {
@@ -6527,7 +6550,10 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
-          "requireOtherAvatar": true,
+          "requireOwnOtherNameIncludes": [
+            "โพลิกอน",
+            "โพลีกอน"
+          ],
           "actions": [
             {
               "op": "modifyPower",

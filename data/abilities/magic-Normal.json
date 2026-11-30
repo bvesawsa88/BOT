@@ -3574,6 +3574,18 @@
           "trigger": {
             "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ไอ้นัท",
+                  "เซอร์นัท"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ไอ้นัท\" หรือ \"เซอร์นัท\" บน Avatar Zone เรา",
           "actions": [
             {
               "op": "summonKnightTalingchanFromHellAndDrawIfChachaMemmi"
@@ -3722,8 +3734,14 @@
           },
           "actions": [
             {
-              "op": "destroyEnemyAvatar",
-              "count": 1
+              "op": "chooseDestroy",
+              "side": "enemy",
+              "zones": [
+                "avatar"
+              ],
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         }
