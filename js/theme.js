@@ -8,7 +8,7 @@
   function apply(t) {
     root.setAttribute('data-theme', t);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'light' ? '#5ca8f0' : '#0b0b22');
+    if (m) m.setAttribute('content', '#f1ead9');
     var b = document.getElementById('btnTheme');
     if (b) {
       var toLight = t !== 'light';

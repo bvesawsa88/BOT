@@ -1,0 +1,294 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ธีม "สมุดจด" ทั้งเว็บ — กระดาษเส้นบรรทัด · กรอบวาดมือ · ฟอนต์ลายมือ (Itim)
+   โหลดหลัง retro.css → เปลี่ยนพาเลต --px-* ที่ธีม 8-bit ใช้อยู่ แล้วปรับทรงกรอบ/ปุ่มให้มน
+   ถอดธีม: เอา <link href="css/paper.css"> ออกจาก index.html (และ deckbuilder-paper.css ใน game.js)
+   ═══════════════════════════════════════════════════════════════════ */
+:root,html[data-theme]{
+  color-scheme:light;
+  --pp-paper:#f1ead9; --pp-sheet:#fbf7ec; --pp-sheet2:#f4eedf; --pp-ink:#2b2420; --pp-text:#3d322b;
+  --pp-dim:#86776a; --pp-rule:#c9d6e6; --pp-margin:#e3a6a0; --pp-red:#c0392b; --pp-red-d:#962d22;
+  --pp-green:#3f8a55; --pp-blue:#3b6fb6; --pp-soft:#cdbfa8;
+  --pp-lined:
+    linear-gradient(90deg,transparent 78px,var(--pp-margin) 78px,var(--pp-margin) 80px,transparent 80px),
+    repeating-linear-gradient(180deg,transparent 0 27px,var(--pp-rule) 27px 28px),
+    linear-gradient(var(--pp-paper),var(--pp-paper));
+  --px-font:'Itim','Sarabun','IBM Plex Sans Thai',sans-serif;
+  --px-bg:var(--pp-paper); --px-bg2:#ece3cf; --px-bg3:#e7dcc5; --px-bg4:#e2d6bd;
+  --px-win:var(--pp-sheet); --px-win2:var(--pp-sheet2); --px-field:#fff;
+  --px-line:var(--pp-ink); --px-mid:var(--pp-soft); --px-dim:var(--pp-dim);
+  --px-accent:var(--pp-red); --px-scan:transparent; --px-outer:var(--pp-sheet);
+  --px-gold:#e3a93c; --px-gold-l:#f5d792; --px-gold-d:#a87114;
+  --px-red:var(--pp-red); --px-red-d:var(--pp-red-d);
+  --px-blue:var(--pp-blue); --px-blue-d:#2f5a96;
+  --px-green:var(--pp-green); --px-green-d:#2d6b40;
+  --px-stars:linear-gradient(transparent,transparent);
+  --px-sky:linear-gradient(var(--pp-paper),var(--pp-paper));
+  --wood-bg:var(--pp-lined);
+  --cream:var(--pp-text); --cream2:var(--pp-text); --dim:var(--pp-dim); --red-lite:var(--pp-red);
+  --gold:var(--pp-red); --border:var(--pp-soft);
+}
+html body{color:var(--pp-text)}
+/* ฟอนต์ลายมือทั้งเว็บ (ทับกฎพิกเซลของ retro ด้วย :not(#_) เพิ่มน้ำหนัก) */
+html body *:not(.bot-ai-debug):not(.bot-ai-debug *):not(#_),html body{font-family:var(--px-font)!important;letter-spacing:0;-webkit-font-smoothing:antialiased;font-smooth:auto}
+html,body{background:var(--pp-lined)!important;background-color:var(--pp-paper)!important}
+::selection{background:var(--pp-red);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-thumb{background:var(--pp-soft);border:2px solid var(--pp-sheet);border-radius:6px}
+*{scrollbar-color:var(--pp-soft) transparent}
+:focus-visible{outline:3px solid rgba(192,57,43,.45)!important;outline-offset:2px}
+
+/* ── ปุ่มทั่วไป: ทรงแคปซูล ขอบหมึก เงาแข็งสั้น ── */
+html body .btn-primary,html body .btn-dark,html body .btn-ghost,html body .btn-mini,html body .btn-gold,html body .btn-donate,
+html body .screen .btn-ghost,html body .screen .btn-primary,html body .screen .btn-dark,html body .screen .btn-mini,html body .screen .btn-donate,
+html body .menu-btns .btn-primary.big,html body .menu-btns .btn-dark.big,html body .menu-btns .btn-donate{
+  border:2px solid var(--pp-ink)!important;border-radius:999px!important;
+  box-shadow:2px 2px 0 var(--pp-ink)!important;background:var(--pp-sheet);color:var(--pp-ink);
+  font-weight:400;letter-spacing:0;text-shadow:none;transition:transform .08s,box-shadow .08s,background .15s
+}
+html body .menu-btns .btn-primary.big,html body .menu-btns .btn-dark.big,html body .menu-btns .btn-donate,html body .btn-campaign{
+  border-radius:16px!important;border-width:2.5px!important;box-shadow:3px 3px 0 var(--pp-ink)!important;font-size:18px;font-weight:400
+}
+html body .btn-primary,html body .screen .btn-primary,html body .menu-btns .btn-primary.big{background:var(--pp-red);color:#fff}
+html body .btn-gold{background:var(--px-gold);color:var(--pp-ink)}
+html body .btn-donate,html body .screen .btn-donate,html body .menu-btns .btn-donate{background:#f3dcb4;color:#5a3000}
+html body .btn-primary:hover,html body .screen .btn-primary:hover{background:var(--pp-red-d);color:#fff;filter:none!important}
+html body .btn-dark:hover,html body .btn-ghost:hover,html body .btn-mini:hover,
+html body .screen .btn-ghost:hover,html body .screen .btn-dark:hover,html body .screen .btn-mini:hover,
+html body .screen .btn-ghost:focus-visible,html body .screen .btn-dark:focus-visible{background:#fff;color:var(--pp-ink);filter:none!important}
+html body .screen .btn-donate:hover{background:#f7e5c4}
+html body .btn-primary:active,html body .btn-dark:active,html body .btn-ghost:active,html body .btn-mini:active,html body .btn-gold:active,html body .btn-donate:active,
+html body .screen .btn-ghost:active,html body .screen .btn-primary:active,html body .screen .btn-dark:active,html body .screen .btn-mini:active,
+html body .menu-btns button.big:not(:disabled):active,html body .btn-campaign:active{transform:translate(2px,2px)!important;box-shadow:0 0 0 var(--pp-ink)!important}
+html body .menu-btns button.big:hover::before,html body .menu-btns button.big:focus-visible::before,
+html body .menu-btns .btn-donate:hover::before{content:none}
+html body .screen .btn-primary.big.start-btn,html body .start-btn,html body #btnBotStart,html body #btnSoloStart,html body #btnRealStart{background:var(--pp-red)!important;color:#fff!important;border:2px solid var(--pp-ink)!important}
+html body #btnBotStart:hover,html body #btnSoloStart:hover,html body #btnRealStart:hover{background:var(--pp-red-d)!important}
+html body .btn-campaign{background:var(--px-gold)!important;color:var(--pp-ink);border:2.5px solid var(--pp-ink)!important}
+html body .btn-campaign::after{border-radius:999px;border:2px solid var(--pp-ink);box-shadow:none;animation:none}
+html body .btn-campaign small{color:#5a3000}
+html body input,html body select,html body textarea{border-radius:10px!important}
+html body .link-btn,html body .screen .link-btn{color:var(--pp-dim)}
+html body .link-btn:hover,html body .screen .link-btn:hover{color:var(--pp-red)}
+
+/* ── จอเมนู/ล็อบบี้/ห้อง: กระดาษเส้น + แผ่นสมุดตรงกลาง ── */
+html body .screen:not(.cp-screen){background:var(--pp-lined)!important;color:var(--pp-text);--ink:var(--pp-ink)}
+html body .screen:not(.cp-screen)::before{
+  background:var(--pp-sheet);background-image:none;border-radius:20px;
+  box-shadow:0 0 0 2.5px var(--pp-ink),5px 5px 0 2.5px var(--pp-ink)
+}
+html body .screen:not(.cp-screen)::after{display:none}
+html body .menu-logo{filter:drop-shadow(3px 3px 0 rgba(43,36,32,.18))!important;animation:none}
+html body .menu-title,html body .lobby-title,html body .tut-title{color:var(--pp-red)!important;text-shadow:none!important}
+html body .menu-group-label,html body .menu-vs,html body .lobby-kicker,html body .lobby-or{color:var(--pp-red)!important;letter-spacing:.5px;text-shadow:none}
+html body .menu-group-label::before,html body .menu-group-label::after{content:none}
+html body .menu-bot-hint{background:var(--pp-sheet2);border-left:3px solid var(--pp-red);border-radius:8px;color:var(--pp-dim)}
+html body .menu-notice{background:#fff;color:var(--pp-text);border:2px solid var(--pp-ink);border-radius:12px;box-shadow:2px 2px 0 var(--pp-ink)}
+
+/* ── กล่อง/แผง/โมดัล: การ์ดกระดาษมุมมน ── */
+html body .screen .panel,html body .panel,html body #lobby .panel,html body #room .panel,html body .room-invite,html body .panel.opp-panel,
+html body .tut-card,html body .fb-card,html body .endask-card,html body .lan-challenge-card,html body .lan-drop-card,html body .donate-card,html body .pile-view-card{
+  background:var(--pp-sheet)!important;border:2.5px solid var(--pp-ink)!important;border-radius:16px!important;
+  box-shadow:4px 4px 0 var(--pp-ink)!important;color:var(--pp-text)
+}
+html body .room-join-other{background:transparent!important;border:2px dashed var(--pp-soft)!important;border-radius:14px!important}
+html body .screen .panel input,html body .screen .panel select,html body .menu-deck-select,html body .cp-screen .cp-select{
+  background:#fff!important;color:var(--pp-text)!important;border:2px solid var(--pp-ink)!important;border-radius:10px!important;box-shadow:none!important
+}
+html body .lobby-or span{background:#fff!important;border:2px solid var(--pp-ink)!important;border-radius:999px!important}
+html body .room-code{background:#fff!important;border-radius:10px!important;color:var(--pp-red)!important}
+html body .room-qr{border-radius:12px!important;border:2px solid var(--pp-ink)!important}
+html body .lan-peer{background:#fff!important;border:2px solid var(--pp-soft)!important;border-radius:12px!important}
+html body #room .btn-mini{background:var(--pp-blue)!important;color:#fff!important}
+html body .btn-ready-on{background:var(--pp-green)!important;color:#fff!important}
+html body .tut-title::before{content:none}
+html body .tut-body,html body .tut-body *{color:var(--pp-text)}
+html body .tut-body b{color:var(--pp-red)}
+html body #tut,html body #donateModal{background:rgba(43,36,32,.45)!important}
+html body .donate-qr-wrap,html body .donate-qr-ph{border-radius:12px!important}
+html body .donate-amt,html body .donate-tmn{border-radius:999px!important;border-width:2px!important}
+html body .donate-amt.on{background:var(--pp-red)!important;color:#fff!important;border-color:var(--pp-ink)!important}
+
+/* ── ปุ่มลอยมุมจอ ── */
+html body .home-btn{border-radius:999px!important;border:2px solid var(--pp-ink);background:var(--pp-sheet);color:var(--pp-ink);box-shadow:2px 2px 0 var(--pp-ink)!important}
+html body .home-btn:hover{background:#fff}
+html body .hole-back-dot{border-radius:50%;background:var(--pp-red);box-shadow:0 0 0 2px var(--pp-ink),2px 2px 0 2px var(--pp-ink)}
+html body .hole-back:hover .hole-back-dot{background:var(--pp-red-d);box-shadow:0 0 0 2px var(--pp-ink)}
+html body .theme-btn{display:none!important}
+
+/* ── หน้าเครื่องมือ (แกลเลอรี/รายการเด็ค/วิธีเล่น) ── */
+html body .screen-page{background:var(--pp-lined)!important;color:var(--pp-text)}
+html body .screen-page .db-top{background:var(--pp-sheet)!important;border-bottom:2.5px solid var(--pp-ink)!important;box-shadow:none}
+html body .screen-page .db-top .brand,html body .screen-page .db-top .brand span{color:var(--pp-red)}
+html body .gl-filters,html body .dk-list,html body .dk-view,html body .gl-pack-controls{background:var(--pp-sheet)!important;border-color:var(--pp-soft)!important}
+html body .gl-filters input,html body .gl-filters select,html body .gl-pack-controls select{
+  background:#fff!important;border:2px solid var(--pp-ink)!important;border-radius:10px!important;color:var(--pp-text)!important
+}
+html body .dk-item{background:#fff;border:2px solid var(--pp-ink);border-radius:12px;color:var(--pp-text);box-shadow:2px 2px 0 var(--pp-ink)}
+html body .dk-item:hover{background:var(--pp-sheet2)}
+html body .dk-item.on,html body .dk-item.active{background:var(--pp-red);color:#fff}
+html body .gl-card,html body .db-card,html body .db-deck-card{border-radius:8px}
+html body .gl-card:hover,html body .db-card:hover{transform:translateY(-3px)!important;box-shadow:none}
+html body .gl-card img,html body .dk-grid img{box-shadow:0 2px 6px rgba(43,36,32,.25)}
+html body .gl-zoom-effect{background:#fff;border:2px solid var(--pp-ink);border-radius:12px;color:var(--pp-text)!important}
+html body .gl-zoom-meta{color:var(--pp-red)}
+html body .gl-zoom-name{color:var(--pp-ink)}
+html body #glZoom,html body #dbZoom,html body #dkZoom{background:rgba(241,234,217,.94)!important}
+
+/* ── โหมดผจญภัย: กระดาษ + กรอบมน ── */
+html body .screen.cp-screen{
+  --cp-gold:var(--px-gold);--cp-gold-2:var(--px-gold-d);--cp-panel:var(--pp-sheet);
+  --cp-line:var(--pp-ink);--cp-text:var(--pp-text);--cp-dim:var(--pp-dim);
+  background:var(--pp-lined)!important;color:var(--pp-text)
+}
+html body .cp-screen .cp-icon-btn,html body .cp-screen .cp-stat,html body .cp-screen .cp-chapter-title,html body .cp-screen .cp-btn-ghost,html body .cp-screen .cp-tag{
+  background:var(--pp-sheet)!important;border:2px solid var(--pp-ink)!important;border-radius:12px!important;box-shadow:2px 2px 0 var(--pp-ink)!important;color:var(--pp-text)!important
+}
+html body .cp-screen .cp-chapter-title,html body .cp-screen .cp-stat b,html body .cp-screen .cp-icon-btn{color:var(--pp-red)!important;text-shadow:none}
+html body .cp-screen .cp-btn,html body .cp-screen .cp-portrait,html body .cp-screen [class*="cp-chip"]{border-radius:14px!important}
+html body .cp-screen .cp-sheet{background:var(--pp-sheet)!important;border-top:2.5px solid var(--pp-ink)!important;border-radius:20px 20px 0 0!important;box-shadow:0 -3px 0 rgba(43,36,32,.12)!important}
+html body .cp-screen .cp-lv{border-radius:50%!important;background:var(--px-gold)!important;box-shadow:0 0 0 2px var(--pp-ink)!important}
+html body .cp-screen .cp-xpbar{border-radius:999px!important;background:#fff!important;border:2px solid var(--pp-ink)!important;overflow:hidden}
+html body .cp-screen .cp-xpbar i{background:var(--pp-green)!important}
+html body .cp-screen .cp-btn-fight{background:var(--pp-red)!important;color:#fff!important;border:2.5px solid var(--pp-ink)!important;box-shadow:3px 3px 0 var(--pp-ink)!important}
+html body .cp-screen .cp-xptext,html body .cp-screen .cp-pname,html body .cp-screen .cp-opp-name{color:var(--pp-text);text-shadow:none}
+html body .cp-screen .cp-reward{color:var(--pp-blue)}
+html body .cp-screen .cp-reward b{color:var(--pp-red)}
+html body .cp-screen .cp-pips i{border-radius:50%;background:rgba(43,36,32,.18)}
+
+/* ── บนโต๊ะเกม: เฉพาะกรอบ UI (ไม่แตะอาร์ตการ์ด/เสื่อ) ── */
+html body #table{background:var(--pp-lined)}
+html body #board{background:var(--pp-lined)!important}
+html body .table-home-btn,html body .table-menu-btn,html body #btnSwapSide,html body #btnSwapSideCtrl{
+  border-radius:999px!important;border:2px solid var(--pp-ink)!important;background:var(--pp-sheet)!important;color:var(--pp-ink)!important;box-shadow:2px 2px 0 var(--pp-ink)!important
+}
+html body .table-home-btn:hover,html body .table-menu-btn:hover,html body .table-menu-btn.on{background:var(--pp-red)!important;color:#fff!important;border-color:var(--pp-ink)!important}
+html body #toast,html body .ann-flash,html body .sel-bar,html body .bot-update-banner,html body .teacher-banner{
+  border-radius:14px!important;background:var(--pp-sheet)!important;border:2px solid var(--pp-ink)!important;color:var(--pp-text);
+  box-shadow:3px 3px 0 var(--pp-ink)!important
+}
+html body .ann-flash{color:var(--pp-red)!important}
+html body .bot-update-banner button,html body .teacher-banner button{border-radius:999px!important;box-shadow:none}
+html body #logPane,html body #previewPane{border-radius:14px!important}
+html body #mobileBar{background:var(--pp-sheet)!important;border-top:2.5px solid var(--pp-ink)!important;box-shadow:none!important}
+html body #mobileBar button.on{background:var(--pp-red)!important;color:#fff!important}
+html body #mobileBar .mb-end{border-radius:12px!important;background:var(--px-gold)!important;box-shadow:none!important}
+html body #mobileBar .mb-end b,html body #mobileBar .mb-end span{color:var(--pp-ink)!important}
+@media (max-width:1100px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
+  html body #mobileBar{border-top:none!important;border-left:2.5px solid var(--pp-ink)!important}
+  html body #mobileBar .mb-end{border:2px solid var(--pp-ink)!important}
+}
+html body #reactWin .rw-box{background:var(--pp-sheet)!important;border:2.5px solid var(--pp-ink)!important;border-radius:16px!important;box-shadow:4px 4px 0 var(--pp-ink)!important}
+html body #reactWin .rw-title,html body #reactWin .rw-sub{color:var(--pp-red)}
+html body #reactWin .rw-cause,html body #reactWin .rw-card{background:#fff;border-radius:12px;color:var(--pp-text)}
+html body #reactWin .rw-cause{border:2px solid var(--pp-soft)}
+html body #reactWin .rw-card{border:2px solid var(--pp-green)}
+html body #reactWin .rw-minbtn{border-radius:999px;border:2px solid var(--pp-ink);color:var(--pp-ink)}
+html body #reactWin .rw-foot{border-top:2px dashed var(--pp-soft)}
+html body .pv-effect,html body .ctx-item{color:var(--pp-text)!important}
+
+@media (prefers-reduced-motion:reduce){html body *{transition:none!important}}
+
+/* ── วิธีเล่น: กล่องย่อย ── */
+html body #howto :is(.hw-c,.hw-note,.hw-lead){background:#fff!important;border:2px solid var(--pp-ink)!important;border-radius:12px!important;box-shadow:2px 2px 0 var(--pp-ink)!important;color:var(--pp-text)!important}
+html body #howto .hw-note.warn{background:#fbe9e6!important}
+html body #howto :is(.hw-dim,.hw-nav a){color:var(--pp-dim)!important}
+html body #howto .hw-tbl :is(th,td){border-color:var(--pp-soft)!important;color:var(--pp-text)!important;background:transparent!important}
+html body #howto .hw-tbl th{color:var(--pp-red)!important}
+
+/* หัวหน้าเครื่องมือ: แสดงแค่ชื่อหน้า สีแดงตัวใหญ่ (เหมือนหัวกระดาษ) */
+html body .screen-page .db-top .brand{font-size:0;text-shadow:none}
+html body .screen-page .db-top .brand span{font-size:24px;font-weight:400;color:var(--pp-red);opacity:1}
+html body .screen-page .db-top .brand .brand-sep{display:none}
+
+/* ── แผนที่โหมดผจญภัย: ให้มองง่ายบนกระดาษ ── */
+html body .cp-screen .cp-bg::before,html body .cp-screen .cp-bg::after{display:none}
+/* เส้นทาง: เส้นประหมึกชัด · ช่วงที่ผ่านแล้วเป็นเส้นทึบสีทอง */
+html body .cp-screen .cp-path svg path{stroke:#9c8b75;stroke-width:4;stroke-dasharray:3 10;opacity:1}
+html body .cp-screen .cp-path svg path.done{stroke:#d39a2c;stroke-width:5;stroke-dasharray:none;opacity:1}
+/* ด่าน: วงกลมขอบหมึก + เงาแข็ง */
+html body .cp-screen .cp-node{
+  background:#fff;color:var(--pp-ink);border:3px solid var(--pp-ink);box-shadow:3px 3px 0 var(--pp-ink);animation:none
+}
+html body .cp-screen .cp-node b{font-weight:400}
+html body .cp-screen .cp-node.locked{opacity:1;background:#e9e1cf;border-color:#8d7d69;color:#8d7d69;box-shadow:2px 2px 0 #8d7d69;
+  background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(141,125,105,.16) 6px 8px)}
+html body .cp-screen .cp-node.locked b{filter:grayscale(1) opacity(.7)}
+html body .cp-screen .cp-node.cleared{background:#f5c654;color:var(--pp-ink);box-shadow:3px 3px 0 var(--pp-ink)}
+html body .cp-screen .cp-node.current{background:var(--pp-red);color:#fff;box-shadow:3px 3px 0 var(--pp-ink);animation:ppPulse 1.6s ease-in-out infinite}
+html body .cp-screen .cp-node.sel{outline:3px dashed var(--pp-red);outline-offset:6px}
+html body .cp-screen .cp-node.current.sel{outline-color:var(--pp-ink)}
+html body .cp-screen .cp-node .cp-node-stars{text-shadow:none;color:#d39a2c;-webkit-text-stroke:.6px var(--pp-ink);font-size:13px;bottom:-18px}
+html body .cp-screen .cp-node .cp-node-kind{background:#fff;box-shadow:0 0 0 2px var(--pp-ink)}
+html body .cp-screen .cp-node.boss::before{filter:none;top:-24px}
+@keyframes ppPulse{0%,100%{box-shadow:3px 3px 0 var(--pp-ink),0 0 0 0 rgba(192,57,43,.45)}50%{box-shadow:3px 3px 0 var(--pp-ink),0 0 0 10px rgba(192,57,43,0)}}
+/* แผงล่าง: แผ่นกระดาษแยกชัดจากแผนที่ */
+html body .cp-screen .cp-sheet{border:2.5px solid var(--pp-ink)!important;border-bottom:none!important;box-shadow:0 -4px 0 rgba(43,36,32,.12),0 -12px 30px rgba(43,36,32,.12)!important;backdrop-filter:none}
+html body .cp-screen .cp-portrait{box-shadow:0 0 0 2.5px var(--pp-ink),3px 3px 0 2.5px var(--pp-ink)}
+html body .cp-screen .cp-stage-no,html body .cp-screen .cp-kind,html body .cp-screen .cp-deck-row label{color:var(--pp-dim)}
+html body .cp-screen .cp-opp-name{font-size:22px;font-weight:400;color:var(--pp-ink);text-shadow:none}
+html body .cp-screen .cp-tag{background:#fff!important;border:1.5px solid var(--pp-ink)!important;box-shadow:none!important;font-size:13px}
+html body .cp-screen .cp-pips i{background:#d8cdb9}
+html body .cp-screen .cp-pips i.on{background:var(--pp-red);box-shadow:none}
+html body .cp-screen .cp-community{color:var(--pp-text);font-size:13px}
+html body .cp-screen .cp-community a{color:var(--pp-blue);text-decoration:underline;text-underline-offset:2px}
+html body .cp-screen .cp-reward{color:var(--pp-text);font-size:14px}
+html body .cp-screen .cp-reward b{color:var(--pp-green)}
+html body .cp-screen .cp-top .cp-xptext{color:var(--pp-dim)}
+/* แผนที่อยู่ในกรอบกระดาษ (ด่านที่เลื่อนพ้นขอบจะถูกตัดในกรอบ ไม่ล้นไปชนหัวบท/แผงล่าง) */
+html body .cp-screen .cp-map{
+  width:calc(100% - 32px);max-width:720px;margin:6px 16px 0;padding:18px 0;
+  background:var(--pp-sheet);border:2.5px solid var(--pp-ink);border-radius:18px;box-shadow:3px 3px 0 var(--pp-ink)
+}
+/* แผงล่างเป็นการ์ดเต็มกรอบ ลอยเหนือขอบจอ */
+html body .cp-screen .cp-sheet{
+  width:calc(100% - 32px);max-width:720px;margin:12px 16px calc(12px + env(safe-area-inset-bottom));
+  padding-bottom:14px;border:2.5px solid var(--pp-ink)!important;border-radius:18px!important;
+  box-shadow:3px 3px 0 var(--pp-ink)!important
+}
+html body .cp-screen .cp-top,html body .cp-screen .cp-chapter{flex:none}
+@media (max-width:560px){
+  html body .cp-screen .cp-map{width:calc(100% - 20px);margin:4px 10px 0}
+  html body .cp-screen .cp-sheet{width:calc(100% - 20px);margin:8px 10px calc(8px + env(safe-area-inset-bottom))}
+}
+
+/* ── หน้าเครื่องมือ: เนื้อหาอยู่ในกรอบกระดาษ ไม่ชนขอบจอ ── */
+html body #gallery .gl-view,html body #decks .dk-list,html body #decks .dk-view{
+  background:var(--pp-sheet)!important;border:2.5px solid var(--pp-ink)!important;border-radius:16px;box-shadow:3px 3px 0 var(--pp-ink);min-width:0
+}
+html body #gallery .gl-view{margin:12px 14px 14px;overflow:hidden}
+html body #gallery .gl-filters{border-bottom:2px dashed #d8cbb4;background:transparent!important}
+html body #gallery .gl-pack-inner{padding:18px 16px}
+html body #decks .dk-main{gap:14px;padding:12px 14px 14px;min-height:0}
+html body #decks .dk-list{padding:10px 10px 14px}
+html body #decks .dk-view{padding:14px 18px 20px}
+html body #decks .dk-sec{color:var(--pp-red)}
+/* จัดเด็คบนมือถือ: แถว "พบ…/เรียง" ไม่ตกบรรทัด */
+@media (max-width:920px){
+  html body #deckbuilder .db-result{flex-wrap:nowrap}
+  html body #deckbuilder .db-result select{max-width:120px}
+  html body #decks .dk-main{gap:10px;padding:10px}
+  html body #decks .dk-list{max-height:30vh}
+  html body #gallery .gl-view{margin:10px}
+}
+@media (max-width:560px){
+  html body #gallery .gl-filters{border-bottom:2px dashed #d8cbb4}
+}
+/* เมนูบนมือถือ/จอเตี้ย: กระดาษยาวเลยขอบล่างจอ — เนื้อหาที่เลื่อนไม่ทะลุเส้นกรอบล่าง */
+/* เมนู: กระดาษยาวเลยขอบล่างจอทุกขนาด — เนื้อหาที่ยาวกว่าจอเลื่อนได้โดยไม่ทะลุเส้นกรอบล่าง */
+html body #menu::before,html body #lanHall::before,html body #lobby::before,html body #room::before{bottom:-30px!important;border-radius:20px 20px 0 0}
+/* แถบหัวกระดาษ: เนื้อหาที่เลื่อนขึ้นจะหายใต้แถบนี้ ไม่ล้นทับขอบบน/ปุ่มมุมจอ */
+html body #menu::after,html body #lanHall::after,html body #lobby::after,html body #room::after{
+  display:block;content:'';position:fixed;z-index:3;pointer-events:none;
+  top:11.5px;left:50%;transform:translateX(-50%);width:calc(var(--book-w) + 5px);height:62px;margin:0;opacity:1;box-sizing:border-box;
+  border:2.5px solid var(--pp-ink);border-bottom:none;border-radius:20px 20px 0 0;
+  background:linear-gradient(var(--pp-sheet) 78%,rgba(251,247,236,0)) padding-box;
+  -webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)
+}
+@media (orientation:landscape) and (max-height:540px){html body #menu::after,html body #lanHall::after,html body #lobby::after,html body #room::after{height:48px}}
+html body #menu,html body #lanHall,html body #lobby,html body #room{clip-path:inset(11px 0 0 0)}
+/* ห้องออนไลน์/ล็อบบี้: ถ้าเนื้อหายาวกว่าจอให้เลื่อนในกรอบได้ (เดิม overflow:hidden → ปุ่มล่างหลุดจอ) */
+html body #lanHall,html body #lobby,html body #room{overflow-y:auto;overflow-x:hidden;justify-content:safe center;scrollbar-width:none;overscroll-behavior:contain}
+html body #lanHall::-webkit-scrollbar,html body #lobby::-webkit-scrollbar,html body #room::-webkit-scrollbar{display:none}
+html body #lanHall::before,html body #lobby::before,html body #room::before{position:fixed}
+html body #lanHall>*,html body #lobby>*,html body #room>*{flex-shrink:0}
+html body #lanHall,html body #lobby,html body #room{padding-top:calc(66px + env(safe-area-inset-top,0px));padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}

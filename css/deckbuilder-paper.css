@@ -1,0 +1,173 @@
+/* ═══════════════════════════════════════════════════════════════════
+   หน้าจัดเด็ค — ธีม "สมุดจด" สบายตา (กระดาษเส้นบรรทัด · กรอบวาดมือ · ฟอนต์ลายมือ)
+   โหลดหลัง tools.css (js/game.js → ensureTools) · ทับธีม 8-bit เฉพาะ #deckbuilder
+   ถอดธีม: เอา loadCss('css/deckbuilder-paper.css') ออกจาก game.js
+   ═══════════════════════════════════════════════════════════════════ */
+html body #deckbuilder{
+  --pp-paper:#f1ead9; --pp-sheet:#fbf7ec; --pp-sheet2:#f4eedf; --pp-ink:#2b2420; --pp-text:#3d322b;
+  --pp-dim:#86776a; --pp-line:#c9d6e6; --pp-margin:#e3a6a0; --pp-red:#c0392b; --pp-red-d:#962d22;
+  --pp-green:#3f8a55; --pp-gold:#b7791f;
+  --panel:var(--pp-sheet); --card-ui:var(--pp-sheet2); --border:#cdbfa8; --cream:var(--pp-text); --cream2:var(--pp-text);
+  --dim:var(--pp-dim); --gold:var(--pp-red); --red:var(--pp-red); --red-lite:var(--pp-red);
+  background:
+    linear-gradient(90deg,transparent 78px,var(--pp-margin) 78px,var(--pp-margin) 80px,transparent 80px),
+    repeating-linear-gradient(180deg,transparent 0 27px,var(--pp-line) 27px 28px),
+    var(--pp-paper)!important;
+  background-size:auto!important;
+  color:var(--pp-text);
+  padding:0 14px 12px;gap:10px;
+}
+html body #deckbuilder,html body #deckbuilder *{font-family:'Itim','Sarabun','IBM Plex Sans Thai',sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:0}
+
+/* ── แถบบน: ปุ่มกลับ + หัวเรื่องสีแดง ── */
+html body #deckbuilder .db-top{height:auto;padding:12px 4px 2px;background:transparent!important;border:none!important;box-shadow:none!important;gap:10px}
+html body #deckbuilder .db-top .brand{order:2;font-size:0;color:var(--pp-red);text-shadow:none}
+html body #deckbuilder .db-top .brand span{display:inline-block;font-size:28px;font-weight:400;color:var(--pp-red);opacity:1}
+html body #deckbuilder .db-top .spacer{order:3}
+html body #deckbuilder .db-top .room-info{order:4;color:var(--pp-dim);font-size:13px}
+html body #deckbuilder #dbBack{order:1}
+
+/* ── ปุ่ม ── */
+html body #deckbuilder .btn-mini,html body #deckbuilder .btn-dark,html body #deckbuilder .btn-primary{
+  background:var(--pp-sheet)!important;color:var(--pp-ink)!important;border:2px solid var(--pp-ink)!important;border-radius:999px!important;
+  box-shadow:2px 2px 0 var(--pp-ink)!important;font-size:14px;font-weight:400;padding:4px 14px;text-shadow:none!important;
+  transition:transform .08s,box-shadow .08s,background .15s
+}
+html body #deckbuilder .btn-mini::before,html body #deckbuilder .btn-dark::before,html body #deckbuilder .btn-primary::before{content:none!important}
+html body #deckbuilder .btn-primary{background:var(--pp-red)!important;color:#fff!important}
+html body #deckbuilder .btn-mini:hover,html body #deckbuilder .btn-dark:hover{background:#fff!important;color:var(--pp-ink)!important}
+html body #deckbuilder .btn-primary:hover{background:var(--pp-red-d)!important}
+html body #deckbuilder .btn-mini:active,html body #deckbuilder .btn-dark:active,html body #deckbuilder .btn-primary:active{transform:translate(2px,2px);box-shadow:none!important}
+html body #deckbuilder button:disabled{opacity:.45}
+
+/* ── แผงกระดาษ: ตัวกรอง / คลังการ์ด / เด็ค ── */
+html body #deckbuilder .db-side,html body #deckbuilder .db-grid-wrap,html body #deckbuilder .db-deck{
+  background:var(--pp-sheet)!important;border:2.5px solid var(--pp-ink)!important;border-radius:16px;
+  box-shadow:3px 3px 0 var(--pp-ink)
+}
+html body #deckbuilder .db-main{gap:14px}
+html body #deckbuilder .db-grid-wrap{overflow:hidden}
+html body #deckbuilder .db-deck{overflow:hidden}
+
+/* ── ตัวกรอง ── */
+html body #deckbuilder .db-side{padding:10px 14px}
+html body #deckbuilder .db-filter-toggle{color:var(--pp-red);font-size:17px}
+html body #deckbuilder .db-filter-chev{border-top-color:var(--pp-ink)}
+html body #deckbuilder .db-label{color:var(--pp-dim);font-size:13px;font-weight:400}
+html body #deckbuilder input,html body #deckbuilder select{
+  background:#fff!important;border:2px solid var(--pp-ink)!important;border-radius:10px!important;color:var(--pp-text)!important;font-size:14px
+}
+html body #deckbuilder input::placeholder{color:#a89a8a}
+html body #deckbuilder input:focus,html body #deckbuilder select:focus{border-color:var(--pp-red)!important;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
+html body #deckbuilder .db-chip{
+  background:var(--pp-sheet)!important;color:var(--pp-ink)!important;border:2px solid var(--pp-ink)!important;border-radius:999px!important;
+  padding:2px 12px;font-size:13px;box-shadow:1.5px 1.5px 0 var(--pp-ink)
+}
+html body #deckbuilder .db-chip:hover{filter:none;background:#fff!important}
+html body #deckbuilder .db-chip.on{background:var(--pp-red)!important;color:#fff!important;border-color:var(--pp-ink)!important}
+html body #deckbuilder .db-sym-chip,html body #deckbuilder .db-kw-chip{padding:2px 6px}
+html body #deckbuilder .db-adv-toggle{background:transparent;border:2px dashed #b9a98f;border-radius:10px;color:var(--pp-text);font-size:13px}
+html body #deckbuilder .db-adv-toggle small{color:var(--pp-dim)}
+html body #deckbuilder .db-adv-body{border-left-color:#d8cbb4}
+html body #deckbuilder .db-adv-count{background:var(--pp-red);color:#fff}
+
+@media (min-width:921px){
+  /* พับตัวกรอง = แถบเดียว: ค้นหา + ประเภท + ปุ่ม "ตัวกรอง" */
+  html body #deckbuilder .db-side.collapsed{flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 14px}
+  html body #deckbuilder .db-side.collapsed .db-filter-head{order:2;flex:none}
+  html body #deckbuilder .db-side.collapsed .db-filter-toggle{
+    flex:none;padding:3px 12px;border:2px solid var(--pp-ink);border-radius:999px;background:var(--pp-sheet);
+    box-shadow:2px 2px 0 var(--pp-ink);color:var(--pp-ink);font-size:14px
+  }
+  html body #deckbuilder .db-side.collapsed .db-filter-body{display:flex;flex:1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px}
+  html body #deckbuilder .db-side.collapsed .db-filter-search{flex:1 1 280px;max-width:440px}
+  html body #deckbuilder .db-side.collapsed .db-filter-row ~ .db-filter-row,
+  html body #deckbuilder .db-side.collapsed .db-adv-toggle,
+  html body #deckbuilder .db-side.collapsed .db-adv-body{display:none!important}
+  html body #deckbuilder .db-side.collapsed .db-filter-row{flex:0 1 auto}
+  html body #deckbuilder .db-side.collapsed .db-filter-row .db-label{display:none}
+}
+
+/* ── คลังการ์ด ── */
+html body #deckbuilder .db-result{padding:10px 16px 4px;font-size:15px;color:var(--pp-text)}
+html body #deckbuilder .db-result .db-hint{color:var(--pp-dim);font-size:13px}
+html body #deckbuilder .db-scroll{padding:8px 16px 16px}
+html body #deckbuilder .db-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 16px}
+html body #deckbuilder .db-card{overflow:visible;border-radius:8px;display:flex;flex-direction:column;gap:5px}
+html body #deckbuilder .db-card img{border-radius:6px;box-shadow:0 2px 6px rgba(43,36,32,.25)}
+html body #deckbuilder .db-card-fb{bottom:36px;border-radius:6px}
+html body #deckbuilder .db-card:hover{transform:translateY(-3px)!important;box-shadow:none!important}
+html body #deckbuilder .db-card.in-deck img{box-shadow:0 0 0 3px var(--pp-red),0 2px 6px rgba(43,36,32,.25)}
+html body #deckbuilder .db-card.in-deck{box-shadow:none}
+html body #deckbuilder .db-badge{background:var(--pp-red);color:#fff;border:2px solid var(--pp-sheet);font-size:12px;box-shadow:none}
+html body #deckbuilder .db-rar{background:rgba(251,247,236,.92);color:var(--pp-ink);border:1px solid var(--pp-ink)}
+
+/* จำนวน: ย้ายไปใต้การ์ด ไม่บังภาพ */
+html body #deckbuilder .db-qty{position:static;padding:0 2px;background:none!important;justify-content:space-between}
+html body #deckbuilder .db-qty .db-pm{
+  width:26px;height:26px;border-radius:50%;background:var(--pp-sheet);border:2px solid var(--pp-ink);color:var(--pp-ink);
+  font-size:16px;box-shadow:1.5px 1.5px 0 var(--pp-ink)
+}
+html body #deckbuilder .db-qty .db-pm-sub:hover:not(:disabled){background:var(--pp-red);border-color:var(--pp-ink);color:#fff;box-shadow:1.5px 1.5px 0 var(--pp-ink)}
+html body #deckbuilder .db-qty .db-pm-add:hover:not(:disabled){background:var(--pp-green);border-color:var(--pp-ink);color:#fff;box-shadow:1.5px 1.5px 0 var(--pp-ink)}
+html body #deckbuilder .db-qty .db-pm:disabled{background:#e9e1cf;border-color:#c2b59e;color:#b3a48c;box-shadow:none}
+html body #deckbuilder .db-qty-count{color:var(--pp-dim);font-size:14px;text-shadow:none}
+html body #deckbuilder .db-qty-count.has-qty{color:var(--pp-red);font-size:15px;text-shadow:none}
+
+/* ── แผงเด็ค ── */
+html body #deckbuilder .db-deck-head{border-bottom:2px dashed #d8cbb4;padding:12px 14px}
+html body #deckbuilder .db-deck-head input{font-size:16px;color:var(--pp-red)!important}
+html body #deckbuilder .db-deck-summary{border-bottom:2px dashed #d8cbb4;padding:10px 14px}
+html body #deckbuilder .db-sum-box{background:#fff;border:2px solid var(--pp-ink);border-radius:12px}
+html body #deckbuilder .db-sum-box b{color:var(--pp-red);font-weight:400;font-size:20px}
+html body #deckbuilder .db-sum-box span{color:var(--pp-dim);font-size:12px;font-weight:400}
+html body #deckbuilder .db-sum-box.green b{color:var(--pp-green)}
+html body #deckbuilder .db-sum-box.done{border-color:var(--pp-green);background:#eaf4ec}
+html body #deckbuilder .db-status{background:transparent;color:var(--pp-dim);font-size:13px;font-weight:400}
+html body #deckbuilder .db-status.ok{color:var(--pp-green);background:#eaf4ec}
+html body #deckbuilder .db-status.bad{color:var(--pp-red);background:#fbe9e6}
+html body #deckbuilder .db-tabs{border-bottom:2px dashed #d8cbb4;padding:8px 12px 0;gap:8px}
+html body #deckbuilder .db-tab{border:2px solid var(--pp-ink)!important;border-bottom:none!important;border-radius:12px 12px 0 0;background:var(--pp-sheet2)!important;color:var(--pp-dim)!important;font-size:14px;font-weight:400;padding:6px}
+html body #deckbuilder .db-tab.on{background:var(--pp-red)!important;color:#fff!important}
+html body #deckbuilder .db-deck-body{padding:12px 14px}
+html body #deckbuilder .db-sec{font-size:15px;font-weight:400}
+html body #deckbuilder .db-sec.gold{color:var(--pp-red)}
+html body #deckbuilder .db-sec.green{color:var(--pp-green)}
+html body #deckbuilder .db-group-h{color:var(--pp-dim);font-size:13px;font-weight:400;border-top-color:#e2d7c3}
+html body #deckbuilder .db-empty-hint{color:var(--pp-dim);font-size:14px;border:2px dashed #cdbfa8;border-radius:12px;background:transparent}
+html body #deckbuilder .db-comp-label{color:var(--pp-dim);font-size:13px;font-weight:400}
+html body #deckbuilder .db-stat{background:#fff;border:1.5px solid #cdbfa8;border-radius:10px}
+html body #deckbuilder .db-stat b{color:var(--pp-red);font-weight:400}
+html body #deckbuilder .db-check.ok{color:var(--pp-green)}
+html body #deckbuilder .db-check.warn{color:var(--pp-gold)}
+html body #deckbuilder .db-check.bad{color:var(--pp-red)}
+html body #deckbuilder .db-checks-bad{background:#fbe9e6;border-color:#e7b3ab}
+html body #deckbuilder .db-bar-fill{background:var(--pp-red)}
+html body #deckbuilder .db-curve,html body #deckbuilder .db-comp{border-bottom-color:#e2d7c3}
+html body #deckbuilder .db-deck-foot{border-top:2px dashed #d8cbb4;padding:10px 14px}
+html body #deckbuilder .db-msg{color:var(--pp-dim)}
+
+/* การ์ดในเด็ค: จำนวนอยู่ใต้รูปเหมือนคลัง */
+html body #deckbuilder .db-deck-cards{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px 8px}
+html body #deckbuilder .db-deck-card{display:flex;flex-direction:column;gap:3px}
+html body #deckbuilder .db-deck-card img{border-radius:5px;box-shadow:0 1px 4px rgba(43,36,32,.25)}
+html body #deckbuilder .db-deck-card .db-card-fb{bottom:28px}
+html body #deckbuilder .db-deck-card .db-qty .db-pm{width:22px;height:22px;font-size:14px}
+html body #deckbuilder .db-deck-card .db-qty-count{font-size:13px}
+html body #deckbuilder .db-deck-n{display:none}
+
+/* สกรอลบาร์ */
+html body #deckbuilder ::-webkit-scrollbar{width:10px;background:transparent}
+html body #deckbuilder ::-webkit-scrollbar-thumb{background:#cdbfa8;border:2px solid var(--pp-sheet);border-radius:6px}
+html body #deckbuilder *{scrollbar-color:#cdbfa8 transparent}
+
+/* มือถือ: ลิ้นชักยังเป็นกระดาษ */
+@media (max-width:920px){
+  html body #deckbuilder{padding:0 0 0;gap:0;background:var(--pp-paper)!important}
+  html body #deckbuilder .db-top{height:42px;padding:0 8px;border-bottom:2px solid var(--pp-ink)!important;background:var(--pp-sheet)!important}
+  html body #deckbuilder .btn-mini,html body #deckbuilder .btn-dark,html body #deckbuilder .btn-primary{font-size:13px;padding:3px 10px}
+  html body #deckbuilder .db-main{gap:0}
+  html body #deckbuilder .db-grid-wrap{border:none!important;border-radius:0;box-shadow:none}
+  html body #deckbuilder .db-side,html body #deckbuilder .db-deck{border-radius:0}
+  html body #deckbuilder .db-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px}
+}

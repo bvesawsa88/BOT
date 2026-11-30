@@ -82,7 +82,7 @@
   function ensureTools() {
     if (toolsReady) return toolsReady;
     toolsReady = Promise.all([
-      loadCss(asset('css/tools.css')),
+      loadCss(asset('css/tools.css')).then(() => loadCss(asset('css/deckbuilder-paper.css'))),
       loadScript(asset('js/deck-builder.js')),
       loadScript(asset('js/gallery.js')),
     ]).catch(err => { toolsReady = null; toast('โหลดเครื่องมือไม่สำเร็จ'); throw err; });
@@ -6605,8 +6605,15 @@
   }
   function cpScrollToSel() {
     const map = byId('cpMap');
-    const node = map.querySelector('.cp-node.sel') || map.querySelector('.cp-node.current');
-    if (node) map.scrollTop = Math.max(0, node.offsetTop - map.clientHeight / 2);
+    // วัดจากตำแหน่งจริงบนจอ (แผนที่มี padding/กรอบ) · ทำซ้ำอีกเฟรมหลังแผงล่างเรนเดอร์เสร็จ (ความสูงแผนที่เปลี่ยน)
+    const go = () => {
+      const node = map.querySelector('.cp-node.sel') || map.querySelector('.cp-node.current');
+      if (!node) return;
+      const mr = map.getBoundingClientRect(), nr = node.getBoundingClientRect();
+      map.scrollTop += (nr.top + nr.height / 2) - (mr.top + mr.height / 2);
+    };
+    go();
+    requestAnimationFrame(go);
   }
   function cpGems(colors) {
     return (colors || []).map(c => {

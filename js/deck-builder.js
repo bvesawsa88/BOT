@@ -579,8 +579,9 @@
     if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   }
   (function initDbFilterFold() {
-    let collapsed = false;
-    try { collapsed = localStorage.getItem('bot_db_filters_open') === '0'; } catch (err) { }
+    // จอใหญ่เริ่มแบบพับ (แถบค้นหา + ประเภท) ให้คลังการ์ดได้พื้นที่เต็ม · มือถือเป็นลิ้นชักอยู่แล้วจึงกางไว้
+    let collapsed = !(window.matchMedia && window.matchMedia('(max-width:920px)').matches);
+    try { const v = localStorage.getItem('bot_db_filters_open'); if (v != null) collapsed = v === '0'; } catch (err) { }
     applyDbFilterFold(collapsed);
   })();
   const dbFilterToggle = byId('dbFilterToggle');
