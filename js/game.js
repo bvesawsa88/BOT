@@ -349,6 +349,99 @@
     win.classList.remove('hidden');
   }
 
+  /* หน้าต่างเลือกเป้า — prompt ที่ต้องเลือกการ์ด (บนสนาม/มือ) ขึ้นกลางจอทันที บอกว่าเลือกใครได้บ้าง
+     แตะใบ = chooseTarget เหมือนแตะบนสนาม · ข้าม = skipPrompt · ย่อ = ดูสนามแล้วแตะบนสนามก็ได้ */
+  const TW_SKIP_KINDS = new Set(['react', 'rps', 'peekTop', 'guessReveal', 'pickSymbol', 'handOrSummon', 'combatSurvive',
+    'passengerReplace', 'magicRedirect', 'preventLeaveExile', 'chooseMode', 'milledOptional']);
+  let targetWinKey = '', targetWinMin = false;
+  function targetWinZoneLabel(k) {
+    const z = BoTEngine.zoneOf(st, k) || '';
+    const side = z[0];
+    const who = side === 'A' || side === 'B' ? (mode === 'solo' ? side : (side === my ? 'เรา' : 'ศัตรู')) : '';
+    const zl = z.endsWith('.hand') ? 'มือ' : z.endsWith('.magic') ? 'Magic Zone' : z.endsWith('.avatar') ? 'สนาม'
+      : z.endsWith('.hell') ? 'นรก' : z.endsWith('.construct') ? 'Construct' : z.endsWith('.deck') ? 'เด็ค'
+      : z.endsWith('.dark') ? 'มิติมืด' : z.endsWith('.life') ? 'Life' : '';
+    return [zl, who].filter(Boolean).join(' · ');
+  }
+  function syncTargetWin(pr, mine, txt) {
+    let win = byId('targetWin');
+    const pv = byId('pileView');
+    const pileOpen = !!(pv && !pv.classList.contains('hidden') && pv.dataset.prompt === '1');
+    const choiceOpen = (() => { const m = byId('choiceModal'); return !!(m && !m.classList.contains('hidden')); })();
+    let ids = [];
+    if (pr && mine && !TW_SKIP_KINDS.has(pr.kind) && !pileOpen && !choiceOpen) {
+      try { ids = (BoTEngine.promptCandidates(st, pr) || []).filter(k => st.inst[k]); } catch (e) { ids = []; }
+    }
+    const pBar = byId('promptBar');
+    if (!ids.length) {
+      if (win) win.classList.add('hidden');
+      if (pBar) pBar.classList.remove('tw-covered');
+      targetWinKey = ''; targetWinMin = false;
+      return;
+    }
+    if (!win) {
+      win = document.createElement('div');
+      win.id = 'targetWin';
+      win.className = 'hidden';
+      document.body.appendChild(win);
+      win.addEventListener('click', e => {
+        if (!st) return;
+        const cur = (st.prompts || [])[0];
+        if (!cur) return;
+        if (e.target.closest('[data-tw="skip"]')) { sendAction({ type: 'skipPrompt', by: promptBy() }); return; }
+        if (e.target.closest('[data-tw="min"]')) { targetWinMin = !targetWinMin; render(); return; }
+        const srcEl = e.target.closest('[data-tsrc]');
+        if (srcEl) { setPreview(srcEl.dataset.tsrc); return; }
+        const cEl = e.target.closest('[data-tk]'); if (!cEl) return;
+        const k = cEl.dataset.tk;
+        if (BoTEngine.promptTargetOk(st, k)) sendAction({ type: 'chooseTarget', k, by: mode === 'solo' ? cur.chooser : undefined });
+      });
+      win.addEventListener('pointerover', e => {
+        const cEl = e.target.closest('[data-tk],[data-tsrc]');
+        if (!cEl || !st) return;
+        const k = cEl.dataset.tk || cEl.dataset.tsrc;
+        const c = st.inst[k];
+        if (c && cEl.dataset.hide !== '1') setPreview(k);
+      });
+    }
+    const key = `${pr.kind}|${pr.src || ''}|${pr.dest || ''}|${pr.from || ''}`;
+    if (key !== targetWinKey) { targetWinKey = key; targetWinMin = false; }
+    if (pBar) pBar.classList.toggle('tw-covered', !targetWinMin);
+    const skipBtn = byId('btnPromptSkip');
+    const canSkip = !!(skipBtn && !skipBtn.classList.contains('hidden'));
+    const skipLbl = (skipBtn && skipBtn.textContent.trim()) || 'ข้าม';
+    const cards = ids.map(k => {
+      const c = st.inst[k];
+      const z = BoTEngine.zoneOf(st, k) || '';
+      const ownerSide = z[0];
+      const visible = c.faceUp || mode === 'solo' || (z.endsWith('.hand') && ownerSide === seat)
+        || !(z.endsWith('.hand') || z.endsWith('.deck') || z.endsWith('.life'));
+      const img = visible ? reactCardImg(c) : '';
+      const nm = visible ? c.name : 'การ์ดคว่ำ';
+      const zl = targetWinZoneLabel(k);
+      const enemy = mode !== 'solo' ? ownerSide !== my : ownerSide !== pr.chooser;
+      const pw = visible && z.endsWith('.avatar') && c.power !== '' && c.power != null
+        ? (BoTEngine.effPower ? BoTEngine.effPower(st, k) : c.power) : null;
+      return `<button class="tw-card${enemy ? ' tw-enemy' : ''}" data-tk="${esc(k)}"${visible ? '' : ' data-hide="1"'} title="${esc(nm)}">
+        <div class="tw-img${visible ? '' : ' tw-back'}"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></div>
+        <div class="tw-name">${esc(nm)}</div>${zl || pw != null ? `<div class="tw-zone">${esc(zl)}${pw != null ? ` · ⚔${esc(String(pw))}` : ''}</div>` : ''}</button>`;
+    }).join('');
+    const srcC = pr.src && st.inst[pr.src];
+    const srcHtml = srcC ? `<button type="button" class="tw-src" data-tsrc="${esc(pr.src)}" title="${esc(srcC.name)}">
+        <span class="tw-src-img" style="background-image:url('${esc(reactCardImg(srcC))}')"></span>
+        <span class="tw-src-name">${esc(srcC.name)}</span></button>` : '';
+    win.classList.toggle('tw-min', targetWinMin);
+    win.innerHTML = `<div class="tw-box">
+      <div class="tw-head">${srcHtml}<div class="tw-title">🎯 เลือกเป้าหมาย</div>
+        <button class="tw-minbtn" data-tw="min">${targetWinMin ? 'เปิดหน้าต่าง' : 'ย่อ / ดูสนาม'}</button></div>
+      <div class="tw-why">${txt || ''}</div>
+      <div class="tw-sub">เลือกได้ ${ids.length} ใบ</div>
+      <div class="tw-cards">${cards}</div>
+      <div class="tw-foot"><span class="tw-hint">แตะการ์ดเพื่อเลือก (หรือแตะบนสนามก็ได้)</span>${canSkip ? `<button class="btn-dark tw-skip" data-tw="skip">${esc(skipLbl)}</button>` : ''}</div>
+    </div>`;
+    win.classList.remove('hidden');
+  }
+
   function syncRpsModal(pr) {
     const modal = byId('rpsModal');
     if (!modal) return;
@@ -3441,6 +3534,11 @@
     scheduleAutoResolveAtk();
 
     renderPileView();
+    {
+      const prT = (st.prompts || [])[0];
+      const mineT = !!(prT && (mode === 'solo' ? (soloBot ? prT.chooser === my : true) : seat === prT.chooser));
+      syncTargetWin(prT, mineT, prT ? (byId('promptText').innerHTML || '') : '');
+    }
     byId('phaseBar').innerHTML = ['Draw', 'Main', 'Battle', 'End'].map(p =>
       `<span class="phase-pip${st.phase === p ? ' on' : ''}" data-phase="${p}">${p}</span>`).join('');
     syncDopPeekBtn();
