@@ -3,30 +3,11 @@
     {
       "code": "RM01-001",
       "name": "กุ่ย นักเอาตัวรอด",
-      "abilities": [
-        {
-          "keyword": "พอดี",
-          "trigger": {
-            "on": "aboutToBeDestroyed",
-            "if": "self.podi"
-          },
-          "cost": [
-            {
-              "op": "discard",
-              "from": "hand",
-              "count": 1
-            }
-          ],
-          "actions": [
-            {
-              "op": "preventDestruction"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "exactGemPay": true,
-      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย"
+      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย",
+      "surviveByDiscardIfExact": true
     },
     {
       "code": "RM01-007",
@@ -35,40 +16,39 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "targetedByAttack",
-            "if": "oppTurn"
+            "on": "allyTargetedByAttack"
           },
+          "targetNameIncludes": "อัศวินโต๊ะกลม",
           "oncePerTurn": true,
-          "cost": [
+          "actions": [
             {
-              "op": "sendMagicOnFieldToHell",
+              "op": "sendMagicOnFieldToHellThen",
               "filter": {
                 "subtype": "Modification",
                 "nameIncludes": [
                   "ดาบศักดิ์สิทธิ์"
                 ]
               },
-              "count": 1
-            }
-          ],
-          "actions": [
-            {
-              "op": "modifyPower",
-              "amount": 2,
-              "duration": "endOfTurn",
-              "target": {
-                "select": "choose",
-                "side": "own",
-                "type": "Avatar",
-                "nameIncludes": [
-                  "อัศวินโต๊ะกลม"
-                ]
-              }
+              "then": [
+                {
+                  "op": "modifyPower",
+                  "amount": 2,
+                  "duration": "endOfTurn",
+                  "target": {
+                    "select": "choose",
+                    "side": "own",
+                    "type": "Avatar",
+                    "nameIncludes": [
+                      "อัศวินโต๊ะกลม"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ในเทิร์นศัตรูเมื่ออัศวินถูกโจมตี ส่ง ดาบศักดิ์สิทธิ์ ลงนรก : อัศวินโต๊ะกลม POWER +2"
     },
     {
@@ -286,13 +266,11 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
+          "actions": [
             {
               "op": "millSelf",
               "count": 5
-            }
-          ],
-          "actions": [
+            },
             {
               "op": "hellPick",
               "filter": {
@@ -307,23 +285,18 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "modActivatedOnSelf",
-            "filter": {
-              "nameIncludes": [
-                "อาวุธหุ่นนักรบผู้กล้า"
-              ]
-            }
+            "on": "ownPlayMagic"
           },
+          "requireMagicNameIncludes": "อาวุธหุ่นนักรบผู้กล้า",
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "scoutEnemyAndMillIfMagic",
-              "count": 1
+              "op": "scoutOppTopMagicToHellElseBottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "code": "RM01-006",
@@ -426,17 +399,6 @@
       "abilities": [
         {
           "trigger": {
-            "on": "static",
-            "if": "self.attached,host.untapped"
-          },
-          "actions": [
-            {
-              "op": "immuneHostMagicDestroy"
-            }
-          ]
-        },
-        {
-          "trigger": {
             "on": "activatedFromHell",
             "if": "noModUsedThisTurn"
           },
@@ -458,10 +420,11 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod"
+      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod",
+      "hostImmuneMagicDestroyIfUntapped": true
     },
     {
       "code": "RM01-057",
@@ -469,23 +432,20 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "destroyEnemyMagicOnField"
-            }
-          ]
-        },
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.attachedTo:มอเดรด"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordToHost",
-              "keyword": "เตะไข่"
+              "op": "chooseDestroy",
+              "zones": [
+                "magic",
+                "land"
+              ],
+              "side": "enemy",
+              "filter": {
+                "type": "Magic"
+              },
+              "optional": true
             }
           ]
         },
@@ -512,7 +472,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
       "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
@@ -606,8 +566,8 @@
           ]
         }
       ],
-      "parseStatus": "auto",
-      "hostSymbolReplace": "เครื่องจักร",
+      "parseStatus": "verified",
+      "hostSymbolReplace": "หุ่นยนต์",
       "destroyHostOnLeave": true,
       "note": "ทิ้งมือ 1 แล้วอัญเชิญ Avatar Cost≤3 จากนรก แล้วสวมตัวเอง · โฮสต์เป็นเครื่องจักร · ใบนี้หลุดสนามแล้วโฮสต์ลงนรก"
     },
@@ -624,8 +584,6 @@
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "whileEquipped",
-              "layer": 2,
               "target": {
                 "select": "equippedAvatar"
               }
@@ -633,7 +591,11 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "attachOnly": {
+        "nameIncludes": "นาค",
+        "symbol": "สัตว์วิเศษ"
+      }
     },
     {
       "code": "RM01-047",
@@ -646,18 +608,12 @@
           },
           "actions": [
             {
-              "op": "redirectAttackToAlly",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              }
+              "op": "redirectAttackToOwnPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่ออีกฝ่ายโจมตี : ย้ายเป้าหมายการโจมตีไปอวตารฝ่ายเราที่เลือก"
     },
     {
@@ -834,7 +790,10 @@
           "trigger": {
             "on": "activated"
           },
-          "requireSummonedOnlySuperAirOrNone": true,
+          "cond": {
+            "summonedOnlyNameIncludesOrNone": "Super Air"
+          },
+          "condLabel": "ในเทิร์นนี้ต้องยังไม่อัญเชิญ Avatar หรืออัญเชิญแค่ \"Super Air\"",
           "actions": [
             {
               "op": "becomeAvatar",
@@ -847,7 +806,7 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "code": "RM01-043",
@@ -855,24 +814,37 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "sahat"
+            "on": "activated"
           },
+          "cond": {
+            "critical": true
+          },
+          "condLabel": "ใช้ได้เมื่ออยู่ในสถานะสาหัสเท่านั้น",
           "actions": [
             {
               "op": "hellPick",
               "filter": {
-                "nameIncludes": [
-                  "ตั๊กแตนหยิน",
-                  "ตั๊กแตนหยาง"
+                "type": "Avatar",
+                "anyOf": [
+                  {
+                    "nameIncludes": [
+                      "ตั๊กแตนหยิน"
+                    ]
+                  },
+                  {
+                    "nameIncludes": [
+                      "ตั๊กแตนหยาง"
+                    ]
+                  }
                 ]
               },
-              "dest": "avatar"
+              "dest": "avatar",
+              "paidCost": false
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เฉพาะตอนสาหัส : เรียก ตั๊กแตนหยิน/หยาง จากนรก"
     },
     {
@@ -965,28 +937,37 @@
             {
               "op": "grantKeyword",
               "keyword": "สามัคคี",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              },
-              "duration": "endOfTurn"
+              "until": "endOfTurn",
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         },
         {
           "trigger": {
-            "on": "milledByPurpleGodOrMagic"
+            "on": "milled"
+          },
+          "requireMillSource": {
+            "anyOf": [
+              {
+                "type": "Avatar",
+                "symbol": "เทพ",
+                "color": "ม่วง"
+              },
+              {
+                "type": "Magic"
+              }
+            ]
           },
           "actions": [
             {
-              "op": "returnSelfToHandFromHell"
+              "op": "returnSelfToHand"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "keywords": [
         "สามัคคี"
       ],
@@ -1052,7 +1033,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เทิร์นละครั้ง สั่งใช้ : อัญเชิญ ข้ารับใช้ของ มนุษย์ดาว R18 จาก Magic Zone ถึง End Phase"
     },
     {
@@ -1060,19 +1041,33 @@
       "name": "จ่ามะนาวแขนเหล็ก",
       "abilities": [
         {
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "allyDestroyed",
-            "if": "nameIncludes:จ่ามะนาว,costMax:3"
+            "on": "ownAvatarDestroyed"
           },
+          "requireDestroyedNameIncludes": "จ่ามะนาว",
           "actions": [
             {
-              "op": "handSummonSelfOnAllyDestroyed",
-              "freeIfSahat": true
+              "op": "summonSelfFromHandFree",
+              "ifCond": {
+                "critical": true
+              }
+            },
+            {
+              "op": "handSummon",
+              "filter": {
+                "exactName": "จ่ามะนาวแขนเหล็ก"
+              },
+              "paidCost": true,
+              "mustPayRemain": true,
+              "ifCond": {
+                "notCritical": true
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "keywords": [
         "โล่มนุษย์",
         "สามัคคี"
@@ -1172,32 +1167,44 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyedInBattleBySelf"
+            "on": "battleDestroy"
           },
-          "cost": [
-            {
-              "op": "sacrificeSelf"
-            }
-          ],
           "actions": [
             {
-              "op": "deckPickDistinctFromSelf",
-              "filter": {
-                "type": "Avatar",
-                "symbol": "แมลง",
-                "nameIncludes": [
-                  "ริกกี้"
-                ]
-              },
-              "dest": "avatar",
-              "paidCost": true,
-              "podi": true,
-              "shuffleAfter": true
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ส่งใบนี้ลงนรก แล้วอัญเชิญ จุติ ริกกี้ (แมลง) ชื่ออื่นจาก Deck",
+                  "actions": [
+                    {
+                      "op": "sacrificeSelf"
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "แมลง",
+                        "nameIncludes": [
+                          "ริกกี้"
+                        ],
+                        "nameNotEquals": "ริกกี้ ฆาตกรถลกหนัง"
+                      },
+                      "dest": "avatar",
+                      "paidCost": true,
+                      "shuffleAfter": true
+                    }
+                  ]
+                },
+                {
+                  "label": "ไม่ใช้",
+                  "actions": []
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "code": "RM01-013",
@@ -1289,27 +1296,27 @@
       "name": "อามัส มนุษย์ดาว R18",
       "abilities": [
         {
-          "keyword": "สั่งใช้",
+          "keyword": "ต่อเนื่อง",
           "trigger": {
-            "on": "activated"
+            "on": "static",
+            "if": "self.zone==avatarZone"
           },
-          "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "discard",
-              "from": "hand",
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "draw",
-              "count": 1
+              "op": "modifyPower",
+              "amountPer": "ownFieldNameIncludes",
+              "nameIncludes": [
+                "ข้ารับใช้"
+              ],
+              "per": 1,
+              "target": {
+                "select": "self"
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ เทิร์นละครั้ง : ทิ้ง 1 ใบ จั่ว 1 ใบ"
     },
     {
@@ -1320,7 +1327,17 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,otherOwnAvatarNameIncludes:จอมเวทย์"
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              },
+              "excludeSelf": true
+            }
           },
           "actions": [
             {
@@ -1336,7 +1353,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "oncePerTurnCard": true,
       "note": "จุติ (มีจอมเวทย์อื่น) : เลือก คาถา จากนรกสั่งใช้ผล"
     },
@@ -1416,24 +1433,6 @@
       "name": "นักรบ ฮอล",
       "abilities": [
         {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyDeclareAttack"
-          },
-          "fromHand": true,
-          "payCostSummon": true,
-          "noJuti": true,
-          "actions": [
-            {
-              "op": "summonSelfFromHandPaying",
-              "paidCost": false
-            },
-            {
-              "op": "redirectPendingAttackToSelf"
-            }
-          ]
-        },
-        {
           "keyword": "คำสั่งเสีย",
           "trigger": {
             "on": "destroyed"
@@ -1446,7 +1445,8 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
     },
     {
       "code": "RM01-027",
@@ -1545,46 +1545,127 @@
       "name": "เฮล่า เทพแอสการ์ดแห่งความตาย",
       "abilities": [
         {
-          "trigger": {
-            "on": "milledOrAddedToHandByPurpleGod"
-          },
-          "actions": [
-            {
-              "op": "freeSummonSelfIfLandAsgardAndPurpleGod"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "millSelfChoose",
-              "max": 5
-            }
-          ],
           "actions": [
             {
-              "op": "modifyPowerPerMilled",
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "symbol": "เทพ",
-                "color": "purple",
-                "count": 1
-              }
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ธรณีสูบ 1 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 1
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 1,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 2 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 2
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 2,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 3 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 3
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 3,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 4 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 4
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 4,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 5 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 5
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 5,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "ถูกหยิบ/ธรณีสูบด้วยเทพม่วง + มีแลนด์แอสการ์ด + มีเทพม่วง -> อัญเชิญฟรี / ธรณีสูบ 5 ใบ บัฟ POWER เทพม่วง"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
     },
     {
       "code": "RM01-025",
@@ -1705,22 +1786,12 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
+          "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน",
           "actions": [
             {
-              "op": "modifyPowerPerRevealedLifeIfAlly",
-              "allyName": "ตั๊กแตนหยิน",
+              "op": "modifyPower",
+              "amountPer": "ownRevealedLife",
               "per": 1,
-              "layer": 3,
-              "target": {
-                "select": "self"
-              }
-            },
-            {
-              "op": "grantKeywordsIfSahat",
-              "keywords": [
-                "ลูกฮึด",
-                "โล่มนุษย์"
-              ],
               "target": {
                 "select": "self"
               }
@@ -1728,11 +1799,18 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "attachOnly": {
         "symbol": "แมลง"
       },
-      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง"
+      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง",
+      "grantKeywordsIfCritical": {
+        "keywords": [
+          "ลูกฮึด",
+          "โล่มนุษย์"
+        ],
+        "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน"
+      }
     },
     {
       "code": "RM01-038",
@@ -1751,7 +1829,6 @@
             },
             {
               "op": "unrevealOwnLifeChoose",
-              "count": 1,
               "ignoreSahat": true
             }
           ]
@@ -1759,10 +1836,32 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownFieldHas:บัลลังก์ตั๊กแตนศตวรรษ"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "anyOf": [
+              {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "บัลลังก์ตั๊กแตนศตวรรษ"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "บัลลังก์ตั๊กแตนศตวรรษ"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "condLabel": "ต้องมี \"บัลลังก์ตั๊กแตนศตวรรษ\" ในสนามฝ่ายเรา",
           "cost": [
             {
               "op": "discard",
@@ -1772,48 +1871,20 @@
           ],
           "actions": [
             {
-              "op": "triggerRevealedLifeEffectNow"
+              "op": "useRevealedLifeEffect"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : หงาย 1 คว่ำ 1 / มีบัลลังก์ตั๊กแตน ทิ้งมือ 1 สั่งใช้ผล LIFE ที่หงาย"
     },
     {
       "code": "RM01-035",
       "name": "ผู้โดยสาร Super Air",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "allyDestroying",
-            "filter": {
-              "nameIncludes": "Super Air"
-            }
-          },
-          "actions": [
-            {
-              "op": "destroySelfInstead"
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTarget"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "cannotBeAttackTargetIfOwnNameIncludes": "Super Air",
-      "protectReplaceIfHostNameIncludes": "Super Air",
+      "abilities": [],
+      "parseStatus": "verified",
+      "cannotBeAttackTargetIfOwnNameIncludes": "เครื่องบิน Super Air",
       "protectReplaceForNameIncludes": "เครื่องบิน Super Air",
       "note": "สังเวยแทน Super Air ถูกทำลาย / ห้ามตกเป็นเป้าการโจมตี"
     },
@@ -1851,24 +1922,10 @@
     {
       "code": "RM01-034",
       "name": "หมาเครื่องบิน Super Air",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordSelf",
-              "keyword": "เตะไข่"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "grantKeywordIfAllyNameIncludes": {
-        "name": "Super Air",
+        "nameIncludes": "เครื่องบิน Super Air",
         "keyword": "เตะไข่"
       },
       "note": "ได้รับ เตะไข่ ถ้ามี Super Air บนสนาม"
@@ -1894,7 +1951,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ (ถ้าคุม R18): ดึง Avatar ศัตรู Cost >= 5 จากนรกมาไว้ Magic เป็น ข้ารับใช้ของ มนุษย์ดาว R18"
     }
   ]

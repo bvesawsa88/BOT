@@ -9,13 +9,11 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
+          "actions": [
             {
               "op": "millSelf",
               "count": 5
-            }
-          ],
-          "actions": [
+            },
             {
               "op": "hellPick",
               "filter": {
@@ -30,42 +28,24 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "modActivatedOnSelf",
-            "filter": {
-              "nameIncludes": [
-                "อาวุธหุ่นนักรบผู้กล้า"
-              ]
-            }
+            "on": "ownPlayMagic"
           },
+          "requireMagicNameIncludes": "อาวุธหุ่นนักรบผู้กล้า",
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "scoutEnemyAndMillIfMagic",
-              "count": 1
+              "op": "scoutOppTopMagicToHellElseBottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "หุ่นนักรบผู้กล้าปีศาจ : อีวิลไมเกรน"
     },
     {
       "code": "BT08-002",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "ignoreDiscardCostForBangrajanCards"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "ไอ้ชิด อโยธยา Express",
       "ignoreDiscardCostForBangrajanCards": true
     },
@@ -75,10 +55,19 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownConstructHas:ค่ายบางระจัน"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownConstruct": {
+              "filter": {
+                "nameIncludes": [
+                  "ค่ายบางระจัน"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ค่ายบางระจัน\" บน Construct Zone",
           "cost": [
             {
               "op": "discard",
@@ -88,13 +77,13 @@
           ],
           "actions": [
             {
-              "op": "grantImmuneReactToBangrajanCards",
-              "duration": "endOfTurn"
+              "op": "grantImmuneOppMagicToTextIncludes",
+              "text": "ค่ายบางระจัน"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เณรคู ศิษย์เอกพระอาจารย์"
     },
     {
@@ -130,25 +119,67 @@
       "code": "BT08-005",
       "abilities": [
         {
-          "keyword": "คำสั่งเสีย",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyed"
+            "on": "activated"
           },
+          "oncePerTurn": true,
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "type": "Avatar",
+                "anyOf": [
+                  {
+                    "nameIncludes": [
+                      "ง่อก๊ก"
+                    ]
+                  },
+                  {
+                    "nameIncludes": [
+                      "พลเดินทัพ"
+                    ]
+                  }
+                ]
+              },
+              "min": 2
+            }
+          },
+          "condLabel": "นรกต้องมี \"ง่อก๊ก\"/\"พลเดินทัพ\" 2 ใบ",
           "actions": [
             {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
+              "op": "hellToDeckBottomCount",
+              "filter": {
                 "type": "Avatar",
-                "side": "enemy",
-                "costMax": 3,
-                "count": 1
-              }
+                "anyOf": [
+                  {
+                    "nameIncludes": [
+                      "ง่อก๊ก"
+                    ]
+                  },
+                  {
+                    "nameIncludes": [
+                      "พลเดินทัพ"
+                    ]
+                  }
+                ]
+              },
+              "count": 2
+            },
+            {
+              "op": "chooseDestroy",
+              "filter": {},
+              "zones": [
+                "avatar",
+                "magic",
+                "construct",
+                "land"
+              ],
+              "side": "any"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ซุนกวน ผู้นำพยัคฆ์แห่งง่อก๊ก",
       "note": "คำสั่งเสีย : ทำลาย Avatar ศัตรู 1 ใบที่ Cost <= 3",
       "nameAliases": [
@@ -167,19 +198,20 @@
           "actions": [
             {
               "op": "scout",
-              "count": 3,
+              "count": 5,
               "filter": {
-                "type": "Magic",
-                "subtype": "Modification"
+                "type": "Construct",
+                "nameIncludes": [
+                  "เรือรบโบราณ"
+                ]
               },
-              "dest": "hand",
-              "pickCount": 1,
+              "dest": "buildConstructFree",
               "restTo": "bottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "จิวยี่ กุนซือสำอางแห่งง่อก๊ก",
       "note": "จุติ : สอดแนม 3 ใบ เอา Modification Magic 1 ใบขึ้นมือ",
       "nameAliases": [
@@ -188,21 +220,8 @@
     },
     {
       "code": "BT08-007",
-      "abilities": [
-        {
-          "keyword": "คำสั่งเสีย",
-          "trigger": {
-            "on": "destroyed"
-          },
-          "actions": [
-            {
-              "op": "millSelf",
-              "count": 3
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "จิวท่าย ขุนพลคนเหล็กแห่งง่อก๊ก",
       "note": "คำสั่งเสีย : ธรณีสูบ 3 ใบ"
     },
@@ -301,11 +320,12 @@
             {
               "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "ไอ้นัท"
                 ]
               },
-              "dest": "attachToSelf"
+              "dest": "attachSelf"
             }
           ]
         },
@@ -336,51 +356,45 @@
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "whileOnField",
               "layer": 3,
               "target": {
                 "select": "all",
                 "type": "Avatar",
                 "side": "own",
-                "zone": "avatarZone",
                 "nameIncludes": [
-                  "เลอติ๊ก เด็กไม่ชอบแดรคคูลา"
+                  "เลอติ๊ก เด็กไม่ชอบแดรคคูลา",
+                  "เลอร์ติ๊ก เด็กไม่ชอบแดรคคูลา"
                 ]
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "name": "เซอร์นัท ดาบแห่งแสงอรุณ"
+      "parseStatus": "verified",
+      "name": "เซอร์นัท ดาบแห่งแสงอรุณ",
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
     },
     {
       "code": "BT08-011",
-      "abilities": [
-        {
-          "keyword": "จุติ",
-          "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
-          },
-          "actions": [
-            {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "requireTapped": true,
-                "count": 1
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ซาบะริว นักกวาดล้างมือเก๋า",
       "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน",
-      "uniqueOnField": true
+      "uniqueOnField": true,
+      "costDeltaIf": [
+        {
+          "cond": {
+            "oppAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "เจค นักฆ่ามือเก๋า"
+                ]
+              }
+            }
+          },
+          "amount": -99
+        }
+      ]
     },
     {
       "code": "BT08-012",
@@ -469,32 +483,44 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyedInBattleBySelf"
+            "on": "battleDestroy"
           },
-          "cost": [
-            {
-              "op": "sacrificeSelf"
-            }
-          ],
           "actions": [
             {
-              "op": "deckPickDistinctFromSelf",
-              "filter": {
-                "type": "Avatar",
-                "symbol": "แมลง",
-                "nameIncludes": [
-                  "ริกกี้"
-                ]
-              },
-              "dest": "avatar",
-              "paidCost": true,
-              "podi": true,
-              "shuffleAfter": true
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ส่งใบนี้ลงนรก แล้วอัญเชิญ จุติ ริกกี้ (แมลง) ชื่ออื่นจาก Deck",
+                  "actions": [
+                    {
+                      "op": "sacrificeSelf"
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "แมลง",
+                        "nameIncludes": [
+                          "ริกกี้"
+                        ],
+                        "nameNotEquals": "ริกกี้ ฆาตกรถลกหนัง"
+                      },
+                      "dest": "avatar",
+                      "paidCost": true,
+                      "shuffleAfter": true
+                    }
+                  ]
+                },
+                {
+                  "label": "ไม่ใช้",
+                  "actions": []
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ริกกี้ ฆาตกรถลกหนัง"
     },
     {
@@ -532,7 +558,7 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyedInBattleBySelf"
+            "on": "battleDestroy"
           },
           "actions": [
             {
@@ -549,7 +575,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ริกกี้ คุณหมอ"
     },
     {
@@ -566,33 +592,33 @@
             }
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "sacrifice",
-              "filter": {
-                "type": "Avatar",
-                "exceptSelf": true
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "hellPick",
+              "op": "pickDestroyThen",
+              "side": "own",
               "filter": {
                 "type": "Avatar",
-                "color": "ฟ้า",
-                "nameIncludes": [
-                  "อัศวินโต๊ะกลม"
-                ]
+                "nameNotEquals": "มอเดรด อัศวินโต๊ะกลมแห่งการทรยศ"
               },
-              "dest": "avatar",
-              "paidCost": true
+              "then": [
+                {
+                  "op": "hellPick",
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "ฟ้า",
+                    "nameIncludes": [
+                      "อัศวินโต๊ะกลม"
+                    ]
+                  },
+                  "dest": "avatar",
+                  "paidCost": true
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "มอเดรด อัศวินโต๊ะกลมแห่งการทรยศ",
       "note": "เมื่อถูกสวม ดาบศักดิ์สิทธิ์ : เซ่นไหว้ 1 ใบ อัญเชิญ อัศวินโต๊ะกลม สีฟ้า จากนรก"
     },
@@ -607,14 +633,21 @@
           },
           "actions": [
             {
-              "op": "damageLife",
-              "count": 1,
-              "target": "enemy"
+              "op": "handSummon",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ขุนพล"
+                ],
+                "color": "ฟ้า",
+                "symbol": "ต่างชาติ"
+              },
+              "paidCost": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "name": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
       "note": "จุติ : ยิง LIFE ศัตรู 1 ใบ",
       "nameAliases": [
@@ -667,47 +700,74 @@
       "code": "BT08-021",
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "activated"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "millSelf",
-              "count": 5
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "นำการ์ดใบนี้ไปสวมใส่ \"ไอดอล\" ฝ่ายเรา",
+                  "cond": {
+                    "selfZone": "avatar"
+                  },
+                  "actions": [
+                    {
+                      "op": "attachSelfToAllyPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ไอดอล"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "อัญเชิญการ์ดใบนี้จากสภาพสวมใส่",
+                  "cond": {
+                    "selfZone": "magic"
+                  },
+                  "actions": [
+                    {
+                      "op": "detachSelfToAvatar"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "โอตะท๊อปโดเนท",
       "note": "จุติ : ธรณีสูบ 5 ใบ"
     },
     {
       "code": "BT08-022",
-      "abilities": [
+      "abilities": [],
+      "parseStatus": "verified",
+      "name": "นายพลทหารหิมะ หลินอัน",
+      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ",
+      "costDeltaIf": [
         {
-          "keyword": "คำสั่งเสีย",
-          "trigger": {
-            "on": "destroyed"
-          },
-          "actions": [
-            {
-              "op": "bounce",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "nameIncludes": [
+                  "ทหารหิมะ"
+                ]
+              },
+              "min": 10
             }
-          ]
+          },
+          "amount": -2
         }
       ],
-      "parseStatus": "auto",
-      "name": "นายพลทหารหิมะ หลินอัน",
-      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ"
+      "invertOppAvatarDebuffForNameIncludes": "หิมะ"
     },
     {
       "code": "BT08-023",
@@ -857,29 +917,11 @@
     },
     {
       "code": "BT08-027",
-      "abilities": [
-        {
-          "keyword": "จุติ",
-          "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
-          },
-          "actions": [
-            {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "กัฟแดน ผู้อำนวยการจอมเวทย์",
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ"
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ",
+      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์"
     },
     {
       "code": "BT08-028",
@@ -888,9 +930,12 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,isFirstTurnOfGame"
+            "if": "paidCost"
           },
           "oncePerGame": true,
+          "cond": {
+            "ownFirstTurn": true
+          },
           "cost": [
             {
               "op": "discard",
@@ -902,13 +947,12 @@
             {
               "op": "deckPickDistinctSymbolsToAvatar",
               "costMax": 1,
-              "count": 3,
-              "shuffleAfter": true
+              "count": 3
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "พี่ไท่ น้องเฟิง นักดาบวายุ",
       "note": "จุติ (เทิร์นแรกสุดของเกม) ทิ้ง 2 : อัญเชิญ Cost <= 1 Symbol ไม่ซ้ำกัน 3 ใบ จาก Deck"
     },
@@ -919,7 +963,23 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,ownRevealedLifeMin:3,ownAvatarNameIncludes:มยุราซัง"
+            "if": "paidCost"
+          },
+          "cond": {
+            "anyOf": [
+              {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "มยุราซัง"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownRevealedLifeMin": 3
+              }
+            ]
           },
           "actions": [
             {
@@ -935,31 +995,9 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "activated"
-          },
-          "maxPerTurn": 1,
-          "maxPerTurnIfOwnAvatar": {
-            "name": "ทัตดนัยซัง",
-            "max": 2
-          },
-          "cost": [
-            {
-              "op": "destroyAttachedOta",
-              "count": 2
-            }
-          ],
-          "actions": [
-            {
-              "op": "stealEnemyAvatarAsOtaAttachment"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "name": "เนียจัง ไอดอลอินฟลูเอนเซอร์",
       "note": "จุติ : อัญเชิญ ทัตดนัยซัง / สั่งใช้ : ขโมยศัตรูมาเป็น โอตะ สวมใส่"
     },
@@ -969,35 +1007,46 @@
         {
           "keyword": "จุติ",
           "trigger": {
-            "on": "chooseMode",
-            "if": "ownLifeHas:อ่อ กระต่ายตาย"
+            "on": "summoned",
+            "if": "paidCost"
           },
-          "options": [
+          "actions": [
             {
-              "label": "ทำลาย Avatar ศัตรู ที่ POWER น้อยกว่า",
-              "actions": [
-                {
-                  "op": "destroyEnemyWithLowerPowerThanSelf"
-                }
-              ]
+              "op": "revealOwnLifeNamed",
+              "name": "อ่อ กระต่ายตาย"
             },
             {
-              "label": "ติด เนยถั่ว จาก Deck",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "deckPickAndAttachSelf",
-                  "filter": {
-                    "nameIncludes": [
-                      "เนยถั่ว"
-                    ]
-                  }
+                  "label": "ทำลาย Avatar ฝ่ายตรงข้ามที่ POWER น้อยกว่าใบนี้",
+                  "actions": [
+                    {
+                      "op": "destroyEnemyLowerPowerThanSelf"
+                    }
+                  ]
+                },
+                {
+                  "label": "นำ เนยถั่ว จาก Deck มาสวมใส่ใบนี้",
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "nameIncludes": [
+                          "เนยถั่ว"
+                        ]
+                      },
+                      "dest": "attachSelf",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เต่า",
       "note": "จุติ (มี อ่อ กระต่ายตาย หงาย) : เลือกทำลายศัตรูที่ Power น้อยกว่า หรือ สวม เนยถั่ว"
     },
@@ -1007,21 +1056,20 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "destroyedEnemyWithKeyword",
-            "keywords": [
-              "จุติ",
-              "คำสั่งเสีย"
-            ]
+            "on": "battleDestroy"
           },
+          "requireVictimKeywordAny": [
+            "จุติ",
+            "คำสั่งเสีย"
+          ],
           "actions": [
             {
-              "op": "unrevealRandomOwnLife",
-              "count": 1
+              "op": "unrevealRandomOwnLife"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "พูรินอล Overdose",
       "note": "LIFE หงาย >= 3 เข้า Overdose ล็อค จุติ/คำสั่งเสีย ศัตรู / ทำลายตัวมี จุติ/คำสั่งเสีย คว่ำ LIFE 1",
       "overdoseIfOwnFaceUpLifeMin": 3,
@@ -1138,29 +1186,8 @@
     },
     {
       "code": "BT08-036",
-      "abilities": [
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "enemyActivateMagic",
-            "if": "ownAvatarNameIncludes:เล่าปี่,allOtherAvatarsGreenForeignKhunphon"
-          },
-          "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "discard",
-              "from": "hand",
-              "count": 1
-            }
-          ],
-          "actions": [
-            {
-              "op": "negateMagic"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "ขงเบ้ง กุนซือซ่อนกายแห่งจ๊กก๊ก",
       "note": "มี เล่าปี่ + ขุนพล ศัตรูใช้ Magic ทิ้งมือ 1 ยกเลิก",
       "oncePerTurnCard": true
@@ -1172,19 +1199,25 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,noOtherOwnAvatarOnField"
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "excludeSelf": true,
+              "max": 0
+            }
           },
           "actions": [
             {
               "op": "hellPick",
               "filter": {
                 "type": "Avatar",
-                "color": "green",
+                "color": "เขียว",
                 "symbol": "ต่างชาติ",
                 "nameIncludes": [
                   "ขุนพล"
                 ],
-                "exceptSelfName": true
+                "nameNotEquals": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก"
               },
               "dest": "avatar"
             }
@@ -1193,22 +1226,22 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "allyDestroyedInZone",
-            "filter": {
-              "nameIncludes": [
-                "จ๊กก๊ก"
-              ]
-            }
+            "on": "ownAvatarDestroyed"
           },
+          "requireDestroyedNameIncludes": "จ๊กก๊ก",
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": true
+              "op": "handSummon",
+              "filter": {
+                "exactName": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก"
+              },
+              "paidCost": true,
+              "mustPayRemain": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก",
       "note": "จุติ (ไม่มีตัวอื่น) เรียก ขุนพล จากนรก / จ๊กก๊ก ถูกทำลาย อัญเชิญจากมือ"
     },
@@ -1281,8 +1314,7 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
+              "duration": "permanent",
               "target": {
                 "select": "self"
               }
@@ -1306,42 +1338,23 @@
                   "ทหาร",
                   "รด."
                 ],
-                "exceptSelfName": true
+                "nameNotEquals": "ราชา รด."
               },
               "dest": "avatar",
-              "pickCount": 1,
               "restTo": "deck",
               "shuffle": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ราชา รด.",
       "note": "ทหาร/รด. เข้ามา POWER +1 / สอดแนม 2 อัญเชิญ ทหาร/รด."
     },
     {
       "code": "BT08-040",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "grantAliasNameToMatchingAllies",
-              "filter": {
-                "symbol": "คน",
-                "color": "green"
-              },
-              "alias": "ทหาร"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "จ่าอเวจี ทหารครูฝึก",
       "note": "Avatar คน สีเขียว ได้รับชื่อ ทหาร",
       "grantNameIncludesAura": {
@@ -1416,21 +1429,8 @@
     },
     {
       "code": "BT08-043",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "attachedCount<2"
-          },
-          "actions": [
-            {
-              "op": "cannotAttack"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "รถถังเฟืองเหล็ก",
       "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
       "cannotAttackIfAttachedCountMax": 1,
@@ -1439,7 +1439,8 @@
           "Tank Ranger"
         ]
       },
-      "hostAttachNameIncludes": "Tank Ranger"
+      "hostAttachNameIncludes": "Tank Ranger",
+      "cannotAttackUnlessAttachedMin": 2
     },
     {
       "code": "BT08-044",
@@ -1563,21 +1564,19 @@
           ],
           "actions": [
             {
-              "op": "deckPickDistinctFromSacrificed",
+              "op": "deckPickNotSacrificed",
               "filter": {
                 "type": "Avatar",
                 "nameIncludes": [
                   "ริกกี้"
                 ]
               },
-              "dest": "avatar",
-              "paidCost": true,
-              "shuffleAfter": true
+              "paidCost": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "หนังมนุษย์ ชุดแก้แค้น",
       "note": "ส่ง ริกกี้ ลงนรก : อัญเชิญ ริกกี้ ชื่ออื่นจาก Deck (ใช้เป็น React ได้)"
     },
@@ -1676,38 +1675,19 @@
           },
           "actions": [
             {
-              "op": "redirectAttackToAlly",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              }
+              "op": "redirectAttackToOwnPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "โจมตีตัวฉันให้โดนถ้าหากเธอทำได้",
       "note": "เมื่ออีกฝ่ายโจมตี : ย้ายเป้าหมายการโจมตีไปอวตารฝ่ายเราที่เลือก"
     },
     {
       "code": "BT08-055",
-      "abilities": [
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyTriggerKeyword",
-            "keyword": "คำสั่งเสีย"
-          },
-          "actions": [
-            {
-              "op": "negateTriggeredAbility"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "แผนการ : ตอกฝาโลง",
       "note": "เมื่ออีกฝ่ายใช้ คำสั่งเสีย : ยกเลิกความสามารถนั้น"
     },
@@ -1799,23 +1779,20 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "destroyEnemyMagicOnField"
-            }
-          ]
-        },
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.attachedTo:มอเดรด"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordToHost",
-              "keyword": "เตะไข่"
+              "op": "chooseDestroy",
+              "zones": [
+                "magic",
+                "land"
+              ],
+              "side": "enemy",
+              "filter": {
+                "type": "Magic"
+              },
+              "optional": true
             }
           ]
         },
@@ -1842,7 +1819,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ดาบศักดิ์สิทธิ์ คาเรนต์",
       "attachOnly": "Avatar",
       "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
@@ -1989,28 +1966,37 @@
             {
               "op": "grantKeyword",
               "keyword": "สามัคคี",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              },
-              "duration": "endOfTurn"
+              "until": "endOfTurn",
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         },
         {
           "trigger": {
-            "on": "milledByPurpleGodOrMagic"
+            "on": "milled"
+          },
+          "requireMillSource": {
+            "anyOf": [
+              {
+                "type": "Avatar",
+                "symbol": "เทพ",
+                "color": "ม่วง"
+              },
+              {
+                "type": "Magic"
+              }
+            ]
           },
           "actions": [
             {
-              "op": "returnSelfToHandFromHell"
+              "op": "returnSelfToHand"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "บิฟร็อสต์ สะพานสายรุ้ง",
       "keywords": [
         "สามัคคี"
@@ -2022,33 +2008,8 @@
     },
     {
       "code": "BT08-064",
-      "abilities": [
-        {
-          "trigger": {
-            "on": "magicActivated",
-            "if": "magicNameIncludes:คาถา"
-          },
-          "actions": [
-            {
-              "op": "setMagicFromHellFaceDown",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "activated"
-          },
-          "oncePerTurn": true,
-          "actions": [
-            {
-              "op": "summonMageUsingFaceDownMagicAsGem"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "โรงเรียนเวทย์มนต์",
       "note": "เมื่อใช้ คาถา วาง Magic จากนรกแบบคว่ำ / สั่งใช้ : อัญเชิญ จอมเวทย์ โดยใช้ Magic คว่ำเป็น Gem"
     },
@@ -2113,49 +2074,62 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
           "oncePerTurn": true,
-          "options": [
+          "actions": [
             {
-              "label": "สอดแนม 5 ใบ หยิบ/อัญเชิญ พลเดินทัพ/ขุนพล ต่างชาติ Power <= 2",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "scout",
-                  "count": 5,
-                  "filter": {
-                    "symbol": "ต่างชาติ",
-                    "nameIncludes": [
-                      "พลเดินทัพ",
-                      "ขุนพล"
-                    ],
-                    "powerMax": 2
-                  },
-                  "dest": "handOrAvatar",
-                  "pickCount": 1,
-                  "restTo": "bottom"
-                }
-              ]
-            },
-            {
-              "label": "นำ พลเดินทัพ จากนรกเข้า Deck",
-              "actions": [
+                  "label": "สอดแนม 5 ใบ: พลเดินทัพ/ขุนพล ต่างชาติ POWER ≤2 ขึ้นมือหรืออัญเชิญ",
+                  "actions": [
+                    {
+                      "op": "scout",
+                      "count": 5,
+                      "filter": {
+                        "symbol": "ต่างชาติ",
+                        "anyOf": [
+                          {
+                            "nameIncludes": [
+                              "พลเดินทัพ"
+                            ]
+                          },
+                          {
+                            "nameIncludes": [
+                              "ขุนพล"
+                            ]
+                          }
+                        ],
+                        "powerMax": 2
+                      },
+                      "dest": "handOrSummon",
+                      "summonCostMax": 99,
+                      "restTo": "bottom"
+                    }
+                  ]
+                },
                 {
-                  "op": "returnFromHellToDeck",
-                  "filter": {
-                    "nameIncludes": [
-                      "พลเดินทัพ"
-                    ]
-                  },
-                  "count": 1,
-                  "shuffle": true
+                  "label": "นำ พลเดินทัพ จากนรกเข้า Deck แล้วสับ",
+                  "actions": [
+                    {
+                      "op": "returnFromHellToDeck",
+                      "filter": {
+                        "nameIncludes": [
+                          "พลเดินทัพ"
+                        ]
+                      },
+                      "count": 1,
+                      "shuffle": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เรือรบโบราณ",
       "note": "เลือก สอดแนม 5 เอา พลเดินทัพ/ขุนพล ต่างชาติ Power <= 2 ขึ้นมือ/ลงสนาม หรือ นำ พลเดินทัพ จากนรกเข้า Deck"
     },
@@ -2382,7 +2356,7 @@
           ]
         }
       ],
-      "parseStatus": "manual",
+      "parseStatus": "verified",
       "note": "จุติ : เรียก ผี จาก Deck / ตราบเท่าที่มี ผี อื่น ศัตรูห้ามเลือกเป็นเป้าโจมตี"
     }
   ]

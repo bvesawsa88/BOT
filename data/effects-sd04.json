@@ -305,12 +305,45 @@
               },
               "dest": "avatar",
               "paidCost": false,
-              "restTo": "bottom"
+              "restTo": "bottom",
+              "ifCond": {
+                "not": {
+                  "ownConstruct": {
+                    "filter": {
+                      "nameIncludes": [
+                        "หุบเขา 3 พลเอก"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "op": "scout",
+              "count": 3,
+              "filter": {
+                "type": "Avatar",
+                "symbol": "คน",
+                "costMax": 4,
+                "color": "เขียว"
+              },
+              "dest": "avatar",
+              "paidCost": false,
+              "restTo": "bottom",
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "หุบเขา 3 พลเอก"
+                    ]
+                  }
+                }
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สอดแนม 1 ใบ : ถ้าเป็น Avatar {Symbol : คน} Cost ไม่เกิน 3 ให้นำลงบน Avatar Zone ฝ่ายเรา แต่ถ้าไม่ใช่ให้ใส่ไว้ใต้ Deck"
     },
     {

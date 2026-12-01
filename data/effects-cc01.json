@@ -1088,20 +1088,8 @@
     {
       "code": "CC01-024",
       "name": "รัททาทุย",
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "keywords": [
         "สามัคคี"
       ],

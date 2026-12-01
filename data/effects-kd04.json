@@ -175,25 +175,9 @@
     {
       "code": "KD04-006",
       "name": "อากาศยานผู้กล้า : แอร์ซิด รีฟลักซ์",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "allyDestroying",
-            "filter": {
-              "nameIncludes": "หุ่นนักรบผู้กล้า : ไม้ท์เกรน"
-            }
-          },
-          "actions": [
-            {
-              "op": "destroySelfInstead"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "ทำลายใบนี้แทนเมื่อไม้ท์เกรนจะถูกทำลาย",
-      "protectReplaceIfHostNameIncludes": "หุ่นนักรบผู้กล้า : ไม้ท์เกรน",
       "protectReplaceForNameIncludes": "ไมเกรน"
     },
     {
@@ -389,25 +373,12 @@
     {
       "code": "KD04-015",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "protectSymbolChange"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "สวมใส่หุ่นยนต์ ห้ามถูกเปลี่ยน Symbol",
+      "abilities": [],
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "hostAttachNameIncludes": "หุ่นยนต์",
       "hostSymbolLock": true
     },
     {

@@ -158,26 +158,8 @@
     },
     {
       "code": "BT01-008",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "drawPhaseFirst"
-          },
-          "condition": {
-            "selfInDeck": true
-          },
-          "actions": [
-            {
-              "op": "replaceDrawWithSelf",
-              "target": {
-                "select": "self"
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "Draw Phase แรก นำจาก Deck ขึ้นมือแทนการจั่ว",
       "name": "รัททาทุย นางพญา",
       "replaceFirstDrawWithSelf": true
@@ -219,20 +201,8 @@
       "keywords": [
         "สามัคคี"
       ],
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "สามัคคี / ใส่ได้สูงสุด 50 ใบ",
       "name": "รัททาทุย",
       "customLimit": "50"
@@ -311,20 +281,8 @@
       "keywords": [
         "โล่มนุษย์"
       ],
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "โล่มนุษย์",
       "name": "จ่ามะนาว"
     },
@@ -463,22 +421,9 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTargetIfAllySymbolOnField",
-              "symbol": "ผี"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เรียก ผี จาก Deck / ตราบเท่าที่มี ผี อื่น ศัตรูห้ามเลือกเป็นเป้าโจมตี",
       "name": "ศาลพระภูมิ",
       "cannotBeAttackTargetIfOwnSymbolOther": "ผี"
@@ -780,25 +725,10 @@
       "keywords": [
         "โล่มนุษย์"
       ],
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "Avatar ที่สวมใส่การ์ดใบนี้ได้รับความสามารถ โล่มนุษย์",
-      "name": "รั้วของชาติ",
-      "grantKeywordAura": {
-        "keyword": "โล่มนุษย์"
-      }
+      "name": "รั้วของชาติ"
     },
     {
       "code": "BT01-045",
@@ -919,21 +849,8 @@
     },
     {
       "code": "BT01-049",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "setGlobalAttackLimit",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "โจมตีได้แค่ 1 ตัวต่อเทิร์น อยู่บนสนาม 4 เทิร์น",
       "name": "มวยทะเลลลลลล",
       "attackLimitPerTurn": 1,

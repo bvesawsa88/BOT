@@ -8,31 +8,17 @@
       "codes": [
         "BT06-067"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "grantKeyword",
-              "keyword": "สามัคคี",
-              "target": {
-                "select": "all",
-                "type": "Avatar",
-                "costMax": 2,
-                "side": "own"
-              }
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "keywords": [
         "สามัคคี"
       ],
-      "parseStatus": "auto",
-      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี"
+      "parseStatus": "verified",
+      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี",
+      "grantKeywordAura": {
+        "keyword": "สามัคคี",
+        "costMax": 2,
+        "side": "own"
+      }
     },
     {
       "name": "โต๊ะกลมของเหล่าอัศวิน",
@@ -107,7 +93,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ (ถ้าคุม R18): ดึง Avatar ศัตรู Cost >= 5 จากนรกมาไว้ Magic เป็น ข้ารับใช้ของ มนุษย์ดาว R18"
     },
     {

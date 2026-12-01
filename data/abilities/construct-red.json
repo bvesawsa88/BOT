@@ -106,9 +106,30 @@
               }
             }
           ]
+        },
+        {
+          "keyword": "ต่อเนื่อง",
+          "trigger": {
+            "on": "static",
+            "if": "self.zone==construct"
+          },
+          "immuneAbilityDestroy": true,
+          "immuneCond": {
+            "ownAvatar": {
+              "filter": {
+                "effectIncludes": "ค่ายบางระจัน"
+              }
+            }
+          },
+          "actions": []
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "verified",
+      "grantKeywordAura": {
+        "keyword": "โล่มนุษย์",
+        "side": "own",
+        "textIncludes": "ค่ายบางระจัน"
+      }
     },
     {
       "name": "ตู้เก็บอาหารฉุกเฉิน M.R.E",
@@ -222,27 +243,15 @@
       "codes": [
         "BT06-065"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "beforeNormalDraw"
-          },
-          "actions": [
-            {
-              "op": "scoutReplaceDraw",
-              "count": 2,
-              "filter": {
-                "symbol": "เทพ"
-              },
-              "dest": "hand",
-              "pickCount": 1,
-              "restTo": "bottom"
-            }
-          ]
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ",
+      "drawPhaseScoutReplace": {
+        "count": 2,
+        "filter": {
+          "symbol": "เทพ"
         }
-      ],
-      "parseStatus": "auto",
-      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ"
+      }
     },
     {
       "name": "เรือรบโบราณ",
@@ -252,49 +261,62 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
           "oncePerTurn": true,
-          "options": [
+          "actions": [
             {
-              "label": "สอดแนม 5 ใบ หยิบ/อัญเชิญ พลเดินทัพ/ขุนพล ต่างชาติ Power <= 2",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "scout",
-                  "count": 5,
-                  "filter": {
-                    "symbol": "ต่างชาติ",
-                    "nameIncludes": [
-                      "พลเดินทัพ",
-                      "ขุนพล"
-                    ],
-                    "powerMax": 2
-                  },
-                  "dest": "handOrAvatar",
-                  "pickCount": 1,
-                  "restTo": "bottom"
-                }
-              ]
-            },
-            {
-              "label": "นำ พลเดินทัพ จากนรกเข้า Deck",
-              "actions": [
+                  "label": "สอดแนม 5 ใบ: พลเดินทัพ/ขุนพล ต่างชาติ POWER ≤2 ขึ้นมือหรืออัญเชิญ",
+                  "actions": [
+                    {
+                      "op": "scout",
+                      "count": 5,
+                      "filter": {
+                        "symbol": "ต่างชาติ",
+                        "anyOf": [
+                          {
+                            "nameIncludes": [
+                              "พลเดินทัพ"
+                            ]
+                          },
+                          {
+                            "nameIncludes": [
+                              "ขุนพล"
+                            ]
+                          }
+                        ],
+                        "powerMax": 2
+                      },
+                      "dest": "handOrSummon",
+                      "summonCostMax": 99,
+                      "restTo": "bottom"
+                    }
+                  ]
+                },
                 {
-                  "op": "returnFromHellToDeck",
-                  "filter": {
-                    "nameIncludes": [
-                      "พลเดินทัพ"
-                    ]
-                  },
-                  "count": 1,
-                  "shuffle": true
+                  "label": "นำ พลเดินทัพ จากนรกเข้า Deck แล้วสับ",
+                  "actions": [
+                    {
+                      "op": "returnFromHellToDeck",
+                      "filter": {
+                        "nameIncludes": [
+                          "พลเดินทัพ"
+                        ]
+                      },
+                      "count": 1,
+                      "shuffle": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เลือก สอดแนม 5 เอา พลเดินทัพ/ขุนพล ต่างชาติ Power <= 2 ขึ้นมือ/ลงสนาม หรือ นำ พลเดินทัพ จากนรกเข้า Deck"
     },
     {

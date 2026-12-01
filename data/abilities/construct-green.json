@@ -86,54 +86,27 @@
                 ]
               },
               "dest": "magic",
-              "pickCount": 1,
               "restTo": "deck",
               "shuffle": true
             }
           ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==constructZone,ownRevealedLifeMoreThanEnemy"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTarget"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี"
+      "parseStatus": "verified",
+      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี",
+      "cannotBeAttackTargetIf": {
+        "ownRevealedLifeMoreThanEnemy": true
+      }
     },
     {
       "name": "หุบเขา 3 พลเอก",
       "codes": [
         "BT06-069"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==constructZone"
-          },
-          "actions": [
-            {
-              "op": "modifyCardEffect",
-              "targetName": "ใบดำใบแดง"
-            },
-            {
-              "op": "ignoreMagicOncePerTurn",
-              "targetName": "ใบดำใบแดง"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้",
+      "unlimitedMagicNameIncludes": "ใบดำใบแดง"
     }
   ]
 }

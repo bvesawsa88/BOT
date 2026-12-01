@@ -472,6 +472,12 @@
         if (kw === 'แทงหลัง' && /ได้รับ\s*แทงหลัง|ได้รับความสามารถ\s*แทงหลัง/.test(txt)) return true;
       }
     }
+    if (e && e.grantKeywordsIfCritical && e.grantKeywordsIfCritical.keywords.includes(kw)) {
+      const z = zoneOf(st, k) || '', g = e.grantKeywordsIfCritical;
+      if (z.endsWith('.avatar') && inCritical(st, z[0])
+        && (!g.requireOwnOtherNameIncludes || (st.zones[z[0] + '.avatar'] || []).some(id => id !== k && nameMatches(st.inst[id], g.requireOwnOtherNameIncludes))))
+        return true;
+    }
     if (e && e.grantKeywordIfAllyNameIncludes && e.grantKeywordIfAllyNameIncludes.keyword === kw) {
       const z = zoneOf(st, k) || '';
       if (z.endsWith('.avatar')) {
@@ -508,32 +514,35 @@
             if (!needles.some(n => nameMatches(c, n))) return false;
           }
           if (g.symbols && !g.symbols.some(sy => cardSymbols(st, k).includes(sy))) return false;
+          if (g.textIncludes && !String(c.effect || '').includes(g.textIncludes)) return false;
+          if (g.costMax != null && effCost(st, k) > g.costMax) return false;
           return true;
         };
+        const pickAura = G => Array.isArray(G) ? (G.find(x => auraOk(x)) || G[0]) : G;
         for (const id of (st.zones[side + '.avatar'] || [])) {
           const ae = fxId(st, id);
           if (!ae || !ae.grantKeywordAura) continue;
-          const g = ae.grantKeywordAura;
+          const g = pickAura(ae.grantKeywordAura);
           if (g.excludeSelf && id === k) continue;
           if ((g.side === 'own' || !g.side) && auraOk(g)) return true;
         }
         for (const id of (st.zones[side + '.construct'] || [])) {
           const ae = fxId(st, id);
           if (!ae || !ae.grantKeywordAura) continue;
-          const g = ae.grantKeywordAura;
+          const g = pickAura(ae.grantKeywordAura);
           if ((g.side === 'own' || !g.side) && auraOk(g)) return true;
         }
         for (const id of (st.zones[other(side) + '.avatar'] || [])) {
           const ae = fxId(st, id);
           if (!ae || !ae.grantKeywordAura) continue;
-          const g = ae.grantKeywordAura;
+          const g = pickAura(ae.grantKeywordAura);
           if (g.side === 'enemy' && auraOk(g)) return true;
         }
         for (const id of (st.zones['land'] || [])) {
           if (!st.inst[id] || !st.inst[id].faceUp) continue;
           const ae = fxId(st, id);
           if (!ae || !ae.grantKeywordAura) continue;
-          const g = ae.grantKeywordAura;
+          const g = pickAura(ae.grantKeywordAura);
           if (!auraOk(g)) continue;
           if (g.side === 'enemy') {
             const landOwner = st.inst[id].controller;
@@ -597,7 +606,7 @@
     const base = on === 'activated' ? base0 : base0.filter(ab => !ab.requireLinked || inLinkStatus(st, k));
     const g = (c.granted || []).filter(ab => ab.trigger && ab.trigger.on === on);
     const ga = allyGrantedAbilities(st, k, on);
-    const gi = inheritedAttachedAbilities(st, k, on);
+    const gi = inheritedAttachedAbilities(st, k, on).concat(hostGrantedAbilities(st, k, on));
     let all = g.length ? base.concat(g) : base;
     if (ga.length) all = all.concat(ga);
     if (gi.length) all = all.concat(gi);
@@ -608,6 +617,20 @@
 
   /* เซอร์นัท: "ถ้าสวมใส่ ไอ้นัท อยู่ จะได้รับความสามารถของ ไอ้นัท ทั้งหมดที่สวมใส่อยู่ด้วย"
      meta inheritAttachedAbilitiesNameIncludes — ดึงความสามารถของ Avatar ที่สวมอยู่ (ยกเว้นจุติ/ตอนอัญเชิญ) */
+  function hostGrantedAbilities(st, k, on) {
+    const c = st.inst[k]; if (!c || !(zoneOf(st, k) || '').endsWith('.avatar')) return [];
+    const out = [];
+    for (const id in st.inst) {
+      const m = st.inst[id];
+      if (!m || m.attachedTo !== k) continue;
+      const e = fxCard(m);
+      [].concat((e && e.grantHostAbilities) || []).forEach(g => {
+        if (g.hostNameIncludes && !nameMatches(c, g.hostNameIncludes)) return;
+        (g.abilities || []).forEach(ab => { if (ab.trigger && ab.trigger.on === on) out.push(Object.assign({ _grantedByMod: id }, ab)); });
+      });
+    }
+    return out;
+  }
   function inheritedAttachedAbilities(st, k, on) {
     if (on === 'summoned') return [];
     const c = st.inst[k]; if (!c) return [];
@@ -779,7 +802,7 @@
       const sub = c.subtype || 'Normal';
       if ((sub === 'Normal' || sub === 'React') && !e.stayOnMagic && !e.remainOnMagic) return false;
     }
-    if (onField && inheritedAttachedAbilities(st, k, 'activated').length) return true;
+    if (onField && (inheritedAttachedAbilities(st, k, 'activated').length || hostGrantedAbilities(st, k, 'activated').length)) return true;
     return (e.abilities || []).some(ab => {
       const on = ab.trigger && ab.trigger.on;
       if ((on === 'activated' || on === 'activatedFromField' || on === 'activatedAnyTurn') && onField) return true;
@@ -800,6 +823,15 @@
       return +pc.power || 0;
     const peGem = fxCard(pc);
     let g = +pc.gem || 0, gc = gemColorOf(pc);
+    if (peGem && peGem.gemForConstruct != null && c.type === 'Construct') g = peGem.gemForConstruct;
+    if (pc.type === 'Avatar' && (zoneOf(st, payK) || '').endsWith('.hand')
+      && (st.zones['land'] || []).some(id => { const le = fxId(st, id); return st.inst[id] && st.inst[id].faceUp && le && le.handGemColorlessForNameIncludes && nameMatches(pc, le.handGemColorlessForNameIncludes); }))
+      gc = 'ขาว';
+    if (peGem && peGem.gemIfDistinctHellAvatarsMin) {
+      const cfg = peGem.gemIfDistinctHellAvatarsMin, side = (zoneOf(st, payK) || '')[0];
+      const names = new Set((st.zones[side + '.hell'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar').map(id => st.inst[id].name));
+      if (names.size >= (cfg.min || 10)) { g = cfg.gem != null ? cfg.gem : 8; gc = cfg.color || 'ขาว'; }
+    }
     if (peGem && peGem.gemAsCostForNameIncludes && nameMatches(c, peGem.gemAsCostForNameIncludes)) {
       g = peGem.gemAsCostValue != null ? peGem.gemAsCostValue : 5;
       gc = peGem.gemAsCostColor || 'ขาว';
@@ -1013,8 +1045,16 @@
     if (checkDeckEmptyLoss(st, fx, 'B')) return true;
     return false;
   }
+  function deckToHandBlocked(st, player) {
+    const b = st._deckToHandBlock && st._deckToHandBlock[player];
+    return b != null && (st.turnSeq || 0) <= b && !st._normalDrawing;
+  }
   function takeFromDeckToHand(st, player, count, fx) {
     const got = [];
+    if (count && deckToHandBlocked(st, player)) {
+      addLog(st, player, 'นำการ์ดจาก Deck ขึ้นมือไม่ได้ (ผลของ 1 - 2 - 2)');
+      return got;
+    }
     for (let i = 0; i < (count || 0); i++) {
       const k = popDeckTopUnlocked(st, player);
       if (!k) break;
@@ -1055,6 +1095,8 @@
     const leaveHostFx = leaveHost && fxCard(st.inst[k]);
     st.zones[from] = st.zones[from].filter(x => x !== k);
     if (pos === 'bottom') st.zones[to].unshift(k); else st.zones[to].push(k);
+    if (String(to).endsWith('.avatar') && !String(from).endsWith('.avatar') && st.inst[k]) st.inst[k].enteredFromHell = String(from).endsWith('.hell');
+    if (String(from).endsWith('.hell') && st.inst[k]) delete st.inst[k].hellLocked;
     {
       // ออกจากสนาม = นัดทำลายเดิมหมดผล (ยึดข้ามฝั่งไม่นับ)
       const fromKind = String(from).split('.').pop();
@@ -1276,7 +1318,7 @@
   }
   function abilitiesNullified(st, k) {
     const c = st.inst[k];
-    if (c && c.nullifyUntilEOT) return true;
+    if (c && (c.nullifyUntilEOT || c.abilitiesReplaced)) return true;
     if (c && isNameLockedThisTurn(st, ownerOf(st, k), c.name)) return true;
     if (overdoseLocksAbilities(st, k)) return true;
     for (const id in st.inst) {
@@ -1818,6 +1860,10 @@
           addLog(st, 'S', `${c.name} ไม่ถูกทำลายจากความสามารถของการ์ดฝ่ายตรงข้าม`);
           return false;
         }
+        if ((opts.fromMagic || opts.fromOppMagic) && !c.tapped && Object.values(st.inst).some(m => m && m.attachedTo === k && (fxCard(m) || {}).hostImmuneMagicDestroyIfUntapped)) {
+          addLog(st, 'S', `${c.name} (ตื่นอยู่) ไม่ถูกทำลายจากความสามารถของ Magic Card`);
+          return false;
+        }
         if ((opts.fromMagic || opts.fromOppMagic) && abil(st, k, 'static').some(ab => (ab.actions || []).some(ac => ac.op === 'immuneMagicDestroy'))) {
           addLog(st, 'S', `${c.name} ไม่ถูกทำลายจากความสามารถของ Magic Card`);
           return false;
@@ -1915,6 +1961,16 @@
         }
       }
       if (tryReplaceDestroy(st, fx, k, z)) return false;
+      {
+        const eSv = !abilitiesNullified(st, k) && fxCard(c);
+        if (eSv && eSv.surviveByDiscardIfExact && c.summonPaidExact && !opts.ignoreSurviveDiscard && z.endsWith('.avatar')
+          && (st.zones[z[0] + '.hand'] || []).length && !(st.prompts || []).some(p => p.dest === 'surviveDiscard' && p.src === k)) {
+          st.prompts.unshift({ kind: 'pick', from: 'ownHand', src: k, chooser: z[0], filter: {}, dest: 'surviveDiscard', optional: true,
+            then: [{ op: 'destroySelfNow', opts: Object.assign({}, opts, { ignoreSurviveDiscard: true }) }] });
+          addLog(st, z[0], `${c.name}: จะถูกทำลาย — ทิ้งการ์ดบนมือ 1 ใบเพื่อไม่ถูกทำลาย? (หรือข้าม)`);
+          return false;
+        }
+      }
       // ประกันชั้นต่ำ / โอตะ: ทำลายใบสวมแทนโฮสต์
       for (const id in st.inst) {
         const m = st.inst[id];
@@ -1922,6 +1978,7 @@
         const e = fxCard(m);
         if (!e || !e.protectReplace) continue;
         if (e.protectReplaceCombatOnly && !opts.fromCombat) continue;
+        if (e.protectReplaceEffectOnly && opts.fromCombat) continue;
         if (e.protectReplaceIfHostNameIncludes && !(c.name || '').includes(e.protectReplaceIfHostNameIncludes)) continue;
         addLog(st, 'S', `🛡️ ${m.name}: ทำลายใบสวมแทน ${c.name}`);
         m.attachedTo = null;
@@ -1931,15 +1988,30 @@
       // ผู้โดยสาร Super Air: สั่งใช้ทำลายแทนเครื่องบิน (ถามก่อน)
       if (!opts.ignorePassengerReplace) {
         const sidePx = z === 'land' ? null : z[0];
-        if (sidePx && nameMatches(c, 'เครื่องบิน Super Air')) {
+        if (sidePx && z.endsWith('.avatar')) {
           const pass = (st.zones[sidePx + '.avatar'] || []).find(id => {
+            if (id === k || abilitiesNullified(st, id)) return false;
             const pe = fxId(st, id);
-            return pe && pe.protectReplaceForNameIncludes && nameMatches(c, pe.protectReplaceForNameIncludes);
+            return pe && pe.protectReplaceForNameIncludes && nameMatches(c, pe.protectReplaceForNameIncludes)
+              && linkFieldOn(st, id, pe, 'protectReplaceForNameIncludes') && (!pe.protectReplaceRequireOpp || opts.byOpp);
           });
           if (pass && st.inst[pass] && !st.prompts.some(p => p.kind === 'passengerReplace' && p.plane === k)) {
             st.prompts.push({ kind: 'passengerReplace', plane: k, pass, chooser: sidePx, optional: true });
             st._passengerPending = { k, opts: Object.assign({}, opts, { ignorePassengerReplace: true }) };
             addLog(st, sidePx, `เอฟเฟกต์ ${nameOf(st, pass)}: ${c.name} จะถูกทำลาย — ทำลายผู้โดยสารแทนไหม?`);
+            return false;
+          }
+        }
+      }
+      // เสาซินแสมงคล: ส่งการ์ดชื่อที่ระบุใบอื่นในสนามเราลงนรกแทน
+      {
+        const eSelf = !abilitiesNullified(st, k) && fxCard(c);
+        const needle = eSelf && eSelf.leaveReplaceByOtherNameIncludes;
+        if (needle && z.endsWith('.avatar')) {
+          const sub = (st.zones[z[0] + '.avatar'] || []).concat(st.zones[z[0] + '.magic'] || []).find(id => id !== k && st.inst[id] && st.inst[id].type === 'Avatar' && nameMatches(st.inst[id], needle));
+          if (sub) {
+            addLog(st, 'S', `🛡️ ${c.name}: ส่ง ${nameOf(st, sub)} ลงนรกแทน`);
+            doMove(st, sub, (st.inst[sub].cardOwner || z[0]) + '.hell', null, fx);
             return false;
           }
         }
@@ -2023,6 +2095,8 @@
           if (!ok) return;
         }
         if (ab.requireFromAvatarZone && !wasAvatar) return;
+        // เครื่องใช้ไฟฟ้า ฯลฯ: "ถ้าถูกทำลายจากการ์ดฝ่ายตรงข้าม" (ผลการ์ดหรือการต่อสู้)
+        if (ab.ifDestroyedByOpp && !opts.byOpp) return;
         if (ab.ifDestroyedByOppOrNameIncludes) {
           const needle = ab.ifDestroyedByOppOrNameIncludes;
           const srcHas = !!(opts.srcName && String(opts.srcName).includes(needle));
@@ -2042,11 +2116,17 @@
         });
       });
       const reactDestroyOpts = [];
+      {
+        const seq = st.turnSeq || 0;
+        if (!st._destroyedCount || st._destroyedCount.seq !== seq) st._destroyedCount = { seq, A: 0, B: 0 };
+        if (side === 'A' || side === 'B') st._destroyedCount[side]++;
+      }
       const fireOwnDestroyed = (srcK) => {
         abil(st, srcK, 'ownAvatarDestroyed').forEach(ab => {
           const cond = (ab.trigger && ab.trigger.if) || '';
           if (cond === 'fromCombat' && !opts.fromCombat) return;
           if (cond === 'oppTurn' && st.active === side) return;
+          if (cond === 'secondThisTurn' && !(st._destroyedCount && st._destroyedCount[side] === 2)) return;
           if (ab.requireDestroyedNameIncludes) {
             const needle = ab.requireDestroyedNameIncludes;
             if (!nameMatches({ name: destroyedName }, needle) && String(destroyedName || '').indexOf(needle) < 0) return;
@@ -2311,7 +2391,22 @@
 
   /* ธรณีสูบ: เด็คบนสุด → นรก + trigger milled (เต๋า/นีโม่ / เทพธิดาวัลฮัลลา)
      srcK = การ์ดต้นทางที่สั่งสูบ (อ้วนไม่โบนัสการสูบของตัวเอง) */
+  function fireMilledAny(st, fx, rng) {
+    (st.zones['land'] || []).concat(st.zones['A.magic'] || [], st.zones['B.magic'] || []).forEach(id => {
+      const c = st.inst[id]; if (!c || !c.faceUp) return;
+      abilitiesOf(c.code, 'milledAny', c.name).forEach(ab => {
+        const who = (zoneOf(st, id) || '')[0];
+        const owner = (who === 'A' || who === 'B') ? who : (c.controller || st.active);
+        runActions(st, fx, ab.actions || [], { src: id, owner, rng: rng || Math.random });
+      });
+    });
+  }
   function mill(st, fx, player, count, rng, depth, srcK) {
+    const r = millCore(st, fx, player, count, rng, depth, srcK);
+    if (!depth && r && r.length) fireMilledAny(st, fx, rng);
+    return r;
+  }
+  function millCore(st, fx, player, count, rng, depth, srcK) {
     depth = depth || 0; if (depth > 5) return [];
     let extra = 0;
     (st.zones[player + '.avatar'] || []).forEach(id => {
@@ -2479,11 +2574,19 @@
     const pipop = [...(st.zones['land'] || []), ...(st.zones[side + '.magic'] || [])].some(k => {
       const m = st.inst[k]; return m && m.faceUp && /พิภพรัททาทุย/.test(m.name || '');
     });
+    const landLim = (st.zones['land'] || []).map(id => st.inst[id] && st.inst[id].faceUp && (fxId(st, id) || {}).avatarZoneLimit).find(x => x);
+    if (landLim) return Math.min(landLim, 4);
     if (!pipop) return 4;
     const allRat = avatars.every(k => (st.inst[k].symbol || '') === 'รัททาทุย');
     return (allRat && summoningSymbol === 'รัททาทุย') ? 6 : 4;
   }
   function quotaDeny(st, to, c) {
+    if (to.endsWith('.avatar') && c && c.type === 'Avatar') {
+      const lim = (st.zones['land'] || []).map(id => (fxId(st, id) || {}).limitAvatarSummonsPerTurn).find(x => x != null);
+      const r = st.summonedIdsThisTurn;
+      const n = (r && r.seq === (st.turnSeq || 0) && r[to[0]]) ? r[to[0]].length : 0;
+      if (lim != null && n >= lim) return `อัญเชิญ Avatar ได้ ${lim} ครั้งต่อเทิร์น (ด่านตรวจเข้าเมือง)`;
+    }
     // Avatar Zone: Avatar จริงสูงสุด 4 (ขยายได้) · Avatar + Token รวมสูงสุด 6 · Construct สูงสุด 3
     // Land Zone: สูงสุด 1 ใบ — ไม่ deny ที่นี่ แต่ clearLandZoneFor จะทำลายใบเดิมตอนวางใบใหม่
     if (to.endsWith('.avatar')) {
@@ -2629,8 +2732,17 @@
   }
 
   /* สวนกล้วยหนีภาษี ฯลฯ — บล็อกการใช้ Land ทั้งสนาม · มิสทรอม่าจุติล็อกทีละฝ่าย */
+  function oppLandLockBy(st, who) {
+    if (who !== 'A' && who !== 'B') return null;
+    return (st.zones[other(who) + '.avatar'] || []).find(id => {
+      const e = fxId(st, id);
+      return e && e.blockOppLandIfLandNameIncludes && !abilitiesNullified(st, id)
+        && (st.zones['land'] || []).some(l => st.inst[l] && st.inst[l].faceUp && nameMatches(st.inst[l], e.blockOppLandIfLandNameIncludes));
+    }) || null;
+  }
   function landPlayBlocked(st, who) {
     if (who && st.blockLandPlayFor && st.blockLandPlayFor[who]) return true;
+    if (oppLandLockBy(st, who)) return true;
     return (st.zones['land'] || []).some(id => {
       const c = st.inst[id];
       const e = fxCard(c);
@@ -2640,6 +2752,7 @@
   function landPlayBlockName(st, who) {
     if (who && st.blockLandPlayFor && st.blockLandPlayFor[who])
       return 'ล็อกการใช้ Land จนจบเทิร์นถัดไปของฝ่ายตรงข้าม';
+    { const by = oppLandLockBy(st, who); if (by) return nameOf(st, by); }
     for (const id of (st.zones['land'] || [])) {
       const c = st.inst[id];
       const e = fxCard(c);
@@ -2738,6 +2851,8 @@
     if (f.nameIncludesAny && !f.nameIncludesAny.some(n => nameMatches(c, n))) return false;
     if (f.nameNotIncludes && nameMatches(c, f.nameNotIncludes)) return false;
     if (f.nameNotEquals && (c.name || '') === f.nameNotEquals) return false;
+    if (f.tapped != null && !!c.tapped !== !!f.tapped) return false;
+    if (f.buffCountMin != null && (c.powerBuffCount || 0) < f.buffCountMin) return false;
     if ((f.noOnly || f.excludeOnly || f.exceptOnly) && cardIsOnly(c)) return false;
     if (f.hasJuti && !cardHasJuti(st, k)) return false;
     if (f.hasKeywordAny && f.hasKeywordAny.length) {
@@ -2778,6 +2893,7 @@
     if (f.gemMin != null && (+c.gem || 0) < +f.gemMin) return false;
     if (f.power != null && (+c.power || 0) !== +f.power) return false;
     if (f.powerMax != null && (+c.power || 0) > f.powerMax) return false;
+    if (f.powerMin != null && effPower(st, k) < f.powerMin) return false;
     if (f.powerEquals != null && effPower(st, k) !== +f.powerEquals) return false;
     if ((f.excludeSelf || f.exceptSelf) && f._srcK && k === f._srcK) return false;
     if (f.exceptSelfName && f._srcK && st.inst[f._srcK] && st.inst[k] && st.inst[k].name === st.inst[f._srcK].name) return false;
@@ -2918,6 +3034,8 @@
   function isImmuneAbilityDestroy(st, k) {
     const c = st.inst[k]; if (!c) return false;
     const z = zoneOf(st, k) || '';
+    if (z.endsWith('.construct') && (st.zones[z[0] + '.avatar'] || []).some(id => abil(st, id, 'static')
+      .some(ab => (ab.actions || []).some(ac => ac.op === 'immuneAllyConstructsEffectDestroy')))) return true;
     if (z === 'land') {
       return abil(st, k, 'static').some(ab => {
         if (!ab.immuneAbilityDestroy) return false;
@@ -2929,6 +3047,7 @@
     const own = (z[0] === 'A' || z[0] === 'B') ? z[0] : ownerOf(st, k);
     return abil(st, k, 'static').some(ab => {
       if (!ab.immuneAbilityDestroy) return false;
+      if (ab.immuneCond && !condOk(st, own, k, ab.immuneCond)) return false;
       const cond = (ab.trigger && ab.trigger.if) || '';
       if ((cond === 'self.zone==landZone' || cond === 'self.zone==land') && z !== 'land') return false;
       if ((cond === 'self.zone==magicZone' || cond === 'self.zone==magic') && !z.endsWith('.magic')) return false;
@@ -3044,7 +3163,10 @@
       const hasAlly = !cond.allyNameIncludes || (st.zones[ot + '.avatar'] || []).some(id => id !== defId && nameMatches(st.inst[id], cond.allyNameIncludes));
       // เตียวเสียน: มี Avatar ตรง filter (ขุนพล สีม่วง Symbol ต่างชาติ) ฝ่ายเรา
       const hasAllyF = !cond.allyFilter || (st.zones[ot + '.avatar'] || []).some(id => id !== defId && matchFilterEx(st, id, cond.allyFilter));
-      if (hasAttach && hasAlly && hasAllyF) return `"${T.name}" ไม่สามารถถูกเลือกเป็นเป้าหมายการโจมตีได้`;
+      const upN = s => (st.zones[s + '.life'] || []).filter(id => st.inst[id] && st.inst[id].faceUp).length;
+      const lifeOk = !cond.ownRevealedLifeMoreThanEnemy || (upN(ot) > upN(other(ot)));
+      const colorOk = !cond.oppColor || !!(atkId && st.inst[atkId] && cardColors(st, atkId).includes(cond.oppColor));
+      if (hasAttach && hasAlly && hasAllyF && lifeOk && colorOk) return `"${T.name}" ไม่สามารถถูกเลือกเป็นเป้าหมายการโจมตีได้`;
     }
     if (eDef && eDef.cannotBeAttackTargetIfOwnSymbolOther) {
       const sym = eDef.cannotBeAttackTargetIfOwnSymbolOther;
@@ -3065,9 +3187,21 @@
       if (!nameMatches(T, must))
         return `ต้องเลือก "${must}" เป็นเป้าหมายการโจมตี`;
     }
+    for (const id of (st.zones[ot + '.avatar'] || [])) {
+      if (id === defId || !st.inst[id] || abilitiesNullified(st, id)) continue;
+      const pn = (fxId(st, id) || {}).protectAllyNameFromAttackExceptSelf;
+      if (pn && nameMatches(T, pn)) return `ต้องเลือก "${nameOf(st, id)}" แทน — "${T.name}" ถูกปกป้อง`;
+    }
+    {
+      const guard = (st.zones[ot + '.avatar'] || []).find(id => id !== defId && st.inst[id] && st.inst[id].forceTargetWhileTapped && st.inst[id].tapped);
+      if (guard) return `ต้องเลือก "${nameOf(st, guard)}" เป็นเป้าหมายการโจมตี`;
+    }
     if (allyProtectsName(st, defId))
       return `"${T.name}" ไม่สามารถถูกเลือกเป็นเป้าหมายการโจมตีได้`;
     return null;
+  }
+  function oppLifeAttackBlocker(st, defSide) {
+    return (st.zones[defSide + '.construct'] || []).find(id => st.inst[id] && st.inst[id].faceUp !== false && (fxId(st, id) || {}).blockOppLifeAttack && !abilitiesNullified(st, id)) || null;
   }
   function lifeAttackStillLegal(st, atkId) {
     const A = st.inst[atkId]; if (!A) return false;
@@ -3076,6 +3210,7 @@
     const enemyAv = (st.zones[ot + '.avatar'] || []).filter(id => st.inst[id]).length;
     const canEgg = hasKw(st, atkId, 'เตะไข่') || !!A._allowLifeDespiteAvatars;
     if (enemyAv > 0 && !canEgg) return false;
+    if (oppLifeAttackBlocker(st, ot)) return false;
     return true;
   }
   function legalAttackRetargetIds(st, atkId) {
@@ -3231,7 +3366,7 @@
       if (!hostMustAttackName(st, k)) continue;
       if (c.cannotAttack) continue;
       const eAtk = fxCard(c);
-      if (eAtk && eAtk.cannotAttack) continue;
+      if (eAtk && eAtk.cannotAttack && c.canAttackSeq !== (st.turnSeq || 0)) continue;
       if (attackIfDeny(st, k, owner)) continue;
       if (hostCannotAttackName(st, k)) continue;
       const foes = st.zones[opp + '.avatar'] || [];
@@ -3277,13 +3412,14 @@
   function fireOwnPlayMagic(st, fx, owner, rng, magicK) {
     if (owner !== 'A' && owner !== 'B') return;
     const mag = magicK ? st.inst[magicK] : null;
-    (st.zones[owner + '.avatar'] || []).slice().forEach(k => {
+    (st.zones[owner + '.avatar'] || []).concat(st.zones[owner + '.construct'] || [], (st.zones[owner + '.magic'] || []).filter(id => st.inst[id] && st.inst[id].attachedTo && id !== magicK)).slice().forEach(k => {
       abil(st, k, 'ownPlayMagic').forEach(ab => {
         const cond = (ab.trigger && ab.trigger.if) || '';
         if (cond === 'ownTurn' && st.active !== owner) return;
         if (ab.requireMagicNameIncludes) {
           if (!mag || !nameMatches(mag, ab.requireMagicNameIncludes)) return;
         }
+        if (ab.requireMagicSymbol && !(mag && cardSymbols(st, magicK).includes(ab.requireMagicSymbol))) return;
         if (ab.oncePerTurn && !claimOncePerTurn(st, k, ab.oncePerTurnTag || 'ownPlayMagic')) return;
         runActions(st, fx, ab.actions || [], { src: k, owner, rng: rng || fx._rng || Math.random });
       });
@@ -3528,6 +3664,11 @@
   /* บ่าวจุ้ย ฯลฯ: จบการต่อสู้ที่ Avatar นี้โจมตี → สั่งใช้ (ข้ามได้) */
   function offerAfterAttackCombat(st, fx, atkId) {
     if (!atkId || !st.inst[atkId]) return;
+    if (st.inst[atkId]._destroyAfterCombatSeq === (st.turnSeq || 0)) {
+      delete st.inst[atkId]._destroyAfterCombatSeq;
+      if ((zoneOf(st, atkId) || '').endsWith('.avatar')) { addLog(st, 'S', `จบการต่อสู้: ทำลาย ${nameOf(st, atkId)} (ตามเอฟเฟกต์ใบสวม)`); destroyCard(st, fx, atkId, {}); }
+      return;
+    }
     const owner = ownerOf(st, atkId);
     if (owner !== 'A' && owner !== 'B') return;
     if (!(zoneOf(st, atkId) || '').endsWith('.avatar')) return;
@@ -3546,6 +3687,14 @@
   function fireWeaponModAttached(st, fx, modId, rng) {
     const mod = st.inst[modId]; if (!mod) return;
     const host = mod.attachedTo ? st.inst[mod.attachedTo] : null;
+    if (host) {
+      const hk = mod.attachedTo, ho = ownerOf(st, hk);
+      abil(st, hk, 'attachedByMod').forEach(ab => {
+        if (ab.trigger.filter && !matchFilterEx(st, modId, ab.trigger.filter)) return;
+        if (ab.oncePerTurn && !claimOncePerTurn(st, hk, 'attachedByMod')) return;
+        runActions(st, fx, ab.actions || [], { src: hk, owner: ho, rng: rng || Math.random });
+      });
+    }
     const me = fxCard(mod);
     if (host) abilitiesOf(mod.code, 'selfAttached', mod.name).forEach(ab => {
       const mo = (zoneOf(st, modId) || '')[0];
@@ -3599,6 +3748,7 @@
   /* Cost จริงบนสนาม: ค่าพิมพ์ + delta + Aura ทหาร (−1 ฝั่งตรงข้าม) + ขวานไม้ (−1 โฮสต์) */
   function effCost(st, k) {
     const c = st.inst[k]; if (!c) return 0;
+    if (c.swapCP && c.swapCP.seq === (st.turnSeq || 0)) return Math.max(0, c.swapCP.cost);
     if (c.costOverrideUntilEOT != null) return Math.max(0, +c.costOverrideUntilEOT);
     if (c._swapCombat) return Math.max(0, +c.power || 0);
     const e0 = fxCard(c);
@@ -3645,12 +3795,14 @@
         if (m.owner !== z[0]) return;
         if (m.k && m.k !== k) return;
         if (m.nameIncludes && !nameMatches(c, m.nameIncludes)) return;
+        const before = cost;
         cost += m.amount || 0;
+        if (m.minCost != null) cost = Math.max(Math.min(before, m.minCost), cost);
       });
     }
     if (z.endsWith('.avatar')) {
       const side = z[0], opp = other(side);
-      (st.zones[opp + '.avatar'] || []).forEach(id => {
+      (st.zones[opp + '.avatar'] || []).concat(st.zones[opp + '.construct'] || []).forEach(id => {
         const e = fxId(st, id);
         if (e && e.enemyCostAura) cost += e.enemyCostAura;
       });
@@ -3855,6 +4007,8 @@
         abil(st, src, 'static').forEach(ab => {
           const cond = (ab.trigger && ab.trigger.if) || '';
           if (cond.includes('self.zone==avatarZone') && !sz.endsWith('.avatar')) return;
+          // นัทคาลิเบอร์: ทำงานเมื่อสวมอยู่กับโฮสต์ชื่อที่ระบุ
+          { const mAtt = cond.match(/self.attachedTo:([^,]+)/); if (mAtt) { const h = s.attachedTo && st.inst[s.attachedTo]; if (!h || !nameMatches(h, mAtt[1].trim())) return; } }
           if ((cond.includes('self.zone==landZone') || cond.includes('self.zone==land')) && sz !== 'land') return;
           if (cond.includes('self.zone==construct') && !sz.endsWith('.construct')) return;
           if ((cond.includes('self.zone==magicZone') || cond.includes('self.zone==magic')) && !sz.endsWith('.magic')) return;
@@ -3938,7 +4092,9 @@
             if (ac.op !== 'modifyPower') return;
             if (t.zone === 'constructZone') return;
             let amt = 0;
-            if (t.select === 'all') {
+            if (t.select === 'all' || t.select === 'allOther') {
+              // allOther (Modification): ใบอื่น = ไม่รวมตัวเองและโฮสต์ที่สวมอยู่
+              if (t.select === 'allOther' && (k === src || k === s.attachedTo)) return;
               if (t.side === 'own' && sz[0] !== side && sz !== 'land') return;
               if (sz.endsWith('.construct') && t.side === 'own' && sz[0] !== side) return;
               if (sz.endsWith('.magic') && t.side === 'own' && sz[0] !== side) return;
@@ -3953,6 +4109,7 @@
               if (t.nameIncludes && !t.nameIncludes.some(n => nameMatches(c, n))) return;
               if (t.nameNotIncludes && t.nameNotIncludes.some(n => nameMatches(c, n))) return;
               if (t.textIncludes && !(c.effect || '').includes(t.textIncludes)) return;
+              if (t.ex && c.ex !== t.ex) return;
               if (t.requireLinked && !inLinkStatus(st, k)) return;
               if (t.requireAttachedNameIncludes && !hasAttachedNameIncludes(st, k, t.requireAttachedNameIncludes)) return;
               if (t.cost != null && (+c.cost || 0) !== +t.cost) return;
@@ -3984,6 +4141,12 @@
                 );
               else if (ac.amountPer === 'ownAvatarSymbol')
                 amt = (ac.per || 1) * (st.zones[side + '.avatar'] || []).filter(x => (ac.includeSelf || x !== k) && cardSymbols(st, x).includes(ac.symbol) && st.inst[x].faceUp).length;
+              else if (ac.amountPer === 'ownFieldNameIncludes')
+                amt = (ac.per || 1) * (st.zones[side + '.avatar'] || []).concat(st.zones[side + '.magic'] || []).filter(x => x !== k && st.inst[x] && [].concat(ac.nameIncludes || []).some(n => nameMatches(st.inst[x], n))).length;
+              else if (ac.amountPer === 'hellDistinctNamesMin') {
+                const names = new Set((st.zones[side + '.hell'] || []).filter(x => st.inst[x] && st.inst[x].type === 'Avatar' && [].concat(ac.nameIncludes || []).some(n => nameMatches(st.inst[x], n))).map(x => st.inst[x].name));
+                amt = names.size >= (ac.min || 1) ? (ac.amount || 0) : 0;
+              }
               else if (ac.amountPer === 'ownAvatarNameIncludes')
                 amt = (ac.per || 1) * (st.zones[side + '.avatar'] || []).filter(x => x !== k && [].concat(ac.nameIncludes || []).some(n => nameMatches(st.inst[x], n))).length;
               else if (ac.amountPer === 'ownHellNameIncludesPerN')
@@ -4096,6 +4259,14 @@
     }
     {
       const e = fxCard(c);
+      if (e && e.setPowerIfAttachedNameMin && kz.endsWith('.avatar')) {
+        const g = e.setPowerIfAttachedNameMin;
+        const n = Object.values(st.inst).filter(m => m && m.attachedTo === k && nameMatches(m, g.nameIncludes)).length;
+        if (n >= (g.min || 1)) { add(g.power - p, `สวม「${g.nameIncludes}」${n} ใบ`); p = g.power; }
+      }
+    }
+    {
+      const e = fxCard(c);
       if (e && e.setPowerIfAllyNameIncludes != null && kz.endsWith('.avatar')) {
         const side = kz[0];
         const targetName = typeof e.setPowerIfAllyNameIncludes === 'object' ? (e.setPowerIfAllyNameIncludes.name || e.setPowerIfAllyNameIncludes.nameIncludes) : e.setPowerIfAllyNameIncludes;
@@ -4135,9 +4306,24 @@
       return false;
     })();
     const untilLbl = u => u === 'permanent' ? 'จนกว่าออกจากสนาม' : u === 'combat' ? 'จนจบการต่อสู้' : u === 'oppNextEnd' ? 'จน End ฝ่ายตรงข้าม' : 'จนจบเทิร์น';
+    const invertSnow = (() => {
+      const z = zoneOf(st, k) || '';
+      if (!z.endsWith('.avatar')) return null;
+      const g = (st.zones[z[0] + '.avatar'] || []).find(id => {
+        const e = fxId(st, id);
+        return e && e.invertOppAvatarDebuffForNameIncludes && !abilitiesNullified(st, id) && nameMatches(c, e.invertOppAvatarDebuffForNameIncludes);
+      });
+      return g ? z[0] : null;
+    })();
     (st.buffs || []).forEach(b => {
       if (b.k !== k || b.lockPrinted || !b.amt) return;
       if (hasAntidote && b.amt < 0) return;
+      if (invertSnow && b.amt < 0 && b.from && st.inst[b.from] && st.inst[b.from].type === 'Avatar'
+        && (st.inst[b.from].cardOwner || ownerOf(st, b.from)) !== invertSnow) {
+        add(-b.amt, `${nameOf(st, b.from)} (กลับเป็นเพิ่ม — หลินอัน)`);
+        p += -b.amt;
+        return;
+      }
       if (b.unity && b.from) {
         const gz = zoneOf(st, b.from) || '';
         if (gz.endsWith('.avatar') && !hasKw(st, b.from, 'สามัคคี')) return;
@@ -4262,6 +4448,7 @@
   }
 
   function isImmuneOppMagicTarget(st, k) {
+    if (condMagicImmune(st, k)) return true;
     {
       const e0 = fxId(st, k);
       const sym = e0 && e0.immuneOppMagicIfOwnSymbolOther;
@@ -4278,6 +4465,10 @@
     return !!(e && e.immuneOppMagicTarget);
   }
   /* Magic ของอีกฝ่ายเล็งไม่ได้ — bounce/เปิดหน้าต่าง ต้องเคารพธงเดียวกับ chooseDestroy */
+  function condMagicImmune(st, k) {
+    const e = fxId(st, k);
+    return !!(e && e.immuneOppMagicIf && (zoneOf(st, k) || '').endsWith('.avatar') && condOk(st, ownerOf(st, k), k, e.immuneOppMagicIf));
+  }
   function blockedByOppMagicImmune(st, chooser, k, srcK) {
     if (!chooser || !k || chooser === ownerOf(st, k)) return false;
     if (!isImmuneOppMagicTarget(st, k)) return false;
@@ -4460,9 +4651,9 @@
         else pool = (p.ids || []).filter(k => (st.zones[p.chooser + '.deck'] || []).includes(k));
       }
       else if (p.from === 'deckAll') pool = (st.zones[p.chooser + '.deck'] || []).slice();
-      else if (p.from === 'hell') pool = (st.zones[p.chooser + '.hell'] || []).filter(x => x !== p.src);
+      else if (p.from === 'hell') pool = (st.zones[p.chooser + '.hell'] || []).filter(x => x !== p.src && !(st.inst[x] && st.inst[x].hellLocked));
       else if (p.from === 'anyHell')
-        pool = (st.zones['A.hell'] || []).concat(st.zones['B.hell'] || []).filter(x => x !== p.src);
+        pool = (st.zones['A.hell'] || []).concat(st.zones['B.hell'] || []).filter(x => x !== p.src && !(st.inst[x] && st.inst[x].hellLocked));
       else if (p.from === 'deckOrHell') {
         pool = (st.zones[p.chooser + '.deck'] || []).slice()
           .concat((st.zones[p.chooser + '.hell'] || []).filter(x => x !== p.src));
@@ -4863,6 +5054,11 @@
       }
       // ทรายดูด: ลด POWER เหลือ 0 → ทำลายทันที (ไม่รอจบ action)
       sweepDestroyPowerZero(st, fx);
+      // คาถา ปลดอาวุสสิวะ: "ถ้า POWER เหลือ 0 ทำลาย Avatar ใบนั้น"
+      if (p.destroyIfZero && st.inst[targetK] && (zoneOf(st, targetK) || '').endsWith('.avatar') && effPower(st, targetK) <= 0) {
+        addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${nameOf(st, targetK)} POWER เหลือ 0 — ทำลาย`);
+        destroyCard(st, fx, targetK, destroyOptsFromSrc(st, p.src, targetK));
+      }
       if (p.srcToHell && zoneOf(st, p.src)) doMove(st, p.src, p.chooser + '.hell', null, fx);
       fx.snd = 'tap';
       return;
@@ -5019,8 +5215,13 @@
       const costList = normalizeAbilityCost(ab.cost) || (Array.isArray(ab.cost) ? ab.cost : []);
       const ex = costList.find(x => x && x.op === 'exileAttachedCards');
       if (ex && Object.values(st.inst).filter(x => x && x.attachedTo === k).length < (ex.count || 1)) return false;
+      const sac = costList.find(x => x && x.op === 'sacrifice');
+      if (sac && !fieldNegateSacIds(st, side, k, sac).length) return false;
       return true;
     }) || null;
+  }
+  function fieldNegateSacIds(st, side, k, sac) {
+    return (st.zones[side + '.avatar'] || []).filter(id => id !== k && st.inst[id] && matchFilterEx(st, id, Object.assign({}, sac.filter || {}, { exceptSelf: undefined })));
   }
   /* จ่ายค่า (เนรเทศการ์ดที่สวม) เสร็จ → ยกเลิกความสามารถที่ถูกตอบโต้ แล้วไปต่อ */
   function finishFieldAbilityNegate(st, fx, srcK, owner, targetK, rng) {
@@ -5521,6 +5722,7 @@
         const names = Array.isArray(ab.requireFighterNameAny) ? ab.requireFighterNameAny : [ab.requireFighterNameAny];
         if (!names.some(n => nameMatches(st.inst[fighter], n))) return false;
       }
+      if (ab.requireFighterSymbolAny && !ab.requireFighterSymbolAny.some(sy => cardSymbols(st, fighter).includes(sy))) return false;
       if (ab.requireOwnDarkNameMissing) {
         if ((st.zones[owner + '.dark'] || []).some(id => nameMatches(st.inst[id], ab.requireOwnDarkNameMissing)))
           return false;
@@ -5689,6 +5891,7 @@
           addLog(st, pend.owner, `วาง Land ${c.name}`);
           armGlobalEndPhaseTimer(st, pend.src);
           fx.snd = 'place';
+          abilitiesOf(c.code, 'landPlayed', c.name).forEach(ab => runActions(st, fx, ab.actions || [], { src: pend.src, owner: pend.owner, rng: r }));
           // กวาด P0 ทันทีที่แลนเข้าสนาม (ก่อนหน้าต่างอัตโนมัติอื่น)
           sweepDestroyPowerZero(st, fx);
           fireEnemyActivate(st, fx, pend.owner, r);
@@ -5805,6 +6008,20 @@
         (st.zones['B.avatar'] || []).filter(x => st.inst[x] && st.inst[x].tapped).length
       );
     }
+    if (ac.amountPer === 'ownAvatarSymbolCount') {
+      const own = ownerOf(st, k);
+      return (ac.per || 1) * (st.zones[own + '.avatar'] || []).filter(x => st.inst[x] && cardSymbols(st, x).includes(ac.symbol)).length;
+    }
+    if (ac.amountPer === 'ifTargetPowerGapMin') {
+      const def = (st.pending && st.pending.def) || st._declTarget;
+      if (!def || !st.inst[def] || !(zoneOf(st, def) || '').endsWith('.avatar')) return 0;
+      return effPower(st, def) - effPower(st, k) >= (ac.gap || 3) ? (ac.amount || 0) : 0;
+    }
+    if (ac.amountPer === 'ownHellAvatarPerN') {
+      const own = ownerOf(st, k);
+      const n = (st.zones[own + '.hell'] || []).filter(x => st.inst[x] && st.inst[x].type === 'Avatar').length;
+      return (ac.per || 1) * Math.floor(n / (ac.perN || 2));
+    }
     if (ac.amountPer === 'ownAvatarNameIncludesCount') {
       const own = ownerOf(st, k);
       const needles = [].concat(ac.nameIncludes || []);
@@ -5829,6 +6046,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   function runAttackerDeclareOncePerTurn(st, fx, atkId, owner, rng, label, opts) {
     opts = opts || {};
     let blockReact = false;
+    {
+      const A0 = st.inst[atkId];
+      if (A0 && A0.drawOppOnAttackSeq === (st.turnSeq || 0) && (owner === 'A' || owner === 'B')) {
+        const n = takeFromDeckToHand(st, other(owner), 1, fx).length;
+        if (n) addLog(st, other(owner), `${A0.name} โจมตี → ฝ่าย ${other(owner)} จั่ว 1 ใบ (ให้ข้าวฉันถ้าคุณเป็นคนดี)`);
+      }
+    }
     abil(st, atkId, 'declareAttack').forEach(ab => {
       const cond = (ab.trigger && ab.trigger.if) || '';
       if (cond.startsWith('targetSymbol:')) return;
@@ -5964,6 +6188,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   function condOk(st, owner, srcK, cond) {
     if (!cond) return true;
     if (cond.anyOf && !cond.anyOf.some(x => condOk(st, owner, srcK, x))) return false;
+    if (cond.allOf && !cond.allOf.every(x => condOk(st, owner, srcK, x))) return false;
     if (cond.not && condOk(st, owner, srcK, cond.not)) return false;
     const opp = other(owner);
     if (!condZoneOk(st, owner + '.avatar', cond.ownAvatar, srcK)) return false;
@@ -5991,6 +6216,38 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     if (cond.ownTappedThisTurn && (st._tapSeq || {})[owner] !== (st.turnSeq || 0)) return false;
     if (cond.notFirstTurnOfGame && (st.turnSeq || st.turn || 1) <= 1) return false;
     if (cond.oppHandMin != null && (st.zones[opp + '.hand'] || []).length < cond.oppHandMin) return false;
+    // แยกกันไปแตก: Avatar "สมาชม" ชื่อไม่ซ้ำกัน N ใบบน Avatar Zone เรา
+    if (cond.ownDistinctNamesMin) {
+      const s = cond.ownDistinctNamesMin, needles = [].concat(s.nameIncludes || []);
+      const names = new Set((st.zones[owner + '.avatar'] || []).filter(id => st.inst[id] && needles.some(n => nameMatches(st.inst[id], n))).map(id => st.inst[id].name));
+      if (names.size < (s.min || 1)) return false;
+    }
+    // ลุกซุเรีย: มีการ์ด "โอตะ" บนสนามผู้เล่นใดก็ได้
+    if (cond.anyFieldNameIncludes && !fieldCardsNameIncludes(st, cond.anyFieldNameIncludes).length) return false;
+    // กระรอกนิสัยไม่ดี: ในเทิร์นนี้เราอัญเชิญ Avatar ตรงเงื่อนไข
+    if (cond.summonedThisTurnFilter) {
+      const r = st.summonedIdsThisTurn;
+      const ids = (r && r.seq === (st.turnSeq || 0) && r[owner]) || [];
+      if (!ids.some(id => st.inst[id] && matchFilterEx(st, id, cond.summonedThisTurnFilter))) return false;
+    }
+    if (cond.noModUsedThisTurn && isMagicTypeUsed(st, owner, 'Modification')) return false;
+    if (cond.critical && !inCritical(st, owner)) return false;
+    if (cond.selfFlag && !(st.inst[srcK] && st.inst[srcK][cond.selfFlag])) return false;
+    if (cond.ownFirstTurn && (st.turnSeq || st.turn || 1) > 2) return false;
+    if (cond.ownRevealedLifeMin != null && (st.zones[owner + '.life'] || []).filter(id => st.inst[id] && st.inst[id].faceUp).length < cond.ownRevealedLifeMin) return false;
+    if (cond.notSelfFlag && st.inst[srcK] && st.inst[srcK][cond.notSelfFlag]) return false;
+    if (cond.notCritical && inCritical(st, owner)) return false;
+    // เครื่องบิน Super Air: ในเทิร์นนี้ยังไม่อัญเชิญ Avatar หรืออัญเชิญแค่ชื่อที่ระบุ
+    if (cond.summonedOnlyNameIncludesOrNone) {
+      const names = (st.summonedThisTurn && st.summonedThisTurn[owner]) || [];
+      if (names.some(nm => !String(nm || '').includes(cond.summonedOnlyNameIncludesOrNone))) return false;
+    }
+    // พอดี: ความสามารถทำงานเมื่อ Avatar ใบนี้ถูกอัญเชิญแบบจ่าย Cost พอดี
+    if (cond.selfPaidExact && !(st.inst[srcK] && st.inst[srcK].summonPaidExact)) return false;
+    // 1 - 2 - 2: เป็นการกระทำแรกของ Main Phase
+    if (cond.firstActionOfMain && st._mainActKey && st._mainActKey[owner] === mainActKey(st, owner)) return false;
+    // ระเบิดความเกลียดชัง: Avatar บนสนามผู้เล่นทุกคนรวมกัน ≥ N
+    if (cond.allAvatarsMin != null && ['A', 'B'].reduce((n, s) => n + (st.zones[s + '.avatar'] || []).length, 0) < cond.allAvatarsMin) return false;
     if (cond.oppHandMax != null && (st.zones[opp + '.hand'] || []).length > cond.oppHandMax) return false;
     const s = srcK && st.inst[srcK];
     if (cond.notSummonedThisTurn && s && s.summonSeq === (st.turnSeq || 0)) return false;
@@ -6013,6 +6270,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     if (!c || !z.endsWith('.avatar')) return null;
     let val = null;
     if (c.baseOverride != null) val = c.baseOverride;
+    if (c.swapCP && c.swapCP.seq === (st.turnSeq || 0)) val = c.swapCP.power;
     abil(st, k, 'static').forEach(ab => (ab.actions || []).forEach(ac => {
       if (ac.op !== 'setBasePowerStatic') return;
       if (ac.countOwnAvatar) {
@@ -6030,6 +6288,14 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     const e = fxCard(c);
     let d = 0;
     ((e && e.costDeltaIf) || []).forEach(x => { if (condOk(st, side, k, x.cond)) d += x.amount || 0; });
+    (st.zones['land'] || []).forEach(id => {
+      const le = fxId(st, id), g = le && le.landHandCostAura;
+      if (g && st.inst[id].faceUp && matchFilterEx(st, k, g.filter || {})) d += g.amount || 0;
+    });
+    if (e && e.handCostPerHellNameIncludes) {
+      const g = e.handCostPerHellNameIncludes;
+      d += (g.per != null ? g.per : -1) * (st.zones[side + '.hell'] || []).filter(id => st.inst[id] && (!g.type || st.inst[id].type === g.type) && [].concat(g.nameIncludes).some(n => nameMatches(st.inst[id], n))).length;
+    }
     (st.zones[side + '.avatar'] || []).forEach(id => {
       const g = (fxId(st, id) || {}).ownHandCostAura;
       if (g && matchFilterEx(st, k, g.filter || {})) d += g.amount || 0;
@@ -6038,8 +6304,11 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   }
   /* ล้างผลที่ผูกกับการอยู่บนสนาม */
   function clearFieldFlags(c) {
+    if (c && c._origName != null) { c.name = c._origName; c.symbol = c._origSymbol; delete c._origName; delete c._origSymbol; }
+    ['swapCP', 'lifeHitsPerm', 'lifeOnBattleKillSeq', 'pojiUpgraded'].forEach(f => { if (c) delete c[f]; });
+    if (c && c._copyOrig) { Object.assign(c, c._copyOrig.fields); if (c._copyOrig.base == null) delete c.baseOverride; else c.baseOverride = c._copyOrig.base; delete c._copyOrig; }
     ['baseOverride', 'replaceDestroyUsed', 'tempSymbol', 'tempSymbolUntil', 'addedSymbols', 'mustAttackSeq', 'mustAttackFrom',
-      'noAttackTargetUntil', 'nullifyUntilOppEnd', 'secondAttackSeq', 'secondAttackUsed', 'oppChoosesTargetSeq', 'saveByMillOnceSeq', 'saveByMill', 'extraNames', 'abilityDestroyImmuneSeq', 'immuneOppMagicSeq'].forEach(f => { delete c[f]; });
+      'noAttackTargetUntil', 'nullifyUntilOppEnd', 'secondAttackSeq', 'secondAttackUsed', 'oppChoosesTargetSeq', 'saveByMillOnceSeq', 'saveByMill', 'extraNames', 'abilityDestroyImmuneSeq', 'immuneOppMagicSeq', 'abilitiesReplaced', 'drawOppOnAttackSeq', '_battleKillTurnSeq', 'forceTargetWhileTapped'].forEach(f => { delete c[f]; });
   }
   /* จบเทิร์นของ ending: ล้างผลที่กำหนด "จนจบเทิร์นของ…" */
   function clearTurnFlags(st, ending) {
@@ -6174,7 +6443,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   }
   function offerOppChoosesTarget(st, atkK, defSide) {
     const A = st.inst[atkK];
-    if (!A || A.oppChoosesTargetSeq !== (st.turnSeq || 0) || !st.pending) return;
+    if (!A || !st.pending) return;
+    if (A.oppChoosesTargetSeq !== (st.turnSeq || 0) && !((fxCard(A) || {}).oppChoosesAttackTarget && !abilitiesNullified(st, atkK))) return;
     const ids = legalAttackRetargetIds(st, atkK);
     if (ids.length < 2) return;
     st.prompts.unshift({ kind: 'pick', from: 'ids', ids, src: atkK, chooser: defSide, dest: 'retargetAttack', optional: false, allowAnyZone: true });
@@ -6242,7 +6512,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   /* บันบัน / ฉัพพยา: โจมตี LIFE แล้วทำความเสียหายเพิ่ม */
   function extraLifeHits(st, atkK, lifeOwner) {
     const c0 = st.inst[atkK];
-    const eotHits = c0 && c0.extraLifeHitsSeq === (st.turnSeq || 0) ? (c0.extraLifeHitsUntilEOT || 0) : 0;
+    const eotHits = Math.max(c0 && c0.extraLifeHitsSeq === (st.turnSeq || 0) ? (c0.extraLifeHitsUntilEOT || 0) : 0, (c0 && c0.lifeHitsPerm) || 0);
     const spec0 = (fxId(st, atkK) || {}).lifeHitsWhenDirectAttack;
     const specOk = spec0 && condOk(st, ownerOf(st, atkK), atkK, spec0.cond);
     const hits = Math.max(specOk ? (spec0.hits || 2) : 0, eotHits);
@@ -6263,6 +6533,69 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
       st.inst[next].faceUp = true;
       addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, atkK)}: ทำความเสียหาย LIFE เพิ่ม — หงาย "${nameOf(st, next)}"`);
     }
+  }
+  function mainActKey(st, owner) { return (st.turnSeq || 0) + ':' + ((st.mainCount && st.mainCount[owner]) || 1); }
+  function markMainAction(st, owner) {
+    if (st.phase !== 'Main' || (owner !== 'A' && owner !== 'B')) return;
+    st._mainActKey = st._mainActKey || {};
+    st._mainActKey[owner] = mainActKey(st, owner);
+  }
+  function fireAllyUsedUnityOrShield(st, fx, side, userK, rng) {
+    (st.zones[side + '.avatar'] || []).slice().forEach(id => {
+      abil(st, id, 'allyUsedUnityOrShield').forEach(ab => {
+        if (ab.requireUserLinked && !inLinkStatus(st, userK)) return;
+        if (ab.oncePerTurn && !claimOncePerTurn(st, id, 'allyUsedUnityOrShield')) return;
+        runActions(st, fx, ab.actions || [], { src: id, owner: side, rng: rng || Math.random, triggerSource: userK });
+      });
+    });
+  }
+  function fieldCardsNameIncludes(st, needle) {
+    const needles = [].concat(needle || []);
+    return ['A.avatar', 'B.avatar', 'A.magic', 'B.magic', 'A.construct', 'B.construct', 'land']
+      .reduce((out, z) => out.concat(st.zones[z] || []), [])
+      .filter(id => st.inst[id] && needles.some(n => nameMatches(st.inst[id], n)));
+  }
+  function pushDistinctSymPick(st, src, owner, costMax, left, syms, front) {
+    const ids = (st.zones[owner + '.deck'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar' && effCost(st, id) <= costMax
+      && !cardSymbols(st, id).some(sy => syms.includes(sy)));
+    if (!ids.length) return false;
+    const p = { kind: 'pick', from: 'ids', ids, src, chooser: owner, filter: {}, dest: 'distinctSymSummon', costMax, left, syms, optional: !!front, allowAnyZone: true,
+      then: [{ op: 'shuffleOwnDeck' }] };
+    if (front) st.prompts.unshift(p); else st.prompts.push(p);
+    return true;
+  }
+  function pushPowerSumPick(st, src, owner, left, front) {
+    const ids = (st.zones[other(owner) + '.avatar'] || []).filter(id => st.inst[id] && effPower(st, id) <= left
+      && !blockedByOppMagicImmune(st, owner, id, src) && !isUntargetableByOppAbility(st, id, owner));
+    if (!ids.length) return false;
+    const p = { kind: 'pick', from: 'ids', ids, src, chooser: owner, filter: {}, dest: 'powerSumDestroy', left, optional: !!front, allowAnyZone: true };
+    if (front) st.prompts.unshift(p); else st.prompts.push(p);
+    addLog(st, owner, `เลือกทำลาย Avatar ฝ่ายตรงข้าม (POWER รวมเหลือ ${left})`);
+    return true;
+  }
+  function pushSnowPick(st, src, owner, budget, summoned, front) {
+    const ids = (st.zones[owner + '.deck'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar'
+      && nameMatches(st.inst[id], 'ทหารหิมะ') && effCost(st, id) <= budget);
+    if (!ids.length) return false;
+    const p = { kind: 'pick', from: 'ids', ids, src, chooser: owner, filter: {}, dest: 'snowPick', budget, summoned,
+      optional: summoned.length > 0, allowAnyZone: true, then: [{ op: 'snowFinish', ids: summoned }] };
+    if (front) st.prompts.unshift(p); else st.prompts.push(p);
+    return true;
+  }
+  function finishSnow(st, fx, src, owner, ids, rng) {
+    seededShuffle(st.zones[owner + '.deck'], rng || Math.random);
+    addLog(st, owner, 'สับเด็ค');
+    if (ids.length) st.scheduled.push({ player: owner, when: 'ownEndPhase', op: 'runActions', actions: [{ op: 'snowEndPhase', ids }], src });
+  }
+  function pushYaiDestroy(st, src, owner, left, capCost, front) {
+    const opp = other(owner);
+    const ids = (st.zones[opp + '.avatar'] || []).filter(id => st.inst[id] && effCost(st, id) <= capCost
+      && !blockedByOppMagicImmune(st, owner, id, src) && !isUntargetableByOppAbility(st, id, owner));
+    if (!ids.length || capCost < 0) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, src)}: ไม่มี Avatar Cost ≤ ${capCost} ให้ทำลาย`); return false; }
+    const p = { kind: 'pick', from: 'ids', ids, src, chooser: owner, filter: {}, dest: 'yaiDestroy', left, capCost, optional: true, allowAnyZone: true };
+    if (front) st.prompts.unshift(p); else st.prompts.push(p);
+    addLog(st, owner, `เอฟเฟกต์ ${nameOf(st, src)}: เลือกทำลาย Avatar Cost ≤ ${capCost} (เหลือ ${left} ใบ)`);
+    return true;
   }
   /* ซุนฮก / หัวหน้าชนเผ่าสายตาดี: "ที่เหลือเรียงไว้บนหรือใต้ Deck" — เปิดหน้าต่างสอดแนม (จัดลำดับ แล้วกดไว้บน/ใต้กอง)
      คืน true ถ้าเปิดแล้ว (ผู้เรียกไม่ต้องวางลงใต้เด็คเอง) */
@@ -6352,6 +6685,455 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     return (st.zones[owner + '.avatar'] || []).filter(id => id !== srcK && matchFilterEx(st, id, Object.assign({ type: 'Avatar' }, ac.filter || {})));
   }
   const CARD_PICKS = {
+    /* ── BT02 ── */
+    'hellToOwnerDeckMulti'(st, fx, p, k, rng) {
+      const own = st.inst[k].cardOwner || ownerOf(st, k);
+      doMove(st, k, own + '.deck', null, fx);
+      st.inst[k].faceUp = false;
+      const n = (p.n || 0) + 1;
+      noteFx(st, p.chooser, p.src, `นำ ${nameOf(st, k)} กลับเข้า Deck เจ้าของ (${n}/${p.max})`);
+      const ids = (p.ids || []).filter(x => x !== k && (zoneOf(st, x) || '').endsWith('.hell'));
+      if (n < p.max && ids.length) st.prompts.unshift(Object.assign({}, p, { ids, n }));
+      else runActions(st, fx, p.then || [], { src: p.src, owner: p.owner || p.chooser, rng });
+    },
+    'lendPower'(st, fx, p, k) {
+      const def = p.target;
+      if (!st.inst[def] || !(zoneOf(st, def) || '').endsWith('.avatar')) return;
+      const amt = effPower(st, k);
+      pushBuff(st, { k: def, amt, until: 'combat', from: p.src });
+      noteFx(st, p.chooser, p.src, `${nameOf(st, def)} POWER +${amt} (จาก ${nameOf(st, k)}) จนจบการต่อสู้`);
+    },
+    /* ── BT05 ── */
+    'surviveDiscard'(st, fx, p, k) {
+      doMove(st, k, p.chooser + '.hell', null, fx);
+      noteFx(st, p.chooser, p.src, `ทิ้ง ${nameOf(st, k)} → ไม่ถูกทำลาย`);
+    },
+    'attachNamesFromDeck'(st, fx, p, k, rng) {
+      const deck = st.zones[p.chooser + '.deck'] || [];
+      (p.names || []).forEach(nm => {
+        const id = deck.find(x => st.inst[x] && st.inst[x].subtype === 'Modification' && nameMatches(st.inst[x], nm) && !attachOnlyDeny(st, st.inst[x].code, k, st.inst[x].name, x));
+        if (id && equipOnto(st, id, k)) { st.inst[id].faceUp = true; noteFx(st, p.chooser, p.src, `สวม ${nameOf(st, id)} ให้ ${nameOf(st, k)}`); }
+      });
+      seededShuffle(st.zones[p.chooser + '.deck'] || [], rng || Math.random);
+    },
+    'handCardToAttach'(st, fx, p, k) {
+      const np = { kind: 'pick', from: 'ownAvatars', src: p.src, chooser: p.chooser, filter: p.targetFilter || {}, dest: 'attachHeldCard', modK: k, optional: true, includeSelf: true };
+      if (!pushPick(st, np, true)) addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, p.src)}: ไม่มี Avatar ให้สวมใส่`);
+    },
+    'attachHeldCard'(st, fx, p, k) {
+      if (st.inst[p.modK] && (zoneOf(st, p.modK) || '').endsWith('.hand') && equipOnto(st, p.modK, k)) {
+        st.inst[p.modK].faceUp = true;
+        noteFx(st, p.chooser, p.src, `นำ ${nameOf(st, p.modK)} ไปสวมใส่ ${nameOf(st, k)}`);
+      }
+    },
+    /* ── BT06 ── */
+    'kaySword'(st, fx, p, k, rng) {
+      claimOncePerTurn(st, p.src, 'allyTargetedByAttack');
+      st.inst[k].attachedTo = null;
+      doMove(st, k, (st.inst[k].cardOwner || p.chooser) + '.hell', null, fx);
+      noteFx(st, p.chooser, p.src, `ส่ง ${nameOf(st, k)} ลงนรก`);
+      runActions(st, fx, p.next || [], { src: p.src, owner: p.chooser, rng });
+    },
+    'servantOut'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      const qd = quotaDeny(st, p.chooser + '.avatar', c);
+      if (qd) { addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`); return; }
+      doMove(st, k, p.chooser + '.avatar', null, fx);
+      c.faceUp = true; c.tapped = false;
+      noteFx(st, p.chooser, p.src, `อัญเชิญ ${c.name} จาก Magic Zone (End Phase กลับ Magic Zone)`);
+      triggerSummon(st, fx, k, p.chooser, { paidCost: false });
+      st.scheduled.push({ player: p.chooser, when: 'ownEndPhase', op: 'runActions', actions: [{ op: 'moveSelfToMagicZone' }], src: k });
+    },
+    'debuffPick'(st, fx, p, k) {
+      pushBuff(st, { k, amt: p.amt, until: 'endOfTurn', from: p.src });
+      noteFx(st, p.chooser, p.src, `${nameOf(st, k)} POWER ${p.amt}`);
+    },
+    /* ── BT07 ── */
+    'copyPowerToSrc'(st, fx, p, k) {
+      const amt = effPower(st, k);
+      if (!st.inst[p.src] || !amt) return;
+      pushBuff(st, { k: p.src, amt, until: 'endOfTurn', from: p.src });
+      notePowerBuff(st, p.src, amt);
+      noteFx(st, p.chooser, p.src, `POWER +${amt} (เท่ากับ ${nameOf(st, k)}) จนจบเทิร์น`);
+    },
+    'garudaRet'(st, fx, p, k, rng) {
+      doMove(st, k, p.chooser + '.deck', null, fx);
+      if (st.inst[k]) st.inst[k].faceUp = false;
+      const n = (p.n || 0) + 1;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: นำ ${nameOf(st, k)} กลับเข้า Deck (${n}/3)`);
+      fireUsedAsCost(st, fx, k, p.src, p.chooser, rng);
+      const ids = (p.ids || []).filter(x => x !== k && (zoneOf(st, x) || '').endsWith('.hell'));
+      const fin = [{ op: 'garudaFinish', n }];
+      if (n < 3 && ids.length) st.prompts.unshift(Object.assign({}, p, { ids, n, then: fin }));
+      else runActions(st, fx, fin, { src: p.src, owner: p.chooser, rng });
+    },
+    'unrevealLifePick'(st, fx, p, k) {
+      st.inst[k].faceUp = false;
+      noteFx(st, p.chooser, p.src, 'คว่ำ LIFE ที่เลือก 1 ใบ');
+    },
+    'loveHell'(st, fx, p, k) {
+      const c = st.inst[k];
+      doMove(st, k, p.chooser + '.hell', null, fx);
+      if (!(zoneOf(st, k) || '').endsWith('.hell')) return;
+      c.faceUp = true; c.hellLocked = true;
+      st.scheduled.push({ op: 'loveReturn', player: p.chooser, k, left: 2 });
+      noteFx(st, p.chooser, p.src, `แสดง ${c.name} แล้วส่งลงนรก (นำออกจากนรกไม่ได้ · ขึ้นมือใน Draw Phase ที่ 2)`);
+    },
+    'scoutHandRestBottom'(st, fx, p, k) {
+      doMove(st, k, p.chooser + '.hand', null, fx);
+      noteFx(st, p.chooser, p.src, `นำ ${nameOf(st, k)} ขึ้นมือ`);
+      (p.ids || []).filter(x => x !== k && (st.zones[p.chooser + '.deck'] || []).includes(x)).forEach(x => doMove(st, x, p.chooser + '.deck', 'bottom', fx));
+    },
+    'toOwnerDeckTop'(st, fx, p, k) {
+      const own = st.inst[k].cardOwner || ownerOf(st, k);
+      const nm = nameOf(st, k);
+      doMove(st, k, own + '.deck', null, fx);
+      if (st.inst[k]) st.inst[k].faceUp = false;
+      noteFx(st, p.chooser, p.src, `นำ ${nm} ไปไว้บนสุดของ Deck เจ้าของ`);
+    },
+    'resetPower'(st, fx, p, k) {
+      st.buffs = (st.buffs || []).filter(b => b.k !== k);
+      delete st.inst[k].baseOverride;
+      noteFx(st, p.chooser, p.src, `${nameOf(st, k)} POWER กลับเป็นค่าตั้งต้น → P${effPower(st, k)}`);
+    },
+    'toOwnerMagic'(st, fx, p, k) {
+      const c = st.inst[k], own = c.cardOwner || ownerOf(st, k);
+      doMove(st, k, own + '.magic', null, fx);
+      c.faceUp = true; c.tapped = false;
+      noteFx(st, p.chooser, p.src, `ส่ง ${c.name} ไป Magic Zone ของเจ้าของ`);
+    },
+    'swapIdolPick'(st, fx, p, k, rng) {
+      const host = st.inst[k], hostName = host.name;
+      const otas = Object.keys(st.inst).filter(id => st.inst[id] && st.inst[id].attachedTo === k && nameMatches(st.inst[id], 'โอตะ'));
+      otas.forEach(id => { st.inst[id].attachedTo = null; });
+      doMove(st, k, p.chooser + '.deck', null, fx);
+      host.faceUp = false;
+      noteFx(st, p.chooser, p.src, `นำ ${hostName} กลับเข้า Deck`);
+      runActions(st, fx, [{ op: 'deckPick', filter: { type: 'Avatar', nameIncludes: ['ไอดอล'], nameNotEquals: hostName }, dest: 'avatar', paidCost: false, shuffleAfter: true,
+        then: [{ op: 'attachIdsToSummoned', ids: otas }] }], { src: p.src, owner: p.chooser, rng });
+    },
+    'castFromHell'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      const ab = abilitiesOf(c.code, 'activated', c.name)[0] || abilitiesOf(c.code, 'playMagic', c.name)[0];
+      noteFx(st, p.chooser, p.src, `สั่งใช้ผลความสามารถของ ${c.name} จากนรก`);
+      if (ab && ab.actions) runActions(st, fx, ab.actions, { src: k, owner: p.chooser, rng });
+    },
+    'bankPortalHell'(st, fx, p, k, rng) {
+      doMove(st, k, p.chooser + '.hell', null, fx);
+      noteFx(st, p.chooser, p.src, `ส่ง ${nameOf(st, k)} ลงนรก`);
+      const ids = (p.ids || []).filter(x => x !== k && (st.zones[p.chooser + '.deck'] || []).includes(x));
+      const fin = [{ op: 'shuffleOwnDeck' }];
+      const np = { kind: 'pick', from: 'ids', ids, src: p.src, chooser: p.chooser, filter: p.filter, dest: 'bankPortalHand', optional: true, then: fin };
+      if (!pushPick(st, np, true)) runActions(st, fx, fin, { src: p.src, owner: p.chooser, rng });
+    },
+    'bankPortalHand'(st, fx, p, k, rng) {
+      doMove(st, k, p.chooser + '.hand', null, fx);
+      noteFx(st, p.chooser, p.src, `นำ ${nameOf(st, k)} ขึ้นมือ`);
+      runActions(st, fx, [{ op: 'shuffleOwnDeck' }], { src: p.src, owner: p.chooser, rng });
+    },
+    /* ── BT08 ── */
+    'attachSrcTo'(st, fx, p, k, rng) {
+      if (equipOnto(st, p.src, k)) { addLog(st, p.chooser, `${nameOf(st, p.src)} สวมใส่ให้ ${nameOf(st, k)}`); fireWeaponModAttached(st, fx, p.src, rng); }
+    },
+    'distinctSymSummon'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      const qd = quotaDeny(st, p.chooser + '.avatar', c);
+      if (!qd) { doMove(st, k, p.chooser + '.avatar', null, fx); c.faceUp = true; triggerSummon(st, fx, k, p.chooser, { paidCost: false }); }
+      const syms = p.syms.concat(cardSymbols(st, k));
+      if (!(p.left > 1 && pushDistinctSymPick(st, p.src, p.chooser, p.costMax, p.left - 1, syms, true))) {
+        seededShuffle(st.zones[p.chooser + '.deck'], rng); addLog(st, p.chooser, 'สับเด็ค');
+      }
+    },
+    /* ── BT09 ── */
+    'banishThenSummon'(st, fx, p, k, rng) {
+      doMove(st, k, p.chooser + '.dark', null, fx);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: เนรเทศ ${nameOf(st, k)} จาก Deck`);
+      runActions(st, fx, [{ op: 'deckPick', filter: Object.assign({ type: 'Avatar' }, p.summonFilter || {}), dest: 'avatar', paidCost: false, shuffleAfter: true }], { src: p.src, owner: p.chooser, rng });
+    },
+    'servantize'(st, fx, p, k) {
+      const c = st.inst[k];
+      if (c.originalOwner == null) c.originalOwner = ownerOf(st, k);
+      const old = c.name;
+      doMove(st, k, p.chooser + '.magic', null, fx);
+      c.faceUp = true; c.tapped = false;
+      c.name = 'ข้ารับใช้ของ มนุษย์ดาว R18'; c.symbol = 'เอเลี่ยน';
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${old} ย้ายมาไว้ Magic Zone เรา กลายเป็น "${c.name}" {เอเลี่ยน}`);
+    },
+    'galSac'(st, fx, p, k, rng) {
+      doMove(st, k, (st.inst[k].cardOwner || st.inst[k].originalOwner || p.chooser) + '.hell', null, fx);
+      const n = (p.n || 0) + 1;
+      addLog(st, p.chooser, `ส่ง ${nameOf(st, k)} ลงนรก (${n}/2)`);
+      const fin = [{ op: 'galSummon', n }];
+      const ids = (p.ids || []).filter(x => x !== k && zoneOf(st, x));
+      if (n < 2 && ids.length) st.prompts.unshift(Object.assign({}, p, { ids, n, then: fin }));
+      else runActions(st, fx, fin, { src: p.src, owner: p.chooser, rng });
+    },
+    'krakenMove'(st, fx, p, k) {
+      const own = st.inst[k].cardOwner || ownerOf(st, k);
+      doMove(st, k, own + '.magic', null, fx);
+      const c = st.inst[k];
+      c.faceUp = true; c.tapped = false;
+      c.granted = (c.granted || []).concat([{ keyword: 'สั่งใช้', trigger: { on: 'activated' }, fromMagicZone: true, cost: [{ op: 'discard', from: 'hand', count: 2 }], actions: [{ op: 'summonSelfFromMagic', paidCost: false }] }]);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ส่ง ${c.name} ไป Magic Zone ของเจ้าของ`);
+    },
+    'keepOneWipe'(st, fx, p, k) {
+      const ids = (st.zones[p.chooser + '.avatar'] || []).filter(id => id !== k);
+      ids.forEach(id => doMove(st, id, (st.inst[id].cardOwner || p.chooser) + '.hell', null, fx));
+      addLog(st, p.chooser, `เลือกเก็บ ${nameOf(st, k)} — ส่ง Avatar ที่เหลือ ${ids.length} ใบลงนรก`);
+      fx.snd = 'clash';
+    },
+    'skinwalk'(st, fx, p, k) {
+      const c = st.inst[p.src], tg = st.inst[k];
+      if (!c) return;
+      if (!c._copyOrig) c._copyOrig = { fields: { name: c.name, cost: c.cost, gem: c.gem, symbol: c.symbol }, base: c.baseOverride != null ? c.baseOverride : null };
+      Object.assign(c, { name: tg.name, cost: effCost(st, k), gem: tg.gem, symbol: tg.symbol });
+      c.baseOverride = powerBreakdown(st, k).base;
+      st.scheduled.push({ player: st.active, when: 'ownEndPhase', op: 'runActions', actions: [{ op: 'revertCopyStats' }], src: p.src });
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: คัดลอก ${tg.name} (Cost ${c.cost} GEM ${c.gem} {${c.symbol}} POWER ${c.baseOverride}) จนจบเทิร์น`);
+    },
+    'grantKws'(st, fx, p, k) {
+      const c = st.inst[k];
+      (p.keywords || []).forEach(kw => { c.grantedKeywords = (c.grantedKeywords || []).concat([{ kw, until: 'oppNextEnd', untilOpp: other(p.chooser) }]); });
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${c.name} ได้รับ ${(p.keywords || []).join(' และ ')} จนจบเทิร์นของฝ่ายตรงข้าม`);
+    },
+    'bloodyExile'(st, fx, p, k) {
+      doMove(st, k, p.chooser + '.dark', null, fx);
+      st.inst[k].bloodyExiled = true;
+      const n = (st.zones[p.chooser + '.dark'] || []).filter(id => st.inst[id] && st.inst[id].bloodyExiled).length;
+      addLog(st, p.chooser, `บลัดดี้แมรี่: เนรเทศ ${nameOf(st, k)} (${n}/3)`);
+      if (n >= 3) { st.over = { winner: p.chooser }; fx.over = p.chooser; addLog(st, p.chooser, 'บลัดดี้แมรี่: วิญญาณร้ายครบ 3 ใบ — ชนะเกม!'); }
+    },
+    'powerSumDestroy'(st, fx, p, k) {
+      const pw = effPower(st, k);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ทำลาย ${nameOf(st, k)} (POWER ${pw})`);
+      destroyCard(st, fx, k, destroyOptsFromSrc(st, p.src, k));
+      pushPowerSumPick(st, p.src, p.chooser, p.left - pw, true);
+    },
+    'tapAddPower'(st, fx, p, k) {
+      const add = effPower(st, k);
+      st.inst[k].tapped = true;
+      st.buffs.push({ k: p.fighter, amt: add, until: 'combat', from: p.src });
+      notePowerBuff(st, p.fighter, add);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${nameOf(st, k)} นอน — ${nameOf(st, p.fighter)} POWER +${add} จนจบการต่อสู้`);
+    },
+    'oppHellTop'(st, fx, p, k) {
+      const opp = other(p.chooser);
+      doMove(st, k, opp + '.deck', null, fx);
+      if (st.inst[k]) st.inst[k].faceUp = false;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: นำ ${nameOf(st, k)} ไปไว้บนสุดของ Deck ฝ่ายตรงข้าม`);
+    },
+    'swapTop'(st, fx, p, k) {
+      const d = st.zones[p.chooser + '.deck'];
+      const topK = d[d.length - 1];
+      doMove(st, topK, p.chooser + '.hand', null, fx);
+      if (st.inst[topK]) st.inst[topK].faceUp = true;
+      doMove(st, k, p.chooser + '.deck', null, fx);
+      if (st.inst[k]) st.inst[k].faceUp = false;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: สลับการ์ดบนมือกับการ์ดบนสุดของ Deck`);
+    },
+    /* ── CC03 ── */
+    'dragToMagic'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      if (c.originalOwner == null) c.originalOwner = ownerOf(st, k);
+      doMove(st, k, p.chooser + '.magic', null, fx);
+      c.faceUp = true; c.tapped = false;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ยึด ${c.name} มาไว้ Magic Zone เรา`);
+      runActions(st, fx, [{ op: 'moveSelfToMagicZone' },
+        { op: 'schedule', when: 'nextOwnMainPhase', actions: [{ op: 'summonSelfFromMagic', paidCost: false }] }], { src: p.src, owner: p.chooser, rng });
+    },
+    /* ── BT10 ── */
+    'transformAvatar'(st, fx, p, k) {
+      const c = st.inst[k], s = p.spec || {};
+      if (c._origName == null) { c._origName = c.name; c._origSymbol = c.symbol; }
+      if (s.newName) c.name = s.newName;
+      if (s.newSymbol) c.symbol = s.newSymbol;
+      if (s.newPower != null) c.baseOverride = s.newPower;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${c._origName} กลายเป็น "${c.name}" {${c.symbol}} POWER ${s.newPower}`);
+    },
+    'useLife'(st, fx, p, k, rng) {
+      const L = st.inst[k];
+      const flat = (list) => (list || []).reduce((out, a0) => {
+        if (!a0) return out;
+        if (a0.op === 'schedule') return out.concat(flat(a0.actions));
+        const cp = Object.assign({}, a0); if (cp.schedule) delete cp.schedule;
+        return out.concat([cp]);
+      }, []);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ใช้ผล LIFE "${L.name}" ทันที`);
+      abilitiesOf(L.code, 'lifeRevealedByAttack', L.name).forEach(ab => runActions(st, fx, flat(ab.actions), { src: k, owner: p.chooser, rng }));
+    },
+    'swapCP'(st, fx, p, k) {
+      const c = st.inst[k];
+      const cost = effCost(st, k), base = powerBreakdown(st, k).base;
+      c.swapCP = { seq: st.turnSeq || 0, cost: base, power: cost };
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${c.name} สลับ Cost ${cost} ↔ POWER ตั้งต้น ${base} จนจบเทิร์น`);
+    },
+    'rerunJuti'(st, fx, p, k) {
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ทำจุติของ ${nameOf(st, k)} อีกครั้ง`);
+      runAvatarSummonedAbilities(st, fx, k, p.chooser, { paidCost: true, paidExact: true, _skipReact: true, _onlyJuti: true });
+    },
+    'sacThenNegate'(st, fx, p, k, rng) {
+      addLog(st, p.chooser, `เซ่นไหว้ ${nameOf(st, k)}`);
+      destroyCard(st, fx, k, { ignoreProtect: true });
+      finishFieldAbilityNegate(st, fx, p.src, p.chooser, p.negateTarget, rng);
+    },
+    'snowPick'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      const qd = quotaDeny(st, p.chooser + '.avatar', c);
+      if (qd) { addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`); return; }
+      doMove(st, k, p.chooser + '.avatar', null, fx);
+      c.faceUp = true;
+      triggerSummon(st, fx, k, p.chooser, { paidCost: false });
+      const ids = p.summoned.concat([k]);
+      const left = p.budget - effCost(st, k);
+      addLog(st, p.chooser, `พายุหิมะเริงระบำ: อัญเชิญ ${c.name} (Cost เหลือ ${left})`);
+      if (!pushSnowPick(st, p.src, p.chooser, left, ids, true)) finishSnow(st, fx, p.src, p.chooser, ids, rng);
+    },
+    'podcastReveal'(st, fx, p, k, rng) {
+      if (st.inst[k]) st.inst[k].revealed = true;
+      addLog(st, p.chooser, `แสดง ${nameOf(st, k)} จากมือ`);
+      const attrs = [['power', 'POWER'], ['symbol', 'Symbol'], ['cost', 'ค่า Cost'], ['gem', 'จำนวน GEM'], ['color', 'สี']];
+      runActions(st, fx, [{ op: 'chooseMode', options: attrs.map(([a, l]) => ({ label: l, actions: [{ op: 'podcastBuff', attr: a, refK: k }] })) }], { src: p.src, owner: p.chooser, rng });
+    },
+    'podcastPick'(st, fx, p, k, rng) {
+      st.buffs.push({ k, amt: 2, until: 'endOfTurn', from: p.src });
+      notePowerBuff(st, k, 2);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${nameOf(st, k)} POWER +2 จนจบเทิร์น`);
+      const fin = [{ op: 'exileCardById', k: p.refK }];
+      const ids = (p.ids || []).filter(x => x !== k);
+      if (p.left > 1 && ids.length) st.prompts.unshift(Object.assign({}, p, { ids, left: p.left - 1, optional: true, then: fin }));
+      else runActions(st, fx, fin, { src: p.src, owner: p.chooser, rng });
+    },
+    /* ── BT11 ── */
+    'otaSend'(st, fx, p, k, rng) {
+      const own = (st.inst[k] && (st.inst[k].cardOwner || st.inst[k].originalOwner)) || ownerOf(st, k);
+      doMove(st, k, ((own === 'A' || own === 'B') ? own : p.chooser) + '.hell', null, fx);
+      if (st.inst[k]) st.inst[k].attachedTo = null;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ส่ง ${nameOf(st, k)} ลงนรก`);
+      if (p.mode === 'buff') {
+        st.buffs.push({ k: p.src, amt: p.amt, until: 'endOfTurn', from: p.src });
+        notePowerBuff(st, p.src, p.amt);
+        addLog(st, p.chooser, `${nameOf(st, p.src)} POWER +${p.amt} จนจบเทิร์น`);
+        return;
+      }
+      const sent = (p.sent || 0) + 1;
+      const fin = [{ op: 'otaFinishSummon', sent }];
+      const left = fieldCardsNameIncludes(st, 'โอตะ');
+      if (sent < p.max && left.length) {
+        st.prompts.unshift(Object.assign({}, p, { ids: left, sent, optional: true, then: fin }));
+        addLog(st, p.chooser, `ส่ง "โอตะ" เพิ่มได้อีก (${sent}/${p.max}) หรือข้าม`);
+      } else runActions(st, fx, fin, { src: p.src, owner: p.chooser, rng });
+    },
+    'angkhot'(st, fx, p, k, rng) {
+      if (ownerOf(st, k) !== p.chooser) {
+        addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ทำลาย ${nameOf(st, k)}`);
+        destroyCard(st, fx, k, destroyOptsFromSrc(st, p.src, k));
+        fx.snd = 'clash';
+      } else {
+        st.buffs.push({ k, amt: 2, until: 'endOfTurn', from: p.src });
+        notePowerBuff(st, k, 2);
+        const c = st.inst[k];
+        c.grantedKeywords = (c.grantedKeywords || []).concat([{ kw: 'สามัคคี', until: 'endOfTurn' }]);
+        addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${c.name} POWER +2 และได้รับ สามัคคี จนจบเทิร์น`);
+      }
+    },
+    'halfBaseToSrc'(st, fx, p, k) {
+      const half = Math.floor(powerBreakdown(st, k).base / 2);
+      if (st.inst[p.src] && half) {
+        st.buffs.push({ k: p.src, amt: half, until: 'endOfTurn', from: p.src });
+        notePowerBuff(st, p.src, half);
+      }
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: POWER +${half} (ครึ่งหนึ่งของ POWER ตั้งต้น ${nameOf(st, k)}) จนจบเทิร์น`);
+    },
+    'darkLordSend'(st, fx, p, k, rng) {
+      const own = st.inst[k].cardOwner || ownerOf(st, k);
+      doMove(st, k, own + '.hell', null, fx);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ส่ง ${nameOf(st, k)} ลงนรก`);
+      runActions(st, fx, [{ op: 'summonSelfFromHandFree', noJuti: false }], { src: p.src, owner: p.chooser, rng });
+    },
+    'yaiDestroy'(st, fx, p, k) {
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ทำลาย ${nameOf(st, k)} (Cost ≤ ${p.capCost})`);
+      destroyCard(st, fx, k, destroyOptsFromSrc(st, p.src, k));
+      fx.snd = 'clash';
+      if (p.left > 1) pushYaiDestroy(st, p.src, p.chooser, p.left - 1, p.capCost - 1, true);
+    },
+    'ashleySummon'(st, fx, p, k) {
+      const to = p.summonFor;
+      const c = st.inst[k];
+      const qd = quotaDeny(st, to + '.avatar', c);
+      if (qd) { addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`); return; }
+      if (c.originalOwner == null) c.originalOwner = ownerOf(st, k);
+      doMove(st, k, to + '.avatar', null, fx);
+      c.faceUp = true; c.tapped = false;
+      c.abilitiesReplaced = true;
+      st.scheduled.push({ player: st.active, op: 'destroyCard', k, when: 'endPhase' });
+      addLog(st, to, `อัญเชิญ ${c.name} ลงฝั่ง ${to} — ความสามารถเปลี่ยนเป็น "End Phase: ส่งลงนรก"`);
+      fx.snd = 'place';
+    },
+    'toggleStatePair'(st, fx, p, k) {
+      const flip = (id) => {
+        const c = st.inst[id]; if (!c) return;
+        if (cannotChangeState(st, id)) { addLog(st, 'S', `${c.name} เปลี่ยนสภาพไม่ได้`); return; }
+        if (c.tapped) { if (tryUntap(st, id, p.src)) addLog(st, p.chooser, `${c.name} เปลี่ยนเป็นสภาพตื่น`); }
+        else { c.tapped = true; addLog(st, p.chooser, `${c.name} เปลี่ยนเป็นสภาพนอน`); }
+      };
+      flip(k);
+      if (!p.secondStep) {
+        const ep = { kind: 'pick', from: 'enemyAvatars', src: p.src, chooser: p.chooser, filter: { type: 'Avatar' }, dest: 'toggleStatePair', secondStep: true, optional: false };
+        if (promptCandidates(st, ep).length) st.prompts.unshift(ep);
+      }
+      fx.snd = 'tap';
+    },
+    'destroyPicked'(st, fx, p, k, rng) {
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ทำลาย ${nameOf(st, k)}`);
+      const wasZ = zoneOf(st, k);
+      destroyCard(st, fx, k, destroyOptsFromSrc(st, p.src, k));
+      fx.snd = 'clash';
+      if (p.thenIfGone && zoneOf(st, k) !== wasZ) runActions(st, fx, p.thenIfGone, { src: p.src, owner: p.chooser, rng });
+    },
+    'vaccineReturn'(st, fx, p, k, rng) {
+      const name = nameOf(st, k);
+      doMove(st, k, p.chooser + '.deck', null, fx);
+      if (st.inst[k]) st.inst[k].faceUp = false;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: นำ ${name} กลับเข้า Deck`);
+      const dp = {
+        kind: 'pick', from: 'deckAll', src: p.src, chooser: p.chooser,
+        filter: { type: 'Avatar', nameIncludes: ['Overdose'], excludeOnly: true, nameNotEquals: name },
+        dest: 'vaccineSummon', optional: true, shuffleAfter: true, srcToHell: p.srcToHell
+      };
+      if (promptCandidates(st, dp).length) st.prompts.unshift(dp);
+      else { seededShuffle(st.zones[p.chooser + '.deck'], rng); addLog(st, 'S', 'ไม่มี Overdose ชื่ออื่นใน Deck — สับ Deck'); }
+    },
+    'vaccineSummon'(st, fx, p, k, rng) {
+      const c = st.inst[k];
+      const qd = quotaDeny(st, p.chooser + '.avatar', c);
+      if (qd) addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`);
+      else {
+        doMove(st, k, p.chooser + '.avatar', null, fx);
+        c.faceUp = true;
+        st.buffs.push({ k, amt: 2, until: 'endOfTurn', from: p.src });
+        notePowerBuff(st, k, 2);
+        c.abilityDestroyImmuneSeq = st.turnSeq || 0;
+        addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: อัญเชิญ ${c.name} POWER +2 และไม่ถูกทำลายจากผลการ์ดฝ่ายตรงข้าม จนจบเทิร์น`);
+        triggerSummon(st, fx, k, p.chooser, { paidCost: false });
+      }
+      seededShuffle(st.zones[p.chooser + '.deck'], rng);
+      addLog(st, p.chooser, 'สับเด็ค');
+    },
+    'drawOppOnAttack'(st, fx, p, k) {
+      st.inst[k].drawOppOnAttackSeq = st.turnSeq || 0;
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: ${nameOf(st, k)} ได้รับ "เมื่อโจมตี ฝ่ายตรงข้ามจั่ว 1" จนจบเทิร์น`);
+    },
+    'redirectToLinked'(st, fx, p, k, rng) {
+      if (!st.pending) return;
+      st.pending.def = k;
+      st.pending.life = null;
+      st.pending.kind = 'battle';
+      fireAttackRedirected(st, fx, st.pending.atk, rng);
+      refreshOnFightBuffs(st, st.pending.atk, k);
+      st.buffs.push({ k, amt: p.amt, until: 'endOfTurn', from: p.src });
+      notePowerBuff(st, k, p.amt);
+      addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: เปลี่ยนเป้าโจมตีเป็น ${nameOf(st, k)} และ POWER +${p.amt} จนจบเทิร์น`);
+    },
     /* เซอร์นัท: เลือกการ์ดที่สวมอยู่ให้ครบ need ใบ → เนรเทศ แล้วยกเลิกความสามารถ */
     'exileAttachedNegate'(st, fx, p, k, rng) {
       p.picked = (p.picked || []).concat([k]);
@@ -6652,6 +7434,14 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   function endMagicSrc(st, fx, p) {
     if (p.srcToHell && zoneOf(st, p.src)) doMove(st, p.src, p.chooser + '.hell', null, fx);
   }
+  function fireUsedAsCost(st, fx, k, srcK, owner, rng) {
+    const c = st.inst[k], s = st.inst[srcK]; if (!c || !s) return;
+    abilitiesOf(c.code, 'usedAsAbilityCost', c.name).forEach(ab => {
+      if (ab.requireSrcSymbol && !cardSymbols(st, srcK).includes(ab.requireSrcSymbol)) return;
+      addLog(st, owner, `เอฟเฟกต์ ${c.name}: ถูกใช้เป็นค่า Cost ของ ${s.name}`);
+      runActions(st, fx, ab.actions || [], { src: k, owner, rng: rng || Math.random });
+    });
+  }
   function pushPick(st, p, front) {
     if (!promptCandidates(st, p).length) return false;
     if (front) st.prompts.unshift(p); else st.prompts.push(p);
@@ -6754,6 +7544,841 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
 
   /* op ที่เพิ่มใหม่ — คืน true เมื่อเปิด prompt (เวทต้นทางจะลงนรกหลังเลือกเสร็จ) */
   const CARD_OPS = {
+    /* ── BT02 ── */
+    // ธอร์: ทำลาย Avatar ฝ่ายตรงข้ามที่ POWER = ผลต่าง POWER ใบนี้กับใบที่ถูกทำลาย
+    'destroyByPowerDiff'(st, fx, ac, ctx) {
+      const x = (ctx.winnerPower || effPower(st, ctx.src)) - (ctx.destroyedPower || 0);
+      const ids = (st.zones[other(ctx.owner) + '.avatar'] || []).filter(id => st.inst[id] && effPower(st, id) === x);
+      noteFx(st, ctx.owner, ctx.src, `ผลต่าง POWER = ${x}`);
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'destroyPicked', optional: false, allowAnyZone: true });
+    },
+    // ชุ่ย โจรสุสาน: ผู้เล่นทุกคนเลือกการ์ดจากนรกอีกฝ่าย N ใบกลับเข้า Deck เจ้าของ แล้วสับ
+    'bothChooseEnemyHellToDeck'(st, fx, ac, ctx) {
+      const me = ctx.owner, opp = other(me), max = ac.count || 5;
+      const fin = [{ op: 'shuffleBothDecks' }];
+      const second = [{ op: 'pickEnemyHellToDeck', chooser: opp, max, then: fin }];
+      runActions(st, fx, [{ op: 'pickEnemyHellToDeck', chooser: me, max, then: second }], ctx);
+      return (st.prompts || []).length > 0;
+    },
+    'pickEnemyHellToDeck'(st, fx, ac, ctx) {
+      const ch = ac.chooser || ctx.owner;
+      const ids = (st.zones[other(ch) + '.hell'] || []).slice();
+      if (pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ch, owner: ctx.owner, filter: {}, dest: 'hellToOwnerDeckMulti', n: 0, max: ac.max || 5, optional: true, allowAnyZone: true, then: ac.then || [] }, true)) return true;
+      runActions(st, fx, ac.then || [], ctx);
+      return false;
+    },
+    'shuffleBothDecks'(st, fx, ac, ctx) {
+      ['A', 'B'].forEach(s => seededShuffle(st.zones[s + '.deck'] || [], ctx.rng || Math.random));
+      addLog(st, 'S', 'สับ Deck ทั้งสองฝ่าย');
+      return false;
+    },
+    // ช่วยโลกใบนี้ไว้
+    'revealAllOwnLife'(st, fx, ac, ctx) {
+      (st.zones[ctx.owner + '.life'] || []).forEach(id => { if (st.inst[id]) st.inst[id].faceUp = true; });
+      noteFx(st, ctx.owner, ctx.src, 'หงาย LIFE ของเราทุกใบ');
+      return false;
+    },
+    'saveWorldBuff'(st, fx, ac, ctx) {
+      st._saveWorld = st._saveWorld || {};
+      st._saveWorld[ctx.owner] = st.turnSeq || 0;
+      noteFx(st, ctx.owner, ctx.src, 'เปรตที่อัญเชิญในเทิร์นนี้ได้รับเตะไข่ และไม่รับผลความสามารถ');
+      return false;
+    },
+    // ประชามติ: เลือก Avatar ที่ POWER ต่ำกว่าผลรวม POWER ของ Avatar ที่นอนอยู่ (ฝ่ายเรา) → ทำลาย
+    'destroyIfPowerLowerThanTotalTappedPower'(st, fx, ac, ctx) {
+      const sum = (st.zones[ctx.owner + '.avatar'] || []).filter(id => st.inst[id] && st.inst[id].tapped).reduce((n, id) => n + effPower(st, id), 0);
+      const ids = (st.zones['A.avatar'] || []).concat(st.zones['B.avatar'] || []).filter(id => st.inst[id] && effPower(st, id) < sum);
+      noteFx(st, ctx.owner, ctx.src, `ผลรวม POWER ที่นอนอยู่ = ${sum}`);
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'destroyPicked', optional: false, allowAnyZone: true });
+    },
+    // ด่านลอย: ทายค่า Cost แล้วสุ่มการ์ดบนมือฝ่ายตรงข้าม
+    'guessCostRandomEnemyHand'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner), hand = st.zones[opp + '.hand'] || [];
+      if (!hand.length) { addLog(st, 'S', 'มือฝ่ายตรงข้ามว่าง'); return false; }
+      const k = hand[Math.floor((ctx.rng || Math.random)() * hand.length)], c = st.inst[k];
+      const hit = c.type === 'Avatar' && (+c.cost || 0) === ac.cost;
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ทาย Cost ${ac.cost} — สุ่มได้ ${c.name} (${c.type} Cost ${c.cost})${hit ? ' → ลงนรก' : ' → ไม่ตรง'}`);
+      if (hit) doMove(st, k, opp + '.hell', null, fx);
+      return false;
+    },
+    // กระแสอัปมงคล: Avatar ฝ่ายตรงข้ามไร้ความสามารถจนจบเทิร์น
+    'suppressEnemyAvatarAbilities'(st, fx, ac, ctx) {
+      (st.zones[other(ctx.owner) + '.avatar'] || []).forEach(id => { if (st.inst[id]) st.inst[id].nullifyUntilEOT = true; });
+      noteFx(st, ctx.owner, ctx.src, 'ความสามารถ Avatar ฝ่ายตรงข้ามทั้งหมดไร้ผลจนจบเทิร์น');
+      return false;
+    },
+    // ฟ้องครู: นำ POWER ของ Avatar ใบอื่นมาเพิ่มให้ใบที่ถูกโจมตี
+    'transferPowerFromOtherAllyToTarget'(st, fx, ac, ctx) {
+      const def = st.pending && st.pending.def;
+      if (!def || ownerOf(st, def) !== ctx.owner) return false;
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== def && st.inst[id]);
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'lendPower', target: def, optional: false, allowAnyZone: true });
+    },
+    /* ── BT05 ── */
+    'destroySelfNow'(st, fx, ac, ctx) {
+      if (st.inst[ctx.src] && (zoneOf(st, ctx.src) || '').endsWith('.avatar')) destroyCard(st, fx, ctx.src, ac.opts || { ignoreSurviveDiscard: true });
+      return false;
+    },
+    // รับซื้อของโจร: สุ่มหยิบการ์ดจากมือฝ่ายตรงข้าม ใช้ได้แค่เป็น Cost · จบเทิร์นคืน
+    'stealRandomHandUntilTurnEnd'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner), hand = st.zones[opp + '.hand'] || [];
+      if (!hand.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: มือฝ่ายตรงข้ามว่าง`); return false; }
+      const k = hand[Math.floor((ctx.rng || Math.random)() * hand.length)];
+      doMove(st, k, ctx.owner + '.hand', null, fx);
+      st.inst[k].costOnlyStolen = true;
+      st.scheduled.push({ player: ctx.owner, when: 'ownEndPhase', op: 'runActions', actions: [{ op: 'returnStolenCard', k, to: opp }], src: ctx.src });
+      noteFx(st, ctx.owner, ctx.src, `สุ่มหยิบ ${nameOf(st, k)} จากมือฝ่ายตรงข้าม (ใช้ได้แค่เป็น Cost)`);
+      return false;
+    },
+    'returnStolenCard'(st, fx, ac, ctx) {
+      const c = st.inst[ac.k]; if (!c) return false;
+      delete c.costOnlyStolen;
+      if ((zoneOf(st, ac.k) || '').endsWith('.hand') && (zoneOf(st, ac.k) || '')[0] !== ac.to) {
+        doMove(st, ac.k, ac.to + '.hand', null, fx);
+        addLog(st, 'S', `จบเทิร์น: คืน ${c.name} ให้ฝ่ายตรงข้าม`);
+      }
+      return false;
+    },
+    // พลังแห่งการตีพ่อตีแม่: เลือก Avatar → สวม Mod ชื่อที่ระบุจาก Deck
+    'deckAttachNamesToPick'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: ac.targetFilter || {}, dest: 'attachNamesFromDeck', names: ac.names || [], optional: false, includeSelf: true });
+    },
+    // Hot Zone: นำการ์ดจากมือไปสวมใส่ Avatar ที่ระบุ
+    'attachFromHand'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownHand', src: ctx.src, chooser: ctx.owner, filter: ac.filter || {}, dest: 'handCardToAttach', targetFilter: ac.targetFilter || {}, optional: true });
+    },
+    /* ── BT06 ── */
+    // เคย์: ส่ง "ดาบศักดิ์สิทธิ์" จากสนามเราลงนรก (ข้ามได้) → ทำผลต่อ
+    'sendMagicOnFieldToHellThen'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.magic'] || []).filter(id => matchFilterEx(st, id, ac.filter || {}));
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'kaySword', next: ac.then || [], optional: true, allowAnyZone: true });
+    },
+    // ยอดนักบุญ: ย้ายการ์ดที่สวม Avatar ใบอื่นของเรามาสวมใบนี้
+    'transferAllAttachedFromOtherAlliesToSelf'(st, fx, ac, ctx) {
+      const own = st.zones[ctx.owner + '.avatar'] || [];
+      const ids = Object.keys(st.inst).filter(id => { const m = st.inst[id]; return m && m.attachedTo && m.attachedTo !== ctx.src && own.includes(m.attachedTo) && matchFilterEx(st, id, ac.filter || {}); });
+      ids.forEach(id => { st.inst[id].attachedTo = null; equipOnto(st, id, ctx.src); });
+      if (ids.length) noteFx(st, ctx.owner, ctx.src, `ย้ายการ์ดสวมใส่ ${ids.length} ใบมาสวมใบนี้`);
+      return false;
+    },
+    // จอย: อัญเชิญ "ข้ารับใช้" จาก Magic Zone · End Phase กลับ Magic Zone
+    'summonServantFromMagicUntilEndPhase'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownMagic', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar', nameIncludes: ['ข้ารับใช้'] }, dest: 'servantOut', optional: true });
+    },
+    // แบงค์ผู้พิชิต: ส่ง Avatar ชื่อที่ระบุ N ใบจาก Avatar Zone ลงนรก (ค่าใช้)
+    'sendOwnNamedAvatarsToHell'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== ctx.src && st.inst[id] && [].concat(ac.nameIncludes || []).some(n => nameMatches(st.inst[id], n)));
+      let pick = ids;
+      if (ac.distinct) { const seen = new Set(); pick = ids.filter(id => { const nm = st.inst[id].name; if (seen.has(nm)) return false; seen.add(nm); return true; }); }
+      if (pick.length < (ac.count || 1)) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: Avatar ตามเงื่อนไขไม่ครบ ${ac.count}`); ctx._abortActions = true; return false; }
+      pick.slice(0, ac.count || 1).forEach(id => doMove(st, id, (st.inst[id].cardOwner || ctx.owner) + '.hell', null, fx));
+      noteFx(st, ctx.owner, ctx.src, `ส่ง Avatar ${ac.count} ใบลงนรก`);
+      return false;
+    },
+    // เสาซินแสมงคล: ส่ง Avatar ชื่อที่ระบุอย่างละ 1 ใบจาก Avatar Zone ลงนรก → อัญเชิญ จุติ ตัวเองจากมือ
+    'sendNamesEachThenSummonSelf'(st, fx, ac, ctx) {
+      const used = [];
+      for (const nm of ac.names || []) {
+        const id = (st.zones[ctx.owner + '.avatar'] || []).find(x => !used.includes(x) && nameMatches(st.inst[x], nm));
+        if (!id) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี "${nm}" บน Avatar Zone`); return false; }
+        used.push(id);
+      }
+      used.forEach(id => doMove(st, id, (st.inst[id].cardOwner || ctx.owner) + '.hell', null, fx));
+      noteFx(st, ctx.owner, ctx.src, `ส่ง ${used.map(id => nameOf(st, id)).join(' และ ')} ลงนรก`);
+      runActions(st, fx, [{ op: 'summonSelfFromHandFree', paidCost: true }], ctx);
+      return false;
+    },
+    // แบงค์ผู้พิชิต: ส่งแบงค์ 4 ใบลงนรก แล้วอัญเชิญตัวเองจากนรก (รวมเป็น op เดียว — กันเช็คช่องเต็มก่อนจ่าย)
+    'sendNamedThenSummonSelfFromHell'(st, fx, ac, ctx) {
+      CARD_OPS.sendOwnNamedAvatarsToHell(st, fx, ac, ctx);
+      if (ctx._abortActions) return false;
+      runActions(st, fx, [{ op: 'summonSelfFromHell', paidCost: false }], ctx);
+      return false;
+    },
+    // แผนลับของเหล่าพลเอก: ส่งการ์ดบนสนามและบนมือฝ่ายตรงข้ามลงนรกทั้งหมด
+    'wipeEnemyBoardAndHandToHell'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner);
+      const ids = ['avatar', 'magic', 'construct', 'hand'].reduce((a, z) => a.concat(st.zones[opp + '.' + z] || []), [])
+        .concat((st.zones['land'] || []).filter(id => landControllerOf(st, id, null) === opp));
+      ids.forEach(id => { if (st.inst[id]) { st.inst[id].attachedTo = null; doMove(st, id, (st.inst[id].cardOwner || opp) + '.hell', null, fx); } });
+      noteFx(st, ctx.owner, ctx.src, `ส่งการ์ดฝ่ายตรงข้าม ${ids.length} ใบลงนรก`);
+      return false;
+    },
+    // เสนาธิการ: ทำลาย Avatar ศัตรูที่ Cost น้อยกว่าพันธมิตรที่เลือก
+    'destroyEnemyWithCostLowerThanChosenAlly'(st, fx, ac, ctx) {
+      const allies = (st.zones[ctx.owner + '.avatar'] || []).filter(id => matchFilterEx(st, id, ac.allyFilter || {}));
+      if (!allies.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มีพันธมิตรตามเงื่อนไข`); return false; }
+      const cap = Math.max(...allies.map(id => effCost(st, id))) - 1;
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar', costMax: cap }, dest: 'destroyPicked', optional: false });
+    },
+    // คำสั่งของพระอิศวร: Construct ฝ่ายตรงข้าม POWER -N
+    'debuffEnemyConstruct'(st, fx, ac, ctx) {
+      const ids = (st.zones[other(ctx.owner) + '.construct'] || []).slice();
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'debuffPick', amt: ac.amount || -2, optional: false, allowAnyZone: true });
+    },
+    // ไสยเวท ย้อนกลับ: ธรณีสูบ N ใบ มี Magic → โฮสต์ตื่น
+    'millSelfAndUntapHostIfMagicMilled'(st, fx, ac, ctx) {
+      const d = st.zones[ctx.owner + '.deck'] || [];
+      const ids = d.slice(Math.max(0, d.length - (ac.count || 2)));
+      mill(st, fx, ctx.owner, ac.count || 2, ctx.rng, 0, ctx.src);
+      const h = st.inst[ctx.src] && st.inst[ctx.src].attachedTo;
+      if (h && ids.some(id => st.inst[id] && st.inst[id].type === 'Magic') && st.inst[h].tapped) {
+        st.inst[h].tapped = false;
+        noteFx(st, ctx.owner, ctx.src, `ธรณีสูบเจอ Magic → ${nameOf(st, h)} ตื่น`);
+      }
+      return false;
+    },
+    'destroyHostAfterCombat'(st, fx, ac, ctx) {
+      const h = st.inst[ctx.src] && st.inst[ctx.src].attachedTo;
+      if (h && st.inst[h]) st.inst[h]._destroyAfterCombatSeq = st.turnSeq || 0;
+      return false;
+    },
+    // นรกในกรง: ผู้เล่นที่มี Avatar เกิน N ส่งลงนรกจนเหลือ N
+    'trimAvatarZones'(st, fx, ac, ctx) {
+      ['A', 'B'].forEach(s => {
+        const z = (st.zones[s + '.avatar'] || []).filter(id => st.inst[id] && !st.inst[id].isToken);
+        const extra = z.length - (ac.limit || 3);
+        if (extra > 0) z.slice().sort((x, y) => effPower(st, x) - effPower(st, y)).slice(0, extra).forEach(id => doMove(st, id, (st.inst[id].cardOwner || s) + '.hell', null, fx));
+        if (extra > 0) addLog(st, s, `${nameOf(st, ctx.src)}: ส่ง Avatar ${extra} ใบลงนรก (เหลือ ${ac.limit || 3})`);
+      });
+      return false;
+    },
+    'drawPhaseFallbackDraw'(st, fx, ac, ctx) {
+      st._normalDrawing = true;
+      const got = takeFromDeckToHand(st, ctx.owner, 1, fx);
+      delete st._normalDrawing;
+      addLog(st, ctx.owner, 'จั่วต้นเทิร์น 1 ใบ');
+      if (got[0]) fx.drawn = got[0];
+      return false;
+    },
+    // ยานสำรวจ R18: Avatar Cost ≥N จากนรกฝ่ายตรงข้าม → Magic Zone เรา เป็นข้ารับใช้
+    'stealEnemyHellAvatarToMagicServant'(st, fx, ac, ctx) {
+      const ids = (st.zones[other(ctx.owner) + '.hell'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar' && (+st.inst[id].cost || 0) >= (ac.costMin || 0));
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'servantMagic', newName: ac.newName, newSymbol: ac.newSymbol, optional: false, allowAnyZone: true });
+    },
+    /* ── BT07 ── */
+    // พรีวิวบอย: เลือก Avatar ฝ่ายเรา → ใบนี้ POWER + POWER ของใบนั้น
+    'copyAllyPowerToSelf'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'copyPowerToSrc', optional: false });
+    },
+    // ครุฑสุบรรณ: คืน "ครุฑ"/"ขนมณี แฟลร์" จากนรกเข้า Deck สูงสุด 3 ใบ แล้วทำผลตามจำนวน
+    'garudaReturn'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.hell'] || []).filter(id => id !== ctx.src && st.inst[id] && (nameMatches(st.inst[id], 'ครุฑ') || nameMatches(st.inst[id], 'ขนมณี แฟลร์')));
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นรกไม่มี "ครุฑ"/"ขนมณี แฟลร์"`); ctx._abortActions = true; if (ctx.onceTag) unclaimOncePerTurn(st, ctx.src, ctx.onceTag); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'garudaRet', n: 0, optional: true, allowAnyZone: true, then: [{ op: 'garudaFinish', n: 0 }] });
+    },
+    'garudaFinish'(st, fx, ac, ctx) {
+      const n = ac.n || 0;
+      if (!n) return false;
+      const then = n === 1 ? [{ op: 'schedule', when: 'ownEndPhase', src: 'summoned', actions: [{ op: 'returnToHand', target: 'self' }] }]
+        : n >= 3 ? [{ op: 'modifyPower', amount: 2, duration: 'endOfTurn', target: { select: 'summoned' } }] : [];
+      runActions(st, fx, [{ op: 'deckPick', filter: { type: 'Avatar', nameIncludes: ['ครุฑ'], costMax: 4 }, dest: 'avatar', paidCost: false, shuffleAfter: true, then }], ctx);
+      return (st.prompts || []).length > 0;
+    },
+    // ตั๊กแตนหยิน: เลือกคว่ำ LIFE ของเรา 1 ใบ (แม้สาหัส)
+    'unrevealOwnLifeChoose'(st, fx, ac, ctx) {
+      if ((st.zones['land'] || []).some(id => fxId(st, id) && fxId(st, id).blockLifeUnreveal)) { addLog(st, 'S', 'LIFE ไม่สามารถคว่ำกลับได้'); return false; }
+      if (!ac.ignoreSahat && inCritical(st, ctx.owner)) { addLog(st, 'S', 'สถานะสาหัส: คว่ำ LIFE ไม่ได้'); return false; }
+      const ids = (st.zones[ctx.owner + '.life'] || []).filter(id => st.inst[id] && st.inst[id].faceUp);
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'unrevealLifePick', optional: false, allowAnyZone: true });
+    },
+    // หมอเลิฟ: การ์ดใดก็ได้จาก Deck → นรก (ล็อก) · Draw Phase ที่ 2 ขึ้นมือ
+    'sendCardFromDeckToHellAndReturnAt2ndDrawPhase'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'deckAll', src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'loveHell', optional: true });
+    },
+    // แมรี่: ทอยเต๋า สอดแนมตามแต้ม เลือก Avatar 1 ใบขึ้นมือ ที่เหลือใต้ Deck
+    'diceRollScout'(st, fx, ac, ctx) {
+      const rng = ctx.rng || Math.random;
+      const roll = 1 + Math.floor(rng() * 6);
+      const d = st.zones[ctx.owner + '.deck'] || [];
+      const ids = d.slice(Math.max(0, d.length - roll)).reverse();
+      addLog(st, 'S', `🎲 ${nameOf(st, ctx.src)}: ทอยได้ ${roll} — สอดแนม ${ids.length} ใบ`);
+      const fin = [{ op: 'idsToDeckBottom', ids }];
+      if (pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: ac.filter || { type: 'Avatar' }, dest: 'scoutHandRestBottom', optional: true, then: fin })) return true;
+      runActions(st, fx, fin, ctx);
+      return false;
+    },
+    'idsToDeckBottom'(st, fx, ac, ctx) {
+      (ac.ids || []).filter(x => (st.zones[ctx.owner + '.deck'] || []).includes(x)).forEach(x => doMove(st, x, ctx.owner + '.deck', 'bottom', fx));
+      return false;
+    },
+    // หยุด!! นี่ตำรวจ: Avatar ฝ่ายตรงข้ามไปบนสุดของ Deck
+    'bounceToDeckTop'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'toOwnerDeckTop', optional: false });
+    },
+    // เพ้อเจ้อ: POWER กลับเป็นค่าตั้งต้น
+    'resetBasePower'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'allAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'resetPower', optional: false, includeSelf: true });
+    },
+    // คาถา สัตตูหลีกปาย: Avatar ฝ่ายตรงข้ามไป Magic Zone ของฝ่ายตรงข้าม
+    'moveAvatarToMagicZone'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: Object.assign({ type: 'Avatar' }, ac.filter || {}), dest: 'toOwnerMagic', optional: false });
+    },
+    // เปลี่ยนเมน
+    'swapIdolAndTransferOta'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => nameMatches(st.inst[id], 'ไอดอล') && Object.values(st.inst).some(m => m && m.attachedTo === id && nameMatches(m, 'โอตะ')));
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี "ไอดอล" ที่สวม "โอตะ"`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'swapIdolPick', optional: false, allowAnyZone: true });
+    },
+    'attachIdsToSummoned'(st, fx, ac, ctx) {
+      const ids = (ac.ids || []).filter(id => st.inst[id] && (zoneOf(st, id) || '').endsWith('.magic') && !st.inst[id].attachedTo);
+      if (ctx.summoned && st.inst[ctx.summoned]) ids.forEach(id => equipOnto(st, id, ctx.summoned));
+      else ids.forEach(id => doMove(st, id, (st.inst[id].cardOwner || ctx.owner) + '.hell', null, fx));
+      if (ids.length) noteFx(st, ctx.owner, ctx.src, ctx.summoned ? `ย้ายโอตะ ${ids.length} ใบไปสวม ${nameOf(st, ctx.summoned)}` : 'ไม่มีไอดอลให้สวม — โอตะลงนรก');
+      return false;
+    },
+    // กลับบ้านเก่า: ทำลาย Avatar ทุกใบที่อัญเชิญมาจากนรก
+    'destroyAllHellSummonedAvatars'(st, fx, ac, ctx) {
+      const ids = ['A', 'B'].reduce((a, s) => a.concat((st.zones[s + '.avatar'] || []).filter(id => st.inst[id] && st.inst[id].enteredFromHell)), []);
+      ids.forEach(id => destroyCard(st, fx, id, { byOpp: true, srcK: ctx.src }));
+      noteFx(st, ctx.owner, ctx.src, `ทำลาย Avatar ที่อัญเชิญจากนรก ${ids.length} ใบ`);
+      return false;
+    },
+    // แบงค์ Portal: สอดแนม 5 เลือก "แบงค์" 1 ใบลงนรก 1 ใบขึ้นมือ ที่เหลือสับกลับ
+    'scoutBankPortal'(st, fx, ac, ctx) {
+      const d = st.zones[ctx.owner + '.deck'] || [];
+      const ids = d.slice(Math.max(0, d.length - (ac.count || 5))).reverse();
+      const fin = [{ op: 'shuffleOwnDeck' }];
+      noteFx(st, ctx.owner, ctx.src, `สอดแนม ${ids.length} ใบ`);
+      if (pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: ac.filter || {}, dest: 'bankPortalHell', optional: true, then: fin })) return true;
+      runActions(st, fx, fin, ctx);
+      return false;
+    },
+    // จอมเวทย์ เบล่า: เลือก Normal Magic จากนรก แล้วสั่งใช้ผล
+    'castHellMagicWithoutCost'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'hell', src: ctx.src, chooser: ctx.owner, filter: ac.filter || {}, dest: 'castFromHell', optional: true });
+    },
+    // ชาช่าจัง: ทำลายโอตะที่สวมไอดอล → โจมตีได้ในเทิร์นนี้
+    'otaSacAttack'(st, fx, ac, ctx) {
+      const found = Object.keys(st.inst).find(id => {
+        const m = st.inst[id];
+        return m && m.attachedTo && nameMatches(m, 'โอตะ') && nameMatches(st.inst[m.attachedTo], 'ไอดอล') && ownerOf(st, m.attachedTo) === ctx.owner;
+      });
+      if (!found) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มีโอตะสวมไอดอล`); ctx._abortActions = true; if (ctx.onceTag) unclaimOncePerTurn(st, ctx.src, ctx.onceTag); return false; }
+      noteFx(st, ctx.owner, ctx.src, `ทำลาย ${nameOf(st, found)} → โจมตีได้ในเทิร์นนี้`);
+      st.inst[found].attachedTo = null;
+      destroyCard(st, fx, found, { ignoreProtect: true });
+      st.inst[ctx.src].canAttackSeq = st.turnSeq || 0;
+      return false;
+    },
+    // เก้าอี้ เฟิร์สคลาส: Avatar ที่สวมใส่ได้รับชื่อเพิ่ม
+    'addHostName'(st, fx, ac, ctx) {
+      const h = st.inst[ctx.src] && st.inst[ctx.src].attachedTo;
+      if (!h || !st.inst[h]) return false;
+      st.inst[h].extraNames = (st.inst[h].extraNames || []).concat([ac.name]);
+      noteFx(st, ctx.owner, ctx.src, `${nameOf(st, h)} ได้รับชื่อ "${ac.name}"`);
+      return false;
+    },
+    /* ── BT08 ── */
+    // อีวิลไมเกรน: สอดแนม Deck ฝ่ายตรงข้าม 1 ใบ — Magic ลงนรก ไม่ใช่ไว้ใต้ Deck
+    'scoutOppTopMagicToHellElseBottom'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner), d = st.zones[opp + '.deck'] || [];
+      const k = d[d.length - 1]; if (!k) return false;
+      const c = st.inst[k];
+      if (c.type === 'Magic') { doMove(st, k, opp + '.hell', null, fx); addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: สอดแนม ${c.name} (Magic) → ลงนรก`); }
+      else { st.zones[opp + '.deck'] = d.filter(x => x !== k); st.zones[opp + '.deck'].unshift(k); addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: สอดแนม ${c.name} → ใต้ Deck`); }
+      return false;
+    },
+    // ซุนกวน: ค่าใช้ — นำการ์ดตามเงื่อนไขในนรก N ใบกลับใต้ Deck
+    'hellToDeckBottomCount'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.hell'] || []).filter(id => matchFilterEx(st, id, ac.filter || {}));
+      const need = ac.count || 1;
+      if (ids.length < need) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นรกมีการ์ดตามเงื่อนไขไม่ครบ ${need}`); ctx._abortActions = true; return false; }
+      ids.slice(0, need).forEach(id => { doMove(st, id, ctx.owner + '.deck', 'bottom', fx); if (st.inst[id]) st.inst[id].faceUp = false; fireUsedAsCost(st, fx, id, ctx.src, ctx.owner, ctx.rng); });
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นำการ์ดในนรก ${need} ใบกลับใต้ Deck`);
+      return false;
+    },
+    // โอตะท๊อปโดเนท: นำตัวเองไปสวมใส่ "ไอดอล" / อัญเชิญตัวเองจากสภาพสวมใส่
+    'attachSelfToAllyPick'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: ac.filter || {}, dest: 'attachSrcTo', optional: false, includeSelf: false });
+    },
+    'detachSelfToAvatar'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src];
+      if (!c || !c.attachedTo) { addLog(st, 'S', `${nameOf(st, ctx.src)} ไม่ได้อยู่ในสภาพสวมใส่`); return false; }
+      const qd = quotaDeny(st, ctx.owner + '.avatar', c);
+      if (qd) { addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`); return false; }
+      c.attachedTo = null;
+      doMove(st, ctx.src, ctx.owner + '.avatar', null, fx);
+      c.faceUp = true; c.tapped = false;
+      addLog(st, ctx.owner, `${c.name}: อัญเชิญจากสภาพสวมใส่ลง Avatar Zone`);
+      triggerSummon(st, fx, ctx.src, ctx.owner, { paidCost: false });
+      return false;
+    },
+    // พี่ไท่ น้องเฟิง: อัญเชิญ Avatar Cost ≤1 Symbol ไม่ซ้ำกัน จาก Deck 3 ใบ
+    'deckPickDistinctSymbolsToAvatar'(st, fx, ac, ctx) {
+      return pushDistinctSymPick(st, ctx.src, ctx.owner, ac.costMax != null ? ac.costMax : 1, ac.count || 3, [], false);
+    },
+    // เต่า: หา "อ่อ กระต่ายตาย" ใน LIFE เรา — หงายอยู่แล้วผ่าน · ไม่งั้นค้นจากใบคว่ำแล้วหงาย · ไม่เจอ = ไม่ทำงาน
+    'revealOwnLifeNamed'(st, fx, ac, ctx) {
+      const life = st.zones[ctx.owner + '.life'] || [];
+      if (life.some(id => st.inst[id] && st.inst[id].faceUp && nameMatches(st.inst[id], ac.name))) return false;
+      const k = life.find(id => st.inst[id] && !st.inst[id].faceUp && nameMatches(st.inst[id], ac.name));
+      if (!k) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: LIFE ไม่มี "${ac.name}"`); ctx._abortActions = true; return false; }
+      st.inst[k].faceUp = true;
+      const down = life.filter(id => st.inst[id] && !st.inst[id].faceUp);
+      seededShuffle(down, ctx.rng || Math.random);
+      let di = 0; st.zones[ctx.owner + '.life'] = life.map(id => (st.inst[id] && !st.inst[id].faceUp) ? down[di++] : id);
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: หงาย LIFE "${st.inst[k].name}"`);
+      return false;
+    },
+    'destroyEnemyLowerPowerThanSelf'(st, fx, ac, ctx) {
+      const my = effPower(st, ctx.src);
+      const ids = (st.zones[other(ctx.owner) + '.avatar'] || []).filter(id => st.inst[id] && effPower(st, id) < my);
+      if (!ids.length) { addLog(st, 'S', 'ไม่มี Avatar ฝ่ายตรงข้ามที่ POWER น้อยกว่า'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'destroyPicked', optional: false, allowAnyZone: true });
+    },
+    // พูรินอล: สุ่มคว่ำ LIFE ที่หงายของเรา 1 ใบ
+    'unrevealRandomOwnLife'(st, fx, ac, ctx) {
+      const up = (st.zones[ctx.owner + '.life'] || []).filter(id => st.inst[id] && st.inst[id].faceUp);
+      if (!up.length) return false;
+      const k = up[Math.floor((ctx.rng || Math.random)() * up.length)];
+      st.inst[k].faceUp = false;
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: คว่ำ LIFE 1 ใบ`);
+      return false;
+    },
+    // เณรคู: Avatar ที่มีข้อความที่ระบุ ไม่รับผล Magic ฝ่ายตรงข้าม จนจบเทิร์น
+    'grantImmuneOppMagicToTextIncludes'(st, fx, ac, ctx) {
+      (st.zones[ctx.owner + '.avatar'] || []).forEach(id => { if (st.inst[id] && String(st.inst[id].effect || '').includes(ac.text)) st.inst[id].immuneOppMagicSeq = st.turnSeq || 0; });
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: Avatar "${ac.text}" ไม่รับผล Magic ฝ่ายตรงข้ามจนจบเทิร์น`);
+      return false;
+    },
+    // โจมตีตัวฉันให้โดนถ้าหากเธอทำได้: เปลี่ยนเป้าโจมตีไป Avatar ฝ่ายเรา 1 ใบ
+    'redirectAttackToOwnPick'(st, fx, ac, ctx) {
+      if (!st.pending || ownerOf(st, st.pending.atk) === ctx.owner) return false;
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => st.inst[id] && id !== st.pending.def);
+      if (!ids.length) return false;
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'redirectToLinked', amt: 0, optional: false, allowAnyZone: true });
+    },
+    'deckPickNotSacrificed'(st, fx, ac, ctx) {
+      const f = Object.assign({}, ac.filter || {}, st._lastSacrificedName ? { nameNotEquals: st._lastSacrificedName } : {});
+      runActions(st, fx, [{ op: 'deckPick', filter: f, dest: 'avatar', paidCost: !!ac.paidCost, shuffleAfter: true }], ctx);
+      return false;
+    },
+    /* ── BT09 ── */
+    // พี่โปจิ: เนรเทศการ์ดตามประเภทจาก Deck แล้วอัญเชิญสมาชิกลัทธิจาก Deck
+    'banishFromDeckAndSummon'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'deckAll', src: ctx.src, chooser: ctx.owner, filter: ac.banishFilter || {}, dest: 'banishThenSummon', summonFilter: ac.summonFilter, optional: false });
+    },
+    // กัล ฯลฯ: Avatar ฝ่ายตรงข้ามที่ POWER น้อยกว่าใบนี้ → Magic Zone เรา เป็น "ข้ารับใช้ของ มนุษย์ดาว R18" {เอเลี่ยน}
+    'moveEnemyAvatarToLowerPowerToMagicServant'(st, fx, ac, ctx) {
+      const myP = effPower(st, ctx.src);
+      const ids = (st.zones[other(ctx.owner) + '.avatar'] || []).filter(id => st.inst[id] && effPower(st, id) < myP);
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี Avatar ฝ่ายตรงข้ามที่ POWER น้อยกว่า`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'servantize', optional: false, allowAnyZone: true });
+    },
+    // กัล (จากมือ): ส่งข้ารับใช้ได้สูงสุด 2 ใบลงนรก → อัญเชิญ จุติ · POWER ตั้งต้น +3 ต่อใบ
+    'sacServantsThenSummonSelf'(st, fx, ac, ctx) {
+      const ids = ['avatar', 'magic'].reduce((o, z) => o.concat(st.zones[ctx.owner + '.' + z] || []), []).filter(id => st.inst[id] && nameMatches(st.inst[id], 'ข้ารับใช้ของ มนุษย์ดาว R18'));
+      const fin = [{ op: 'galSummon', n: 0 }];
+      if (!ids.length) { runActions(st, fx, fin, ctx); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'galSac', n: 0, optional: true, allowAnyZone: true, then: fin });
+    },
+    'galSummon'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src]; if (!c) return false;
+      const base = +c.power || 0;
+      runActions(st, fx, [{ op: 'summonSelfFromHandFree', paidCost: true }], ctx);
+      if ((zoneOf(st, ctx.src) || '').endsWith('.avatar') && ac.n) { c.baseOverride = base + 3 * ac.n; addLog(st, ctx.owner, `${c.name}: POWER ตั้งต้น +${3 * ac.n}`); }
+      return false;
+    },
+    // คราเค่น: Avatar ฝ่ายตรงข้าม POWER ≥8 → Magic Zone ฝ่ายตรงข้าม พร้อมความสามารถ "ทิ้ง 2: อัญเชิญจาก Magic Zone"
+    'krakenMove'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar', powerMin: 8 }, dest: 'krakenMove', optional: false });
+    },
+    // วินดิโก้: ฝ่ายตรงข้ามเลือก Avatar ของตัวเอง 1 ใบ ที่เหลือลงนรก
+    'enemyChoosesOneAvatarWipeRestToHell'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner);
+      const ids = (st.zones[opp + '.avatar'] || []).filter(id => st.inst[id]);
+      if (!ids.length) return false;
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: opp, filter: {}, dest: 'keepOneWipe', optional: false, allowAnyZone: true });
+    },
+    // สกินวอคเกอร์: คัดลอกชื่อ/Cost/GEM/Symbol/POWER ของ Avatar ฝ่ายตรงข้าม จนจบเทิร์น
+    'copyEnemyAvatarStats'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'skinwalk', optional: false });
+    },
+    'revertCopyStats'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src];
+      if (c && c._copyOrig) { Object.assign(c, c._copyOrig.fields); if (c._copyOrig.base == null) delete c.baseOverride; else c.baseOverride = c._copyOrig.base; delete c._copyOrig; addLog(st, ctx.owner, `${c.name} กลับเป็นค่าเดิม`); }
+      return false;
+    },
+    // ปอนด์: Avatar ที่เลือกได้รับคีย์เวิร์ดหลายอย่าง จนจบเทิร์นของฝ่ายตรงข้าม
+    'grantKeywords'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: Object.assign({ type: 'Avatar' }, (ac.target && ac.target.nameIncludes) ? { nameIncludes: ac.target.nameIncludes } : {}), dest: 'grantKws', keywords: ac.keywords || [], optional: false, includeSelf: true });
+    },
+    // บลัดดี้แมรี่: ทอยเต๋า 2 ครั้ง คู่ทั้งคู่ → เนรเทศวิญญาณร้ายจากนรก · ครบ 3 ใบชนะ
+    'bloodyMaryRoll'(st, fx, ac, ctx) {
+      const rng = ctx.rng || Math.random;
+      const d1 = 1 + Math.floor(rng() * 6), d2 = 1 + Math.floor(rng() * 6);
+      addLog(st, ctx.owner, `บลัดดี้แมรี่: ทอยได้ ${d1} และ ${d2}`);
+      if (d1 % 2 || d2 % 2) return false;
+      const ids = (st.zones[ctx.owner + '.hell'] || []).filter(id => st.inst[id] && nameMatches(st.inst[id], 'วิญญาณร้าย'));
+      if (!ids.length) { addLog(st, 'S', 'นรกไม่มี "วิญญาณร้าย"'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'bloodyExile', optional: false, allowAnyZone: true });
+    },
+    'destroyAllEnemyFaceUpMagicAndDrawPer2'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner);
+      const ids = (st.zones[opp + '.magic'] || []).filter(id => st.inst[id] && st.inst[id].faceUp !== false);
+      let n = 0;
+      ids.forEach(id => { const z = zoneOf(st, id); destroyCard(st, fx, id, destroyOptsFromSrc(st, ctx.src, id)); if (zoneOf(st, id) !== z) n++; });
+      const d = Math.floor(n / 2);
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ทำลายการ์ดบน Magic Zone ฝ่ายตรงข้าม ${n} ใบ — จั่ว ${d} ใบ`);
+      if (d) takeFromDeckToHand(st, ctx.owner, d, fx);
+      return false;
+    },
+    // คาถา เสกควายเข้าท้อง: ทำลาย Avatar ฝ่ายตรงข้ามกี่ใบก็ได้ POWER รวม ≤ N
+    'destroyEnemyAvatarsPowerSumMax'(st, fx, ac, ctx) {
+      return pushPowerSumPick(st, ctx.src, ctx.owner, ac.powerSumMax || 4, false);
+    },
+    // ทะลุบ้านทะลุโกศ: Avatar เราที่กำลังต่อสู้ (POWER ≥ 8) — ทำลายศัตรูได้ → หงาย LIFE ศัตรู
+    'grantLifeOnBattleKillCombatOwn'(st, fx, ac, ctx) {
+      const pend = st.pending || {};
+      const me = [pend.atk, pend.def].find(k => k && st.inst[k] && ownerOf(st, k) === ctx.owner);
+      if (!me) { addLog(st, 'S', 'ไม่มี Avatar ฝ่ายเราที่กำลังต่อสู้'); return false; }
+      if (ac.powerMin != null && effPower(st, me) < ac.powerMin) { addLog(st, 'S', `${nameOf(st, me)} POWER ไม่ถึง ${ac.powerMin}`); return false; }
+      st.inst[me].lifeOnBattleKillSeq = st.turnSeq || 0;
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ถ้า ${nameOf(st, me)} ทำลายศัตรูจากการต่อสู้ หงาย LIFE ฝ่ายตรงข้าม 1 ใบ`);
+      return false;
+    },
+    // ตัดเน็ต: Avatar ทุกใบบนสนามสูญเสียความสามารถจนจบเทิร์น
+    'nullifyAllAvatarsEOT'(st, fx, ac, ctx) {
+      ['A.avatar', 'B.avatar'].forEach(z => (st.zones[z] || []).forEach(id => { if (st.inst[id]) st.inst[id].nullifyUntilEOT = true; }));
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: Avatar ทุกใบสูญเสียความสามารถจนจบเทิร์น`);
+      return false;
+    },
+    // ลงกาโพรเทคชั่น: Avatar {Symbol} ฝ่ายเราที่ไม่ได้ต่อสู้และตื่นอยู่ → นอน แล้ว POWER ไปเพิ่มให้ตัวที่ต่อสู้
+    'tapAllyAddPowerToFighter'(st, fx, ac, ctx) {
+      const pend = st.pending || {};
+      const fighter = [pend.atk, pend.def].find(k => k && st.inst[k] && ownerOf(st, k) === ctx.owner && cardSymbols(st, k).includes(ac.symbol));
+      if (!fighter) { addLog(st, 'S', 'ไม่มี Avatar ฝ่ายเราที่กำลังต่อสู้'); return false; }
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== fighter && st.inst[id] && !st.inst[id].tapped && cardSymbols(st, id).includes(ac.symbol) && !cannotChangeState(st, id));
+      if (!ids.length) { addLog(st, 'S', 'ไม่มี Avatar ที่ตื่นอยู่ให้เลือก'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'tapAddPower', fighter, optional: false, allowAnyZone: true });
+    },
+    // กระบองตำรวจ: เลือกการ์ดในนรกฝ่ายตรงข้าม → บนสุด Deck ฝ่ายตรงข้าม
+    'oppHellToDeckTop'(st, fx, ac, ctx) {
+      const ids = (st.zones[other(ctx.owner) + '.hell'] || []).filter(id => st.inst[id]);
+      if (!ids.length) return false;
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'oppHellTop', optional: false, allowAnyZone: true });
+    },
+    // โพเดียม: สลับการ์ดบนมือ 1 ใบ กับการ์ดบนสุดของ Deck
+    'swapHandCardWithDeckTop'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.hand'] || []).slice();
+      if (!ids.length || !(st.zones[ctx.owner + '.deck'] || []).length) return false;
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'swapTop', optional: false, allowAnyZone: true });
+    },
+    // เนฟิล: ส่ง Avatar ใบอื่นของเราลงนรกทั้งหมด
+    'sendOtherOwnAvatarsToHell'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== ctx.src);
+      ids.forEach(id => doMove(st, id, (st.inst[id].cardOwner || ctx.owner) + '.hell', null, fx));
+      if (ids.length) addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ส่ง Avatar ใบอื่น ${ids.length} ใบลงนรก`);
+      return false;
+    },
+    'shuffleOwnDeck'(st, fx, ac, ctx) { seededShuffle(st.zones[ctx.owner + '.deck'], ctx.rng || Math.random); addLog(st, ctx.owner, 'สับเด็ค'); return false; },
+    'handCostModGame'(st, fx, ac, ctx) {
+      (st.handCostMods = st.handCostMods || []).push({ owner: ctx.owner, nameIncludes: ac.nameIncludes, amount: ac.amount, until: 'game', minCost: ac.minCost });
+      addLog(st, ctx.owner, `ทั้งเกม: Cost บนมือของ "${ac.nameIncludes}" ${ac.amount} (ไม่ต่ำกว่า ${ac.minCost})`);
+      return false;
+    },
+    /* ── CC03 ── */
+    // พี่หน่วง: ยึด Avatar ฝ่ายตรงข้ามมาไว้ Magic Zone เรา + ย้ายตัวเองไป Magic Zone · Main Phase ถัดไปอัญเชิญตัวเองกลับ
+    'dragEnemyAndSelfToMagicZone'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'dragToMagic', optional: false });
+    },
+    /* ── BT10 ── */
+    // ราชาสิ่งปฏิกูล: เลือก Avatar ตาม filter บนสนามผู้เล่นใดก็ได้ ทำลาย — สำเร็จแล้วทำต่อ
+    'pickDestroyThen'(st, fx, ac, ctx) {
+      const from = ac.side === 'enemy' ? 'enemyAvatars' : ac.side === 'own' ? 'ownAvatars' : 'allAvatars';
+      return pushPick(st, { kind: 'pick', from, src: ctx.src, chooser: ctx.owner, filter: ac.filter || {}, dest: 'destroyPicked', thenIfGone: ac.then || null, optional: !!ac.optional, includeSelf: !ac.excludeSelf });
+    },
+    'discardEnemyHandRandom'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner), rng = ctx.rng || Math.random;
+      for (let i = 0; i < (ac.count || 1); i++) {
+        const hand = st.zones[opp + '.hand'] || [];
+        if (!hand.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: มือฝ่ายตรงข้ามว่าง`); break; }
+        const pick = hand[Math.floor(rng() * hand.length)];
+        doMove(st, pick, opp + '.hell', null, fx);
+        addLog(st, opp, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: สุ่มทิ้ง ${nameOf(st, pick)}`);
+      }
+      return false;
+    },
+    // ราชาสิ่งปฏิกูล: เปลี่ยนชื่อ/Symbol/POWER ของ Avatar ฝ่ายตรงข้าม
+    'transformEnemyAvatar'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'transformAvatar', spec: ac, optional: false });
+    },
+    // ลิขวิดบอย: ทำจุติของคู่หูอีกครั้ง
+    'rerunPartnerJuti'(st, fx, ac, ctx) {
+      const pw = st.inst[ctx.src] && st.inst[ctx.src].pairWith;
+      if (!pw || !st.inst[pw] || !(zoneOf(st, pw) || '').endsWith('.avatar')) { addLog(st, 'S', 'ไม่มีคู่หูบนสนาม'); return false; }
+      if (ac.partnerNameIncludes && !nameMatches(st.inst[pw], ac.partnerNameIncludes)) return false;
+      addLog(st, ctx.owner, `${nameOf(st, ctx.src)}: ทำจุติของ ${nameOf(st, pw)} อีกครั้ง`);
+      runAvatarSummonedAbilities(st, fx, pw, ctx.owner, { paidCost: true, paidExact: true, _skipReact: true, _onlyJuti: true });
+      return false;
+    },
+    // ราชันย์ตั๊กแตน / หยินหยางทอร์นาโด: เลือก LIFE ที่หงายของเรา ใช้ผลทันที
+    'useRevealedLifeEffect'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.life'] || []).filter(id => st.inst[id] && st.inst[id].faceUp && abilitiesOf(st.inst[id].code, 'lifeRevealedByAttack', st.inst[id].name).length);
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี LIFE ที่หงายอยู่ให้ใช้ผล`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'useLife', optional: true, allowAnyZone: true });
+    },
+    'setSelfBasePower'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src]; if (!c) return false;
+      c.baseOverride = ac.value;
+      addLog(st, ctx.owner, `${c.name}: POWER ตั้งต้นเป็น ${ac.value}`);
+      return false;
+    },
+    'setSelfValue'(st, fx, ac, ctx) { if (st.inst[ctx.src] && ac.key) st.inst[ctx.src][ac.key] = ac.value; return false; },
+    // แบงค์ Miner: เนรเทศการ์ดบนสุดของ Deck ฝ่ายตรงข้าม
+    'exileOppDeckTop'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner), d = st.zones[opp + '.deck'] || [];
+      const n = Math.min(ac.count || 1, d.length);
+      for (let i = 0; i < n; i++) { const dd = st.zones[opp + '.deck'] || []; doMove(st, dd[dd.length - 1], opp + '.dark', null, fx); }
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: เนรเทศการ์ดบนสุดของ Deck ฝ่ายตรงข้าม ${n} ใบ`);
+      return false;
+    },
+    // เซนเซไฮ: Avatar ที่รับสามัคคี ได้รับ "ทำลายจากการต่อสู้ → หงาย LIFE ศัตรู" จนจบเทิร์น
+    'grantLifeOnBattleKill'(st, fx, ac, ctx) {
+      const k = ctx.target;
+      if (k && st.inst[k]) { st.inst[k].lifeOnBattleKillSeq = st.turnSeq || 0; addLog(st, ctx.owner, `${nameOf(st, k)} ได้รับความสามารถจาก ${nameOf(st, ctx.src)} จนจบเทิร์น`); }
+      return false;
+    },
+    // พี่หน่วง: ค่าใช้ — เนรเทศ Avatar ของฝ่ายตรงข้ามที่อยู่บน Magic Zone เรา
+    'exileEnemyOwnedFromOwnMagic'(st, fx, ac, ctx) {
+      const id = (st.zones[ctx.owner + '.magic'] || []).find(x => {
+        const c = st.inst[x]; if (!c || c.type !== 'Avatar') return false;
+        const own = c.cardOwner || c.originalOwner;
+        return own && own !== ctx.owner;
+      });
+      if (!id) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: Magic Zone เราไม่มี Avatar ของฝ่ายตรงข้าม`); ctx._abortActions = true; return false; }
+      const own = st.inst[id].cardOwner || st.inst[id].originalOwner;
+      doMove(st, id, own + '.dark', null, fx);
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: เนรเทศ ${nameOf(st, id)}`);
+      return false;
+    },
+    'oppHellAvatarToOwnMagic'(st, fx, ac, ctx) {
+      const ids = (st.zones[other(ctx.owner) + '.hell'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar');
+      if (!ids.length) { addLog(st, 'S', 'นรกฝ่ายตรงข้ามไม่มี Avatar'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'magic', optional: false, allowAnyZone: true });
+    },
+    'swapCostPowerPick'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'allAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'swapCP', optional: false });
+    },
+    // เหนือฟ้าใต้หล้า / หอสมุดจอมเวทย์: ใช้เวทเพิ่มได้ในเทิร์นนี้
+    'allowExtraMagic'(st, fx, ac, ctx) {
+      if (ac.ifCond && !condOk(st, ctx.owner, ctx.src, ac.ifCond)) return false;
+      st._extraMagicAllow = st._extraMagicAllow || {};
+      (st._extraMagicAllow[ctx.owner] = st._extraMagicAllow[ctx.owner] || []).push({
+        seq: st.turnSeq || 0, left: ac.count || 1, types: ac.types || null, nameIncludes: ac.nameIncludes || null,
+        exceptName: ac.exceptName || null, label: nameOf(st, ctx.src)
+      });
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ในเทิร์นนี้ใช้เวท${ac.nameIncludes ? ' "' + ac.nameIncludes + '"' : ''} เพิ่มได้ 1 ใบ`);
+      return false;
+    },
+    // เนโกะเมะ ยูริ: จนจบเทิร์นถัดไปของฝ่ายตรงข้าม ทุกครั้งที่มีการใช้ Land/Mod จั่ว 1
+    'drawOnMagicUseUntilOppTurnEnd'(st, fx, ac, ctx) {
+      st._drawOnMagicUse = (st._drawOnMagicUse || []).filter(w => (st.turnSeq || 0) <= w.untilSeq);
+      st._drawOnMagicUse.push({ owner: ctx.owner, kind: ac.kind, untilSeq: (st.turnSeq || 0) + 1 });
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ทุกครั้งที่มีการใช้ ${ac.kind} Magic จั่ว 1 ใบ จนจบเทิร์นถัดไปของฝ่ายตรงข้าม`);
+      return false;
+    },
+    // 1 - 2 - 2: ห้ามนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ + ไม่จั่ว Draw Phase ถัดไป จนจบเทิร์นถัดไปของเรา
+    'blockDeckToHandAndNextDraw'(st, fx, ac, ctx) {
+      st._deckToHandBlock = st._deckToHandBlock || {};
+      st._deckToHandBlock[ctx.owner] = (st.turnSeq || 0) + 2;
+      st._skipNextDraw = st._skipNextDraw || {};
+      st._skipNextDraw[ctx.owner] = true;
+      addLog(st, ctx.owner, 'จนจบเทิร์นถัดไปของเรา: นำการ์ดจาก Deck ขึ้นมือด้วยความสามารถไม่ได้ และ Draw Phase ถัดไปไม่ได้จั่ว');
+      return false;
+    },
+    // ชีวิตที่พอดี: ทำจุติแบบพอดีของ Avatar ฝ่ายเราอีกครั้ง
+    'rerunJutiPick'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => st.inst[id] && abilitiesOf(st.inst[id].code, 'summoned', st.inst[id].name).some(ab => ab.trigger && ab.trigger.if === 'paidExact'));
+      if (!ids.length) { addLog(st, 'S', 'ไม่มี Avatar ที่มี พอดี จุติ'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'rerunJuti', optional: false, allowAnyZone: true, srcToHell: !!ctx.toHellAfter });
+    },
+    // พายุหิมะเริงระบำ: อัญเชิญทหารหิมะจาก Deck Cost รวม ≤ 6
+    'snowTroopersSummon'(st, fx, ac, ctx) {
+      return pushSnowPick(st, ctx.src, ctx.owner, ac.budget || 6, [], false);
+    },
+    'snowEndPhase'(st, fx, ac, ctx) {
+      (ac.ids || []).forEach(id => {
+        if (!st.inst[id] || !(zoneOf(st, id) || '').endsWith('.avatar')) return;
+        doMove(st, id, (st.inst[id].cardOwner || ctx.owner) + '.hell', null, fx);
+      });
+      addLog(st, ctx.owner, `พายุหิมะเริงระบำ: ส่งทหารหิมะที่อัญเชิญมาลงนรก`);
+      runActions(st, fx, [{ op: 'deckPick', filter: { type: 'Avatar', nameIncludes: ['ราชาหิมะ'] }, dest: 'avatar', paidCost: false, shuffleAfter: true }], ctx);
+      return false;
+    },
+    // Myth Universe Podcast
+    'podcastReveal'(st, fx, ac, ctx) {
+      const ids = (st.zones[ctx.owner + '.hand'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar');
+      if (!ids.length) { addLog(st, 'S', 'ไม่มี Avatar บนมือให้แสดง'); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'podcastReveal', optional: false, allowAnyZone: true });
+    },
+    'podcastBuff'(st, fx, ac, ctx) {
+      const ref = st.inst[ac.refK]; if (!ref) return false;
+      const same = (id) => {
+        const c = st.inst[id]; if (!c) return false;
+        if (ac.attr === 'power') return effPower(st, id) === (+ref.power || 0);
+        if (ac.attr === 'cost') return effCost(st, id) === effCost(st, ac.refK);
+        if (ac.attr === 'gem') return (+c.gem || 0) === (+ref.gem || 0);
+        if (ac.attr === 'color') return cardColors(st, id).some(x => cardColors(st, ac.refK).includes(x));
+        return cardSymbols(st, id).some(x => cardSymbols(st, ac.refK).includes(x));
+      };
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(same);
+      const fin = [{ op: 'exileCardById', k: ac.refK }];
+      if (!ids.length) { addLog(st, 'S', 'ไม่มี Avatar ที่ข้อมูลตรงกัน'); runActions(st, fx, fin, ctx); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'podcastPick', left: 2, refK: ac.refK, optional: false, allowAnyZone: true });
+    },
+    'snowFinish'(st, fx, ac, ctx) { finishSnow(st, fx, ctx.src, ctx.owner, ac.ids || [], ctx.rng); return false; },
+    'exileCardById'(st, fx, ac, ctx) {
+      const c = st.inst[ac.k]; if (!c || !zoneOf(st, ac.k)) return false;
+      doMove(st, ac.k, (c.cardOwner || ctx.owner) + '.dark', null, fx);
+      addLog(st, ctx.owner, `เนรเทศ ${c.name}`);
+      return false;
+    },
+    /* ── BT11 ── */
+    // ลุกซุเรีย (จากมือ): ส่ง "โอตะ" บนสนามผู้เล่นใดก็ได้ 1–3 ใบลงนรก → อัญเชิญ +1 ต่อใบ
+    'sendOtaThenSummonSelf'(st, fx, ac, ctx) {
+      const ids = fieldCardsNameIncludes(st, ac.nameIncludes || 'โอตะ');
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี "โอตะ" บนสนาม`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'otaSend', mode: 'summon', max: ac.max || 3, sent: 0, optional: false, allowAnyZone: true });
+    },
+    // ลุกซุเรีย (บนสนาม): ส่ง "โอตะ" 1 ใบลงนรก → POWER +2 จนจบเทิร์น
+    'sendOtaBuffSelf'(st, fx, ac, ctx) {
+      const ids = fieldCardsNameIncludes(st, ac.nameIncludes || 'โอตะ');
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี "โอตะ" บนสนาม`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'otaSend', mode: 'buff', amt: ac.amount || 2, optional: false, allowAnyZone: true });
+    },
+    'otaFinishSummon'(st, fx, ac, ctx) {
+      runActions(st, fx, [{ op: 'summonSelfFromHandFree' }], ctx);
+      const c = st.inst[ctx.src];
+      if (c && (zoneOf(st, ctx.src) || '').endsWith('.avatar') && ac.sent) {
+        c.powerDelta = (c.powerDelta || 0) + ac.sent;
+        notePowerBuff(st, ctx.src, ac.sent);
+        addLog(st, ctx.owner, `${c.name} POWER +${ac.sent} (ส่ง "โอตะ" ${ac.sent} ใบ)`);
+      }
+      return false;
+    },
+    // เบเซอร์ โหมด: นำการ์ดชื่อที่ระบุ อย่างละ 1 ใบ จาก Magic Zone เรากลับเข้า Deck แล้วสับ (เป็นค่าใช้)
+    'returnNamedFromMagicToDeck'(st, fx, ac, ctx) {
+      const used = [];
+      const picks = (ac.names || []).map(n => (st.zones[ctx.owner + '.magic'] || []).find(id => !used.includes(id) && st.inst[id] && nameMatches(st.inst[id], n) && used.push(id)));
+      if (picks.some(x => !x)) {
+        addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: Magic Zone ไม่มี ${(ac.names || []).join(' และ ')} ครบ`);
+        ctx._abortActions = true; return false;
+      }
+      picks.forEach(id => { doMove(st, id, ctx.owner + '.deck', null, fx); if (st.inst[id]) st.inst[id].faceUp = false; });
+      seededShuffle(st.zones[ctx.owner + '.deck'], ctx.rng || Math.random);
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นำ ${picks.map(id => nameOf(st, id)).join(' และ ')} กลับเข้า Deck แล้วสับ`);
+      return false;
+    },
+    'grantSelfKeyword'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src]; if (!c) return false;
+      c.grantedKeywords = (c.grantedKeywords || []).concat([{ kw: ac.keyword, until: 'permanent' }]);
+      addLog(st, ctx.owner, `${c.name} ได้รับ ${ac.keyword}`);
+      return false;
+    },
+    'setSelfFlag'(st, fx, ac, ctx) {
+      if (st.inst[ctx.src] && ac.flag) st.inst[ctx.src][ac.flag] = true;
+      return false;
+    },
+    // แยกกันไปแตก: เนรเทศการ์ดชื่อไม่ซ้ำจากนรกเรา N ใบ (เป็นค่าใช้ — เลือกชื่อละ 1 ใบอัตโนมัติ)
+    'exileHellDistinctNames'(st, fx, ac, ctx) {
+      const seen = new Set(), pick = [];
+      (st.zones[ctx.owner + '.hell'] || []).forEach(id => {
+        const c = st.inst[id];
+        if (!c || seen.has(c.name) || !matchFilterEx(st, id, ac.filter || {})) return;
+        seen.add(c.name); pick.push(id);
+      });
+      const need = ac.count || 4;
+      if (pick.length < need) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นรกมีชื่อไม่ซ้ำไม่ครบ ${need}`); ctx._abortActions = true; return false; }
+      pick.slice(0, need).forEach(id => doMove(st, id, ctx.owner + '.dark', null, fx));
+      addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: เนรเทศจากนรก ${need} ใบ (ชื่อไม่ซ้ำ)`);
+      return false;
+    },
+    // ฤาษีอังคต: เลือก Avatar {Symbol} บนสนามใดก็ได้ — ศัตรู = ทำลาย · ของเรา = +2 และสามัคคี จนจบเทิร์น
+    'destroyEnemyOrBuffAndGrantSamakkeeAllySymbol'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'allAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar', symbol: ac.symbol || 'สัตว์' }, dest: 'angkhot', optional: false });
+    },
+    // ตัวอะไรสักอย่างนักดาบ: +ครึ่งหนึ่งของ POWER ตั้งต้นของใบที่เลือก (ปัดลง)
+    'copyHalfBasePowerFromAlly'(st, fx, ac, ctx) {
+      const filt = Object.assign({ type: 'Avatar' }, (ac.targetFilter && ac.targetFilter.nameIncludes) ? { nameIncludes: ac.targetFilter.nameIncludes } : {});
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== ctx.src && matchFilterEx(st, id, filt));
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี Avatar ให้เลือก`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: filt, dest: 'halfBaseToSrc', optional: false, allowAnyZone: true });
+    },
+    // เจ้าแห่งความมืด: ลด POWER ตั้งต้นลงครึ่งหนึ่ง (ปัดลง)
+    'halveBasePower'(st, fx, ac, ctx) {
+      const c = st.inst[ctx.src];
+      if (!c || !(zoneOf(st, ctx.src) || '').endsWith('.avatar')) return false;
+      const base = powerBreakdown(st, ctx.src).base;
+      c.baseOverride = Math.floor(base / 2);
+      addLog(st, ctx.owner, `${c.name}: POWER ตั้งต้น ${base} → ${c.baseOverride}`);
+      return false;
+    },
+    // เจ้าแห่งความมืด (จากมือ): ส่ง Avatar ฝ่ายตรงข้าม 1 ใบลงนรก แล้วอัญเชิญตัวเอง
+    'sendEnemyAvatarToHellThenSummonSelf'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'darkLordSend', optional: false });
+    },
+    // YaiMakMak: ทำลาย Avatar Cost ≤4 ฝ่ายตรงข้าม 1 ใบ ต่อ "สมาชม" ใบอื่น — ใบถัดไป Cost สูงสุด -1
+    'destroyEnemyWithCostScaledBySamachomAllies'(st, fx, ac, ctx) {
+      const n = (st.zones[ctx.owner + '.avatar'] || []).filter(id => id !== ctx.src && st.inst[id] && nameMatches(st.inst[id], 'สมาชม')).length;
+      if (!n) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี "สมาชม" ใบอื่น`); return false; }
+      return pushYaiDestroy(st, ctx.src, ctx.owner, n, ac.costMax != null ? ac.costMax : 4);
+    },
+    // แอชลีย์: ฝ่ายตรงข้ามเลือก Avatar ในนรกของตัวเอง → อัญเชิญลงฝั่งเรา ความสามารถเปลี่ยนเป็น "End Phase: ลงนรก"
+    'enemyChoosesEnemyHellAvatarToSummonOnAllyZoneWithEndPhaseDestroy'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner);
+      const ids = (st.zones[opp + '.hell'] || []).filter(id => st.inst[id] && st.inst[id].type === 'Avatar');
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: นรกฝ่ายตรงข้ามไม่มี Avatar`); return false; }
+      addLog(st, opp, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ฝ่าย ${opp} เลือก Avatar ในนรกตัวเอง 1 ใบ`);
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: opp, summonFor: ctx.owner, filter: { type: 'Avatar' }, dest: 'ashleySummon', optional: false, allowAnyZone: true });
+    },
+    // น้าแมน: เลือก Avatar ฝ่ายเรา และฝ่ายตรงข้าม อย่างละ 1 ใบ เปลี่ยนสภาพ
+    'toggleAvatarStateAllyAndEnemy'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'toggleStatePair', optional: false, includeSelf: true });
+    },
+    // ไมค์ตี้ทอยแมน: ทำลายการ์ดที่อยู่ในสภาพสวมใส่ 1 ใบบนสนาม
+    'destroyAttachedCard'(st, fx, ac, ctx) {
+      const ids = Object.keys(st.inst).filter(id => st.inst[id] && st.inst[id].attachedTo && zoneOf(st, id));
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มีการ์ดที่สวมใส่อยู่`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'destroyPicked', optional: false, allowAnyZone: true });
+    },
+    'discardEnemyHandAll'(st, fx, ac, ctx) {
+      const opp = other(ctx.owner);
+      const hand = (st.zones[opp + '.hand'] || []).slice();
+      hand.forEach(id => doMove(st, id, opp + '.hell', null, fx));
+      addLog(st, opp, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ทิ้งการ์ดบนมือทั้งหมด ${hand.length} ใบ`);
+      return false;
+    },
+    // ระเบิดความเกลียดชัง: ส่งการ์ดทุกใบบนสนามผู้เล่นทุกคนลงนรก (ไม่ใช่การทำลาย)
+    'sendAllFieldCardsToHell'(st, fx, ac, ctx) {
+      let n = 0;
+      const zones = ['A.avatar', 'B.avatar', 'A.magic', 'B.magic', 'A.construct', 'B.construct', 'land'];
+      zones.forEach(z => (st.zones[z] || []).slice().forEach(id => {
+        if (id === ctx.src || !st.inst[id] || !zoneOf(st, id)) return;
+        const own = st.inst[id].cardOwner || st.inst[id].originalOwner || (z === 'land' ? (st.inst[id].controller || ctx.owner) : z[0]);
+        doMove(st, id, ((own === 'A' || own === 'B') ? own : z[0]) + '.hell', null, fx);
+        n++;
+      }));
+      addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ส่งการ์ดบนสนามทั้งหมด ${n} ใบลงนรก`);
+      fx.snd = 'clash';
+      return false;
+    },
+    // Cross Vaccine: Overdose ฝ่ายเรากลับเข้า Deck → อัญเชิญ Overdose ชื่ออื่น (ไม่ใช่ only) จาก Deck +2 และกันทำลายจากผลศัตรู จนจบเทิร์น
+    'crossVaccineSwap'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar', nameIncludes: ['Overdose'] }, dest: 'vaccineReturn', optional: false, srcToHell: !!ctx.toHellAfter });
+    },
+    // ให้ข้าวฉันถ้าคุณเป็นคนดี: Avatar ศัตรูที่เลือก — เมื่อโจมตี ฝ่ายเราจั่ว 1 (จนจบเทิร์น)
+    'grantDrawOppOnAttack'(st, fx, ac, ctx) {
+      return pushPick(st, { kind: 'pick', from: 'enemyAvatars', src: ctx.src, chooser: ctx.owner, filter: { type: 'Avatar' }, dest: 'drawOppOnAttack', optional: false, srcToHell: !!ctx.toHellAfter });
+    },
+    // ทำไมถึงเอาแต่ดูละครับ ?!: เปลี่ยนเป้าโจมตีไป Avatar ฝ่ายเราที่อยู่ใน [Link] แล้ว +3 จนจบเทิร์น
+    'redirectAttackToLinkedAlly'(st, fx, ac, ctx) {
+      if (!st.pending || ownerOf(st, st.pending.atk) === ctx.owner) { addLog(st, 'S', 'ไม่มีการโจมตีของฝ่ายตรงข้ามให้เปลี่ยนเป้า'); return false; }
+      const ids = (st.zones[ctx.owner + '.avatar'] || []).filter(id => st.inst[id] && inLinkStatus(st, id));
+      if (!ids.length) { addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มี Avatar ในสถานะ Link`); return false; }
+      return pushPick(st, { kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner, filter: {}, dest: 'redirectToLinked', amt: ac.amount != null ? ac.amount : 3, optional: false, allowAnyZone: true });
+    },
     'sacrificeSummonSelf'(st, fx, ac, ctx) {
       return pushPick(st, {
         kind: 'pick', from: 'ids', ids: sacrificeSummonTargets(st, ctx.owner, ac, ctx.src), src: ctx.src, chooser: ctx.owner,
@@ -6914,9 +8539,9 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     'powerHost'(st, fx, ac, ctx) {
       const h = st.inst[ctx.src] && st.inst[ctx.src].attachedTo;
       if (!h || !st.inst[h]) return false;
-      pushBuff(st, { k: h, amt: ac.amount, until: 'endOfTurn', from: ctx.src });
+      pushBuff(st, { k: h, amt: ac.amount, until: ac.until || 'endOfTurn', from: ctx.src });
       notePowerBuff(st, h, ac.amount);
-      noteFx(st, ctx.owner, ctx.src, `${nameOf(st, h)} POWER +${ac.amount} จนจบเทิร์น`);
+      noteFx(st, ctx.owner, ctx.src, `${nameOf(st, h)} POWER +${ac.amount}${ac.until === 'permanent' ? '' : ac.until === 'combat' ? ' จนจบการต่อสู้' : ' จนจบเทิร์น'}`);
       return false;
     },
     'returnSelfUnderDeck'(st, fx, ac, ctx) {
@@ -7532,7 +9157,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         if (!z.endsWith('.hell')) addLog(st, 'S', `ดาบ: ไม่อยู่นรก`);
         else {
           const filt = ac.targetFilter || ac.filter || {};
-          const p = { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: filt, dest: 'attachTo', attachMod: ctx.src, optional: false };
+          const p = { kind: 'pick', from: 'ownAvatars', src: ctx.src, chooser: ctx.owner, filter: filt, dest: 'attachTo', attachMod: ctx.src, optional: !!ac.optional };
           if (promptCandidates(st, p).length) { st.prompts.push(p); prompted = true; }
           else addLog(st, 'S', `ไม่มีอัศวินให้สวมดาบ`);
         }
@@ -7575,7 +9200,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           : (ac.multiMin != null || ac.multiMax != null ? null : multiMax);
         const p = {
           kind: 'pick', from: 'deckAll', src: ctx.src, chooser: ctx.owner, filter: ac.filter,
-          dest: 'multiAvatar', multiExact, multiMin, multiMax,
+          dest: 'multiAvatar', multiExact, multiMin, multiMax, distinctNames: !!ac.distinctNames, pickedNames: [],
           paidCost: !!ac.paidCost, shuffleAfter: !!ac.shuffleAfter, optional: true
         };
         if (promptCandidates(st, p).length) { st.prompts.push(p); prompted = true; }
@@ -7672,7 +9297,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         } else {
           st.prompts.push({
             kind: 'pick', from: 'ids', ids, src: ctx.src, chooser: ctx.owner,
-            filter: ac.filter || {}, dest: 'avatar', paidCost: !!ac.paidCost, optional: true, allowAnyZone: true,
+            filter: ac.filter || {}, dest: 'avatar', paidCost: !!ac.paidCost, optional: true, allowAnyZone: true, thenIfNameIncludes: ac.thenIfNameIncludes || null,
             then: ac.then || ac.actions || null, grantSummoned: ac.grantSummoned || null,
             costReduce: reduce, mustPayRemain: mustPay
           });
@@ -8630,7 +10255,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         else addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ไม่มีเป้าให้นำขึ้นมือ`);
       } else if (ac.op === 'pick') {
         const chooser = ac.chooser === 'opp' ? other(ctx.owner) : ctx.owner;
-        let from = ac.from === 'own' ? 'ownAvatars' : ac.from === 'enemy' ? 'enemyAvatars' : ac.from === 'any' ? 'allAvatars' : ac.from === 'ownMagic' ? 'ownMagic' : ac.from === 'ownConstructs' ? 'ownConstructs' : 'ownAvatars';
+        let from = ac.from === 'hand' ? 'ownHand' : ac.from === 'own' ? 'ownAvatars' : ac.from === 'enemy' ? 'enemyAvatars' : ac.from === 'any' ? 'allAvatars' : ac.from === 'ownMagic' ? 'ownMagic' : ac.from === 'ownConstructs' ? 'ownConstructs' : 'ownAvatars';
         const p = {
           kind: 'pick', from, src: ctx.src, chooser, filter: ac.filter || {},
           dest: ac.dest || 'bounceHand', optional: !ac.required, then: ac.then || null, srcToHell: !!ctx.toHellAfter,
@@ -8845,7 +10470,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         }
         if (!tgt && ctx.attacker && ownerOf(st, ctx.attacker) === ctx.owner) tgt = ctx.attacker;
         if (!tgt && ctx.target && ownerOf(st, ctx.target) === ctx.owner) tgt = ctx.target;
-        if (tgt && st.inst[tgt]) {
+        if (tgt && st.inst[tgt] && ac.amountPer === 'ownHellNameCount') {
+          const n = (st.zones[ctx.owner + '.hell'] || []).filter(x => st.inst[x] && [].concat(ac.nameIncludes || []).some(nm => nameMatches(st.inst[x], nm))).length;
+          const amt = (ac.per || 1) * n;
+          st.buffs.push({ k: tgt, amt, until: ac.duration === 'combat' ? 'combat' : 'endOfTurn', from: ctx.src });
+          if (amt > 0) notePowerBuff(st, tgt, amt);
+          addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ${nameOf(st, tgt)} POWER +${amt} (${n} ใบในนรก)`);
+        } else if (tgt && st.inst[tgt]) {
           st.buffs.push({ k: tgt, amt: ac.amount || 0, until: 'endOfTurn', from: ctx.src });
           if ((ac.amount || 0) > 0) notePowerBuff(st, tgt, ac.amount);
           addLog(st, ctx.owner, `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ${nameOf(st, tgt)} POWER ${ac.amount > 0 ? '+' : ''}${ac.amount || 0} จนจบเทิร์น → P${effPower(st, tgt)}`);
@@ -8965,7 +10596,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             : (ac.amountPer === 'ownDistinctSymbols' ? (ac.per || 1) * ownDistinctSymbolCount(st, ctx.owner) : ac.amount),
           side: (ac.target.side) || 'any', ftype: ac.target.type || 'Avatar',
           fsymbol: ac.target.symbol || '', fnameIncludes: ac.target.nameIncludes || null,
-          srcToHell: !!ctx.toHellAfter, destroyAtEnd: !!ac.destroyAtEnd,
+          srcToHell: !!ctx.toHellAfter, destroyAtEnd: !!ac.destroyAtEnd, destroyIfZero: !!ac.destroyIfZero,
           until: (ac.duration === 'permanent' || ac.until === 'permanent') ? 'permanent' : (ac.duration === 'nextOwnDraw' ? 'nextOwnDraw' : 'endOfTurn')
         };
         if (promptCandidates(st, p).length) { st.prompts.push(p); prompted = true; }
@@ -9355,6 +10986,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           summonTapped: !!ac.summonTapped, summonUntappedIfLandNameIncludes: ac.summonUntappedIfLandNameIncludes || null,
           scheduleDestroyAfterOppTurn: !!ac.scheduleDestroyAfterOppTurn, thenIfColor: ac.thenIfColor || null,
           thenIfFound: ac.thenIfFound || null, thenIfExactName: ac.thenIfExactName || null,
+          thenAttachSrc: !!ac.thenAttachSrc,
           autoPickThenName: !!ac.autoPickThenName, autoPickOnly: !!ac.autoPickOnly,
           multiMax: ac.multiMax || null, multiExact: ac.multiExact || null, multiGot: 0,
           costSumMax: ac.costSumMax != null ? ac.costSumMax : null, costGot: 0,
@@ -9433,6 +11065,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           if (filter.samePowerAs === 'sacrificed') { filter.power = ctx.sacrificed.power; delete filter.samePowerAs; }
           if (filter.nameNot === 'sacrificed') { filter.nameNotEquals = ctx.sacrificed.name; delete filter.nameNot; }
         }
+        if (filter.nameNot === 'sacrificed' && st._lastSacrificedName) { filter.nameNotEquals = st._lastSacrificedName; delete filter.nameNot; }
         const fromZ = ac.from === 'anyHell' ? 'anyHell' : 'hell';
         const p = {
           kind: 'pick', from: fromZ, src: ctx.src, chooser: ctx.owner, filter, dest: ac.dest || 'hand',
@@ -10090,6 +11723,11 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     return !!(st.magicUsed && st.magicUsed[player] && st.magicUsed[player][mtype]);
   }
   function markMagicTypeUsed(st, player, mtype, cardName) {
+    (st._drawOnMagicUse || []).forEach(w => {
+      if (w.kind !== mtype || (st.turnSeq || 0) > w.untilSeq) return;
+      const n = takeFromDeckToHand(st, w.owner, 1, {}).length;
+      if (n) addLog(st, w.owner, `เนโกะเมะ ยูริ: มีการใช้ ${mtype} Magic — จั่ว 1 ใบ`);
+    });
     st.magicUsed = st.magicUsed || { A: {}, B: {} };
     st.magicUsed[player] = st.magicUsed[player] || {};
     st.magicUsed[player][mtype] = true;
@@ -10105,6 +11743,10 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
      คืนข้อความ deny หรือ null ถ้าผ่าน (และมาร์คโควต้าแล้ว) */
   function claimMagicTypeOrDeny(st, owner, c, mtype, opts) {
     opts = opts || {};
+    if ((owner === 'A' || owner === 'B') && (st.zones[owner + '.construct'] || []).some(id => { const e = fxId(st, id); return e && e.unlimitedMagicNameIncludes && !abilitiesNullified(st, id) && nameMatches(c, e.unlimitedMagicNameIncludes); })) {
+      if (!isMagicTypeUsed(st, owner, mtype)) markMagicTypeUsed(st, owner, mtype, c && c.name);
+      return null;
+    }
     const ignoreLim = ignoresReactTypeLimit(c);
     if (ignoreLim) {
       if (!isMagicTypeUsed(st, owner, mtype)) markMagicTypeUsed(st, owner, mtype, c && c.name);
@@ -10140,6 +11782,18 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           claimOncePerTurn(st, by, 'extraNormalMagic');
           opts.extraUsed = true;
           addLog(st, owner, `${nameOf(st, by)}: ใช้ Normal Magic เพิ่ม "${c.name}"`);
+          return null;
+        }
+      }
+      {
+        const exl = (st._extraMagicAllow && st._extraMagicAllow[owner]) || [];
+        const ex = exl.find(x => x.seq === (st.turnSeq || 0) && x.left > 0
+          && (!x.types || x.types.includes(mtype))
+          && (!x.nameIncludes || nameMatches(c, x.nameIncludes))
+          && (!x.exceptName || (c && c.name) !== x.exceptName));
+        if (ex) {
+          ex.left--;
+          addLog(st, owner, `${ex.label || 'ความสามารถ'}: ใช้ ${mtype} Magic เพิ่ม "${c && c.name}"`);
           return null;
         }
       }
@@ -10179,12 +11833,15 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     opts = opts || {};
     const c = st.inst[k]; if (!c) return;
     abil(st, k, 'summoned').forEach(ab => {
+      if (opts._onlyJuti && ab.keyword !== 'จุติ') return;
       if (ab.trigger && ab.trigger.if === 'paidCost' && !opts.paidCost) return;
       if (ab.trigger && ab.trigger.if === 'paidExact' && !opts.paidExact) return;
       if (ab.trigger && ab.trigger.if === 'bySelfAbility' && !opts.bySelfAbility) return;
       if (ab.trigger && ab.trigger.if === 'summonedByNameIncludes') {
-        const needle = ab.trigger.nameIncludes || 'นักท่องเรื่องราว';
-        if (!opts.summonedByAvatar || !nameMatches(opts.summonedByAvatar, needle)) return;
+        const needles = [].concat(ab.trigger.nameIncludes || 'นักท่องเรื่องราว');
+        const by = opts.summonedByAvatar;
+        if (!by || !needles.some(n => nameMatches(by, n))) return;
+        if (ab.trigger.symbol && !(by.id && st.inst[by.id] ? cardSymbols(st, by.id) : [by.symbol]).includes(ab.trigger.symbol)) return;
       }
       if (ab.requireOwnNameIncludes) {
       const ok = (st.zones[owner + '.avatar'] || []).some(id => id !== k && nameMatches(st.inst[id], ab.requireOwnNameIncludes)
@@ -10267,12 +11924,38 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     opts = opts || {};
     const c = st.inst[k];
     if (c) c.summonSeq = st.turnSeq || 0;
+    if (c && st._saveWorld && st._saveWorld[owner] === (st.turnSeq || 0) && cardSymbols(st, k).includes('เปรต')) {
+      c.abilityDestroyImmuneSeq = st.turnSeq || 0;
+      c.immuneOppMagicSeq = st.turnSeq || 0;
+      c.grantedKeywords = (c.grantedKeywords || []).concat([{ kw: 'เตะไข่', until: 'endOfTurn' }]);
+      addLog(st, owner, `ช่วยโลกใบนี้ไว้: ${c.name} ได้รับเตะไข่ และไม่รับผลความสามารถจนจบเทิร์น`);
+    }
     // บันทึกชื่อที่อัญเชิญในเทิร์นนี้ (พี่ซี๊ด ฯลฯ ใช้เช็คเงื่อนไข)
     if (c && c.type === 'Avatar' && (owner === 'A' || owner === 'B')) {
       st.summonedThisTurn = st.summonedThisTurn || { A: [], B: [] };
       st.summonedThisTurn[owner] = st.summonedThisTurn[owner] || [];
       st.summonedThisTurn[owner].push(c.name || '');
+      st.summonedIdsThisTurn = st.summonedIdsThisTurn || { A: [], B: [] };
+      if (!st.summonedIdsThisTurn.seq || st.summonedIdsThisTurn.seq !== (st.turnSeq || 0)) st.summonedIdsThisTurn = { seq: st.turnSeq || 0, A: [], B: [] };
+      st.summonedIdsThisTurn[owner].push(k);
+      const cnt = st.summonedIdsThisTurn[owner].length, opp = other(owner);
+      const opts = (st.zones[opp + '.hand'] || []).filter(id => st.inst[id] && abilitiesOf(st.inst[id].code, 'enemySummonCountMinThisTurn', st.inst[id].name)
+        .some(ab => cnt >= (ab.trigger.min || 3)));
+      if (opts.length && !(st.prompts || []).some(p => p.reactTrigger === 'enemySummonCountMinThisTurn')) {
+        st.prompts.push({ kind: 'react', mode: 'runActions', src: null, options: opts, chooser: opp, actions: [],
+          reactTrigger: 'enemySummonCountMinThisTurn', avatarHandAbility: true, optional: true, label: `ฝ่ายตรงข้ามอัญเชิญ Avatar ใบที่ ${cnt}` });
+        addLog(st, opp, `สั่งใช้จากมือพร้อม: ฝ่ายตรงข้ามอัญเชิญ Avatar ใบที่ ${cnt} ในเทิร์นนี้`);
+      }
     }
+    if (c) c.summonPaidExact = !!opts.paidExact;
+    markMainAction(st, owner);
+    if (c && c.type === 'Avatar') ['A', 'B'].forEach(s => (st.zones[s + '.avatar'] || []).slice().forEach(id => {
+      if (id === k) return;
+      abil(st, id, 'avatarSummonedToField').forEach(ab => {
+        if (ab.trigger.filter && !matchFilterEx(st, k, ab.trigger.filter)) return;
+        runActions(st, fx, ab.actions || [], { src: id, owner: s, rng: (fx && fx._rng) || Math.random, triggerSource: k });
+      });
+    }));
     let deferSummoned = false;
     if (c.type === 'Avatar') {
       const opp = other(owner);
@@ -10459,6 +12142,14 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, id)}: ${nameOf(st, host)} POWER ${ac.amount > 0 ? '+' : ''}${ac.amount || 0} จนจบการต่อสู้`);
           return;
         }
+        if (ac.op === 'foeToDeckBottom') {
+          if (!st.inst[foe] || !(zoneOf(st, foe) || '').endsWith('.avatar')) return;
+          const own = st.inst[foe].cardOwner || ownerOf(st, foe);
+          addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, id)}: นำ ${nameOf(st, foe)} ไว้ใต้ Deck`);
+          doMove(st, foe, own + '.deck', 'bottom', {});
+          if (st.inst[foe]) st.inst[foe].faceUp = false;
+          return;
+        }
         if (!ac.target || ac.target.select !== 'enemyCombatant') return;
         if (ac.op === 'modifyPower') {
           st.buffs.push({ k: foe, amt: ac.amount || 0, until: 'combat', from: id, onFight: true });
@@ -10478,7 +12169,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     const untilLabel = (u) => u === 'permanent' ? ' ถาวร' : u === 'endOfTurn' ? ' จนจบเทิร์น' : ' จนจบการต่อสู้';
     const applyFight = (fighter, foe) => {
       abil(st, fighter, 'onFight').filter(ab => (!ab.foeColor || combatHasColor(st, foe, ab.foeColor))
-        && (!ab.foeSymbolAny || ab.foeSymbolAny.some(sy => cardSymbols(st, foe).includes(sy)))).forEach(ab => (ab.actions || []).forEach(ac => {
+        && (!ab.foeSymbolAny || ab.foeSymbolAny.some(sy => cardSymbols(st, foe).includes(sy)))
+        && (!ab.oncePerTurn || claimOncePerTurn(st, fighter, 'onFight'))).forEach(ab => (ab.actions || []).forEach(ac => {
         if (ac.op === 'modifyPower' && ac.target && ac.target.select === 'self') {
           const until = untilOf(ac);
           const fightAmt = ac.setBaseTo != null ? ac.setBaseTo - powerBreakdown(st, fighter).base : (ac.amount || 0);
@@ -10510,6 +12202,19 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
   function offerAttachedWhenAttacking(st, atkId) {
     const owner = ownerOf(st, atkId);
     if (owner !== 'A' && owner !== 'B') return;
+    Object.keys(st.inst).forEach(id => {
+      const m = st.inst[id];
+      if (!m || m.attachedTo !== atkId) return;
+      abilitiesOf(m.code, 'hostDeclareAttack', m.name).forEach((ab, i) => {
+        if (ab.maxPerTurn) {
+          st._hostAtkUses = st._hostAtkUses || {};
+          const key = id + ':' + i + ':' + (st.turnSeq || 0);
+          if ((st._hostAtkUses[key] || 0) >= ab.maxPerTurn) return;
+          st._hostAtkUses[key] = (st._hostAtkUses[key] || 0) + 1;
+        }
+        runActions(st, {}, ab.actions || [], { src: id, owner, rng: Math.random, attacker: atkId });
+      });
+    });
     Object.keys(st.inst).forEach(id => {
       const m = st.inst[id];
       if (!m || m.attachedTo !== atkId) return;
@@ -10701,6 +12406,12 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         addLog(st, 'S', `${V.name} ไม่ถูกทำลายจากการต่อสู้ในเทิร์นนี้ (พระคุ้มครอง)`);
         return false;
       }
+      if (V && abil(st, victim, 'static').some(ab => (ab.actions || []).some(ac => ac.op === 'immuneBattleDestroy')
+        && (!ab.requireOtherOwnSymbolOtherName || (st.zones[ownerOf(st, victim) + '.avatar'] || []).some(id => id !== victim && st.inst[id]
+          && st.inst[id].name !== V.name && cardSymbols(st, id).includes(ab.requireOtherOwnSymbolOtherName))))) {
+        addLog(st, 'S', `เอฟเฟกต์ ${V.name}: ไม่ถูกทำลายจากการต่อสู้`);
+        return false;
+      }
       const e = fxCard(V);
       // ราชา: ไม่ถูกทำลายจากการต่อสู้กับ Cost น้อยกว่า
       {
@@ -10718,6 +12429,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
       }
       const vOwn = ownerOf(st, victim), wOwn = ownerOf(st, winner);
       let skipDestroyed = false;
+      const exileVictim = !!(W && !abilitiesNullified(st, winner) && (fxCard(W) || {}).exileBattleVictims);
+      if (exileVictim) skipDestroyed = true;
       for (const id in st.inst) {
         const m = st.inst[id];
         if (!m || m.attachedTo !== winner) continue;
@@ -10740,6 +12453,15 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         skipDestroyed, onCombatDestroyed: onCombatDestroyed ? () => { godKill(); onCombatDestroyed(); } : godKill
       });
       if (gone) godKill();
+      // ริกกี้: Avatar ที่ถูกทำลายจากการต่อสู้ถูกเนรเทศแทนการลงนรก
+      if (gone && exileVictim && st.inst[victim] && (zoneOf(st, victim) || '').endsWith('.hell')) doMove(st, victim, zoneOf(st, victim).replace('.hell', '.dark'), null, fx);
+      if (gone && !exileVictim && W && !abilitiesNullified(st, winner) && (fxCard(W) || {}).battleVictimsToDeck && st.inst[victim] && (zoneOf(st, victim) || '').endsWith('.hell')) {
+        const dz = zoneOf(st, victim).replace('.hell', '.deck');
+        doMove(st, victim, dz, null, fx);
+        st.inst[victim].faceUp = false;
+        seededShuffle(st.zones[dz], fx._rng || Math.random);
+        addLog(st, 'S', `เอฟเฟกต์ ${W.name}: ${V.name} กลับเข้า Deck แทนการลงนรก`);
+      }
       return gone;
     };
     armSecondAttack(st, atkId);
@@ -10747,6 +12469,20 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
       if (!diedFlag(winnerId)) return;
       // ปีศาจวานร: "เมื่อ Avatar ใบนี้ทำลาย Avatar ฝ่ายตรงข้ามจากการต่อสู้สำเร็จ" — จำไว้ให้สั่งใช้ได้ในเทิร์นนี้
       if (st.inst[winnerId]) st.inst[winnerId]._battleKillTurnSeq = st.turnSeq != null ? st.turnSeq : st.turn;
+      {
+        const wo = ownerOf(st, winnerId);
+        (st.zones[wo + '.avatar'] || []).concat(st.zones[wo + '.construct'] || []).slice().forEach(id => {
+          abil(st, id, 'allyDestroyedEnemyInBattle').forEach(ab => {
+            if (ab.trigger.filter && !matchFilterEx(st, winnerId, ab.trigger.filter)) return;
+            if (ab.oncePerTurn && !claimOncePerTurn(st, id, 'allyDestroyedEnemyInBattle')) return;
+            runActions(st, fx, ab.actions || [], { src: id, owner: wo, rng: (fx && fx._rng) || Math.random, triggerSource: winnerId });
+          });
+        });
+      }
+      if (st.inst[winnerId] && st.inst[winnerId].lifeOnBattleKillSeq === (st.turnSeq || 0)) {
+        addLog(st, ownerOf(st, winnerId), `${nameOf(st, winnerId)}: ทำลายจากการต่อสู้ — หงาย LIFE ฝ่ายตรงข้าม 1 ใบ (เซนเซไฮ)`);
+        runActions(st, fx, [{ op: 'revealOppLifeTop', count: 1 }], { src: winnerId, owner: ownerOf(st, winnerId), rng: (fx && fx._rng) || Math.random });
+      }
       const wOwn = ownerOf(st, winnerId);
       const victimCombatPower = (winnerId === atkId ? pd : pa);
       const victimPrintedPower = (+((victimId && st.inst[victimId] && st.inst[victimId].power)) || 0);
@@ -10756,6 +12492,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         abil(st, srcK, 'battleDestroy').forEach(ab => {
           // "เมื่อ Avatar ใบนี้ โจมตี และทำลาย..." — ไม่ทำงานตอนเป็นฝ่ายถูกโจมตี
           if (ab.requireAttacker && winnerId !== atkId) return;
+          if (ab.requireVictimKeywordAny && !(victimId && st.inst[victimId] && ab.requireVictimKeywordAny.some(kw => String(st.inst[victimId].effect || '').includes(kw)))) return;
           if (ab.oncePerTurn && !claimOncePerTurn(st, srcK, ab.oncePerTurnTag || 'battleDestroy')) return;
           if (ab.requireLinked && !inLinkStatus(st, srcK)) return;
           if (ab.requireLandNameIncludes) {
@@ -10774,7 +12511,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           }
           runActions(st, fx, ab.actions || [], {
             src: srcK, owner: wOwn, rng: fx._rng || Math.random,
-            destroyed: victimId, destroyedPower: destroyedPower, host: winnerId
+            destroyed: victimId, destroyedPower: destroyedPower, host: winnerId, winnerPower
           });
         });
       };
@@ -10850,6 +12587,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         }
       });
     }
+    [[atkId, pd], [defId, pa]].forEach(([me, foeP]) => {
+      const mc = st.inst[me];
+      if (!mc || !(zoneOf(st, me) || '').endsWith('.avatar') || abilitiesNullified(st, me) || !(fxCard(mc) || {}).reducePowerByFoeAfterCombat) return;
+      mc.powerDelta = (mc.powerDelta || 0) - foeP;
+      addLog(st, ownerOf(st, me), `${mc.name}: จบการต่อสู้ POWER -${foeP} → P${effPower(st, me)}`);
+      if (effPower(st, me) <= 0) { addLog(st, 'S', `${mc.name} POWER เหลือ 0 — ทำลาย`); destroyCard(st, fx, me, { ignoreProtect: true }); }
+    });
     // เคลียร์บัฟจนจบการต่อสู้ (พาหะ / พิภพ / พาลี) + สลับ Cost/POWER
     clearCombatBuffs(st);
     const waitingLeave = (st.prompts || []).some(p => p.dest === 'preventLeavePick' || p.kind === 'preventLeaveExile');
@@ -10998,6 +12742,19 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         const oppBp = other(st.active);
         (st.zones[oppBp + '.avatar'] || []).slice().forEach(k => {
           abil(st, k, 'enemyBattlePhaseStart').forEach(ab => runActions(st, fx, ab.actions || [], { src: k, owner: oppBp, rng }));
+        });
+        [[st.active, 'ownBattlePhaseStartFromHand'], [oppBp, 'oppBattlePhaseStartFromHand']].forEach(([side, trig]) => {
+          const opts = (st.zones[side + '.hand'] || []).filter(id => {
+            const c = st.inst[id]; if (!c || c.type !== 'Avatar') return false;
+            const ab = abilitiesOf(c.code, trig, c.name)[0];
+            return !!ab && !activatedTargetDeny(st, side, ab, id);
+          });
+          if (!opts.length) return;
+          st.prompts.push({
+            kind: 'react', mode: 'runActions', src: null, options: opts, chooser: side, actions: [],
+            reactTrigger: trig, avatarHandAbility: true, optional: true, label: `เริ่ม Battle Phase ของฝ่าย ${st.active}`
+          });
+          addLog(st, side, `สั่งใช้จากมือพร้อม (${opts.length} ใบ): เริ่ม Battle Phase — เลือกใบหรือไม่ใช้`);
         });
         const bpOpts = collectReactOptions(st, oppBp, 'oppBattlePhaseStart');
         if (bpOpts.length) {
@@ -11155,6 +12912,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         // ปกติอัญเชิญจากมือ; อัญเชิญพิเศษ (free) อนุญาตจากนรก/มิติมืด/เด็คได้ด้วย
         if (!a.free && !from.endsWith('.hand')) break;
         const owner = from[0];
+        if (c.costOnlyStolen && from.endsWith('.hand')) return deny(`"${c.name}" ใช้ได้แค่เป็น Cost เพื่ออัญเชิญ Avatar เท่านั้น`);
         if (from.endsWith('.hell') || (a.free && from.endsWith('.hell'))) {
           if (fxCard(c) && fxCard(c).noHellSummon)
             return deny(`"${c.name}" อัญเชิญจากนรกไม่ได้`);
@@ -11306,6 +13064,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         const c = st.inst[a.k], from = zoneOf(st, a.k);
         if (!c || c.type !== 'Magic' || !from || !from.endsWith('.hand')) break;
         const owner = from[0];
+        if (c.costOnlyStolen) return deny(`"${c.name}" ใช้ได้แค่เป็น Cost เพื่ออัญเชิญ Avatar เท่านั้น`);
         // รอขัดเวท/React อยู่ — เล่นจากมือ = เลือกใบใน prompt (รองรับอย่าให้มีครั้งที่ 2 หลังใช้ React ไปแล้ว)
         // ดักโจมตี: เก็บ prompt แล้วตกไปเส้นทาง counterAtk (มีค่าเซ่น / fromCounterAtk)
         {
@@ -11364,6 +13123,12 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         // ฤๅษี ภฤคุ: ใช้เวทฤษี (Normal/Mod/Land) ในเทิร์นฝ่ายตรงข้ามได้
         const rishiOk = (() => {
           if (st.active === owner) return false;
+          {
+            const ab0 = abilitiesOf(c.code, 'activated', c.name)[0];
+            if (ab0 && ab0.allowReactIfOwnAvatarNameIncludes
+              && (st.zones[owner + '.avatar'] || []).some(id => [].concat(ab0.allowReactIfOwnAvatarNameIncludes).some(n => nameMatches(st.inst[id], n))))
+              return true;
+          }
           if (!['Normal', 'Modification', 'Land'].includes(c.subtype || 'Normal')) return false;
           if (c.symbol !== 'ฤษี') return false;
           return (st.zones[owner + '.avatar'] || []).some(id => {
@@ -11981,6 +13746,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             if (fieldAb.oncePerTurn) claimOncePerTurn(st, a.k, 'enemyActivateAbility');
             addLog(st, p.chooser, `สั่งใช้ ${nameOf(st, a.k)} (ฝ่ายตรงข้ามใช้ความสามารถ)`);
             const costList = normalizeAbilityCost(fieldAb.cost) || (Array.isArray(fieldAb.cost) ? fieldAb.cost : []);
+            const sacC = costList.find(x => x && x.op === 'sacrifice');
+            if (sacC) {
+              const ids = fieldNegateSacIds(st, p.chooser, a.k, sacC);
+              st.prompts.unshift({ kind: 'pick', from: 'ids', ids, src: a.k, chooser: p.chooser, dest: 'sacThenNegate', negateTarget: p.target, optional: false, allowAnyZone: true });
+              addLog(st, p.chooser, `เลือก Avatar เซ่นไหว้เพื่อยกเลิกความสามารถ`);
+              break;
+            }
             const ex = costList.find(x => x && x.op === 'exileAttachedCards');
             const need = ex ? (ex.count || 1) : 0;
             const attached = Object.keys(st.inst).filter(id => st.inst[id] && st.inst[id].attachedTo === a.k);
@@ -12260,6 +14032,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             }, rng);
           } else if (p.dest === 'sacrifice') {
             addLog(st, p.chooser, `เซ่นไหว้ ${nameOf(st, a.k)}`);
+            st._lastSacrificedName = nameOf(st, a.k);
             const srcC = st.inst[p.src];
             const cont = {
               src: p.src, owner: p.chooser, actions: p.actions || [],
@@ -12285,14 +14058,14 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             const sacP = effPower(st, a.k);
             addLog(st, p.chooser, `ส่ง ${nameOf(st, a.k)} (P${sacP}) ลงนรก เพื่ออัญเชิญ ${nameOf(st, sk)}`);
             destroyCard(st, fx, a.k, { ignoreProtect: true });
-            const printed = +(st.inst[sk].power) || 0;
-            st.inst[sk].powerDelta = sacP - printed;
+            // ยายกบ: POWER เพิ่มขึ้นตาม POWER ของกบที่ส่งลงนรก
+            st.inst[sk].powerDelta = sacP;
             const to = p.summonTo || (p.chooser + '.avatar');
             const qd = quotaDeny(st, to, st.inst[sk]);
             if (qd) addLog(st, 'S', `ลงสนามไม่ได้ (${qd})`);
             else {
               doMove(st, sk, to, null, fx);
-              addLog(st, p.chooser, `อัญเชิญ ${nameOf(st, sk)} POWER = ${sacP} (จากกบที่เซ่น)`);
+              addLog(st, p.chooser, `อัญเชิญ ${nameOf(st, sk)} POWER +${sacP} (จากกบที่ส่งลงนรก)`);
               triggerSummon(st, fx, sk, p.chooser, { paidCost: false });
             }
             fx.snd = 'place';
@@ -12874,6 +14647,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
               addLog(st, p.chooser, 'สับเด็ค');
               syncHeimdall(st);
             }
+            // เบเซอร์: "วางบน Magic Zone จากนั้น…" — ทำต่อเมื่อเลือกครบแล้ว
+            if (!p._skipPickTail && p.then && p.then.length) runActions(st, fx, p.then, { src: p.src, owner: p.chooser, rng });
             fx.snd = 'place';
           } else if (p.dest === 'magicToHellCost') {
             doMove(st, a.k, p.chooser + '.hell', null, fx);
@@ -12975,6 +14750,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             else {
               doMove(st, a.k, p.chooser + '.avatar', null, fx);
               addLog(st, p.chooser, `อัญเชิญ ${nameOf(st, a.k)} จากสอดแนม`);
+              if (p.distinctNames) p.pickedNames = (p.pickedNames || []).concat([st.inst[a.k].name]);
               triggerSummon(st, fx, a.k, p.chooser, { paidCost: !!p.paidCost, summonedByAvatar: p.summonedByAvatar || null });
               p.multiGot = (p.multiGot || 0) + 1;
               if (p.thenIfColor) {
@@ -14570,14 +16346,18 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         if (A.tapped) return deny(`"${A.name}" นอนอยู่ — ประกาศโจมตีไม่ได้`);
         if (cannotChangeState(st, a.atk)) return deny(`"${A.name}" ไม่สามารถเปลี่ยนสภาพได้จนจบเทิร์น`);
         ensureBattle();
+        if (isLife) { const blk = oppLifeAttackBlocker(st, ot); if (blk) return deny(`โจมตี LIFE ไม่ได้ — ${nameOf(st, blk)}`); }
         // จีสัส: โจมตีได้เมื่อมือว่าง
         {
           const atkIf = attackIfDeny(st, a.atk, oa);
           if (atkIf) return deny(atkIf);
           const eAtk = fxCard(A);
-          if (eAtk && eAtk.cannotAttack) return deny(`"${A.name}" โจมตีไม่ได้`);
+          if (eAtk && eAtk.cannotAttack && A.canAttackSeq !== (st.turnSeq || 0)) return deny(`"${A.name}" โจมตีไม่ได้`);
           const bag = hostCannotAttackName(st, a.atk);
           if (bag) return deny(`"${A.name}" โจมตีไม่ได้ — สวม「${bag}」`);
+          if (eAtk && eAtk.cannotAttackUnlessAttachedMin != null
+            && Object.values(st.inst).filter(m => m && m.attachedTo === a.atk).length < eAtk.cannotAttackUnlessAttachedMin)
+            return deny(`"${A.name}" โจมตีไม่ได้ — ต้องมีการ์ดสวมใส่ ${eAtk.cannotAttackUnlessAttachedMin} ใบขึ้นไป`);
           if (eAtk && eAtk.cannotAttackUnlessAttachedName && !hasAttachedNameIncludes(st, a.atk, eAtk.cannotAttackUnlessAttachedName))
             return deny(`"${A.name}" โจมตีไม่ได้ — ต้องสวม「${eAtk.cannotAttackUnlessAttachedName}」`);
           if (eAtk && eAtk.cannotAttackUnlessAttached) {
@@ -14646,8 +16426,10 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         } // !resumeAtk && !resumeDef
         const declCtx = { _blockReact: !!a._blockReact };
         if (!resumeDef && !a._skipAtkBuffs) {
+          st._declTarget = (!isLife && a.def) ? a.def : null; // เป้าที่ประกาศ (st.pending ยังไม่ถูกสร้าง)
           declCtx._blockReact = runAttackerDeclareOncePerTurn(st, fx, a.atk, oa, rng, 'โจมตี', { allowReact: false }) || declCtx._blockReact;
           declareBuffs(st, a.atk);
+          delete st._declTarget;
         }
         const isConstructAtk = !isLife && a.def && (zoneOf(st, a.def) || '').endsWith('.construct');
         // CEO คุณจิระ / พ่อจีจ้า ฯลฯ: ถูกเป็นเป้าโจมตี → ธรณีสูบ (ถ้ามี) แล้ว +POWER
@@ -14686,6 +16468,15 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
                 addLog(st, 'S', `อัตโนมัติ ${nameOf(st, a.def)}: เป็นเป้าโจมตี → POWER +${amt} จนจบเทิร์น`);
               });
             }
+          });
+        }
+        if (!isLife && a.def && !isConstructAtk && !resumeDef) {
+          (st.zones[ot + '.avatar'] || []).slice().forEach(k2 => {
+            abil(st, k2, 'allyTargetedByAttack').forEach(ab => {
+              if (ab.targetNameIncludes && !nameMatches(st.inst[a.def], ab.targetNameIncludes)) return;
+              if (ab.oncePerTurn && isOncePerTurnUsed(st, k2, 'allyTargetedByAttack')) return;
+              runActions(st, fx, ab.actions || [], { src: k2, owner: ot, rng, attacker: a.atk, target: a.def });
+            });
           });
         }
         // พิภพรัททาทุย (Land): รัททาทุยที่โจมตี +2 จนจบการต่อสู้
@@ -15192,7 +16983,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         // เลือกความสามารถที่ถูกจังหวะ: ตอนโจมตี → whenAttacking · นอกนั้น → สั่งใช้ปกติ (เช่น ไพรมอลเรียกหนู)
         const absAct = abilitiesOf(c.code, 'activated').concat(
           (c.granted || []).filter(x => x && x.trigger && x.trigger.on === 'activated'),
-          inheritedAttachedAbilities(st, a.k, 'activated')
+          inheritedAttachedAbilities(st, a.k, 'activated'),
+          hostGrantedAbilities(st, a.k, 'activated')
         );
         const abAtk = absAct.find(x => x.whenAttacking);
         const abNorm = absAct.find(x => {
@@ -15536,7 +17328,8 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           break;
         }
         c.tapped = true;
-        abil(st, a.k, 'unityActivated').forEach(ab => runActions(st, fx, ab.actions || [], { src: a.k, owner: side, rng }));
+        abil(st, a.k, 'unityActivated').forEach(ab => runActions(st, fx, ab.actions || [], { src: a.k, owner: side, rng, target: a.to }));
+        fireAllyUsedUnityOrShield(st, fx, side, a.k, rng);
         // เมื่อได้รับสามัคคี (พี่บูม ฯลฯ) — ทำก่อน snapshot พลังผู้ให้
         abil(st, a.to, 'receivedUnity').forEach(ab => {
           if (ab.requireGiverNameIncludes && !nameMatches(c, ab.requireGiverNameIncludes)) return;
@@ -15657,6 +17450,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           break;
         }
         c.tapped = true;
+        fireAllyUsedUnityOrShield(st, fx, ownerOf(st, a.k), a.k, rng);
         st.pending.def = a.k; st.pending.life = null; st.pending.kind = 'battle';
         st.pending.shieldUsed = true;
         fireAttackRedirected(st, fx, st.pending.atk, rng);
@@ -16085,7 +17879,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         if (st.hellReturnedThisTurn) delete st.hellReturnedThisTurn[ending];
         if (st.summonedThisTurn) delete st.summonedThisTurn[ending];
         if (st._lastPairTurnSeq) delete st._lastPairTurnSeq[ending];
-        if (st.handCostMods) st.handCostMods = (st.handCostMods || []).filter(m => m.owner !== ending && m.until === 'permanent');
+        if (st.handCostMods) st.handCostMods = (st.handCostMods || []).filter(m => m.until === 'game' || (m.owner !== ending && m.until === 'permanent'));
         addLog(st, 'S', `จบเทิร์น — ถึงตา ${st.active} (เทิร์น ${st.turn})`);
         // แดรกคูลาฟื้นจากนรก
         const revives = st.scheduled.filter(s => s.op === 'reviveFromHell' && s.player === st.active && s.when === 'nextOwnTurn');
@@ -16131,10 +17925,49 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
               fx.snd = 'draw';
               break;
             }
-            const got = takeFromDeckToHand(st, st.active, 1, fx);
+            {
+              const idol = (st.zones[st.active + '.construct'] || []).find(id => { const e = fxId(st, id); return e && e.drawPhaseScoutReplace && !abilitiesNullified(st, id); });
+              const cfg = idol && fxId(st, idol).drawPhaseScoutReplace;
+              const d0 = st.zones[st.active + '.deck'] || [];
+              const ids = cfg ? d0.slice(Math.max(0, d0.length - (cfg.count || 2))).reverse() : [];
+              if (cfg && !(st._skipNextDraw && st._skipNextDraw[st.active]) && ids.some(id => matchFilterEx(st, id, cfg.filter || {}))) {
+                st.prompts.push({ kind: 'pick', from: 'ids', ids, src: idol, chooser: st.active, filter: cfg.filter || {}, dest: 'scoutHandRestBottom', optional: true, then: [{ op: 'drawPhaseFallbackDraw', ids }] });
+                addLog(st, st.active, `Draw Phase: ${nameOf(st, idol)} สอดแนม ${ids.length} ใบ เลือกการ์ดขึ้นมือแทนการจั่ว (หรือข้ามเพื่อจั่วปกติ)`);
+                finishDrawPhaseStart(st.active);
+                fx.snd = 'draw';
+                break;
+              }
+            }
+            let drawN = 1;
+            if (st._skipNextDraw && st._skipNextDraw[st.active]) {
+              delete st._skipNextDraw[st.active];
+              drawN = 0;
+              addLog(st, st.active, 'Draw Phase: ไม่ได้จั่วการ์ด (1 - 2 - 2)');
+            } else if ((st.zones[st.active + '.avatar'] || []).some(id => {
+              const e = fxId(st, id);
+              return e && e.drawPhaseDrawTwoIfHandMin != null && !abilitiesNullified(st, id)
+                && (st.zones[st.active + '.hand'] || []).length >= e.drawPhaseDrawTwoIfHandMin;
+            })) {
+              drawN = 2;
+              addLog(st, st.active, 'Draw Phase: มือ 3 ใบขึ้นไป — จั่ว 2 ใบแทน 1 ใบ (แก๊ง Super Card)');
+            }
+            st._normalDrawing = true;
+            const got = takeFromDeckToHand(st, st.active, drawN, fx);
+            delete st._normalDrawing;
             addLog(st, st.active, 'จั่วต้นเทิร์น 1 ใบ');
             if (got[0]) fx.drawn = got[0];
           }
+        }
+        {
+          // หมอเลิฟ: Draw Phase ที่ 2 หลังความสามารถทำงาน → นำการ์ดที่ล็อกไว้ขึ้นมือ
+          const due = [];
+          (st.scheduled || []).forEach(s => { if (s.op === 'loveReturn' && s.player === st.active && --s.left <= 0) due.push(s); });
+          st.scheduled = (st.scheduled || []).filter(s => !due.includes(s));
+          due.forEach(s => {
+            if (!st.inst[s.k] || !(zoneOf(st, s.k) || '').endsWith('.hell')) return;
+            doMove(st, s.k, st.active + '.hand', null, fx);
+            addLog(st, st.active, `เอฟเฟกต์ หมอเลิฟ: นำ ${nameOf(st, s.k)} จากนรกขึ้นมือ`);
+          });
         }
         finishDrawPhaseStart(st.active);
         fx.snd = 'draw'; break;

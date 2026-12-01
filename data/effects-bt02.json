@@ -430,15 +430,14 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "magicActivated",
-            "if": "magicSymbol:ฤษี"
+            "on": "ownPlayMagic"
           },
+          "requireMagicSymbol": "ฤษี",
           "actions": [
             {
               "op": "modifyPower",
               "amount": 1,
               "duration": "endOfTurn",
-              "layer": 4,
               "target": {
                 "select": "choose",
                 "type": "Avatar",
@@ -449,7 +448,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อัตโนมัติ เมื่อมีการใช้ Magic {Symbol ฤษี}: เลือก Avatar 1 ใบบนสนาม POWER +1"
     },
     {
@@ -478,22 +477,16 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "destroyedInBattleBySelf"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "destroyByPowerDiff",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+              "op": "destroyByPowerDiff"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อัตโนมัติ หลังจากทำลาย Avatar จากการต่อสู้สำเร็จ: ทำลาย Avatar 1 ใบของอีกฝ่ายที่มี POWER เท่ากับผลต่าง"
     },
     {
@@ -603,22 +596,10 @@
     {
       "code": "BT02-023",
       "name": "40ดีกรีแมน",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "declareAttack",
-            "if": "source==self"
-          },
-          "actions": [
-            {
-              "op": "enemyChoosesAttackTarget"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน",
+      "oppChoosesAttackTarget": true
     },
     {
       "code": "BT02-024",
@@ -680,13 +661,12 @@
           "actions": [
             {
               "op": "bothChooseEnemyHellToDeck",
-              "count": 5,
-              "shuffle": true
+              "count": 5
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : ผู้เล่นทุกคนเลือกการ์ดจากนรกอีกฝ่าย 5 ใบ กลับเข้า Deck"
     },
     {
@@ -696,7 +676,7 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "survivedBattle"
+            "on": "afterAttackedSurvived"
           },
           "actions": [
             {
@@ -706,7 +686,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อัตโนมัติ เมื่อไม่ถูกทำลายจากการถูกโจมตี : สุ่มคว่ำ LIFE Card ฝ่ายเรา 1 ใบ"
     },
     {
@@ -743,24 +723,12 @@
     {
       "code": "BT02-029",
       "name": "รถถัง B66 - เอ็กซ์เซลเซอร์",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "cannotAttackWithoutHost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
       "cannotAttackIf": "noAttachedAvatar",
       "uniqueAttachedNames": true,
-      "hostCannotAttack": true
+      "cannotAttackUnlessAttached": true
     },
     {
       "code": "BT02-030",
@@ -838,25 +806,16 @@
           },
           "actions": [
             {
-              "op": "unrevealAllOwnLife"
+              "op": "revealAllOwnLife"
             },
             {
-              "op": "grantKeywordAndImmuneToSummoned",
-              "filter": {
-                "symbol": "เปรต"
-              },
-              "keywords": [
-                "เตะไข่"
-              ],
-              "immuneAll": true,
-              "ignoreHumanShield": true,
-              "duration": "endOfTurn"
+              "op": "saveWorldBuff"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "หงาย LIFE ทั้งหมด: เปรตที่อัญเชิญเทิร์นนี้ไม่รับผลความสามารถ + เตะไข่ + ทะลุโล่มนุษย์"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
     },
     {
       "code": "BT02-042",
@@ -868,21 +827,16 @@
           },
           "actions": [
             {
-              "op": "tapAllOwnAvatars"
+              "op": "tap",
+              "all": "own"
             },
             {
-              "op": "destroyIfPowerLowerThanTotalTappedPower",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "any",
-                "count": 1
-              }
+              "op": "destroyIfPowerLowerThanTotalTappedPower"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "นอน Avatar ทุกใบฝ่ายเรา แล้วทำลาย 1 ใบที่มี POWER ต่ำกว่าผลรวมที่นอน"
     },
     {
@@ -913,16 +867,104 @@
           },
           "actions": [
             {
-              "op": "guessCostDiscardEnemyHand",
-              "range": [
-                0,
-                9
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "Cost 0",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 1",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 1
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 2",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 3",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 3
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 4",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 4
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 5",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 5
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 6",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 6
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 7",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 7
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 8",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 9",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 9
+                    }
+                  ]
+                }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เลือก Cost 0-9 : สุ่มมืออีกฝ่ายถ้าเป็น Avatar Cost ตรงกัน ให้ทิ้งลงนรก"
     },
     {
@@ -1012,13 +1054,12 @@
           },
           "actions": [
             {
-              "op": "suppressEnemyAvatarAbilities",
-              "duration": "endOfTurn"
+              "op": "suppressEnemyAvatarAbilities"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทำให้ความสามารถการ์ดบน Avatar Zone อีกฝ่ายทั้งหมดไร้ผลจนจบเทิร์น"
     },
     {
@@ -1127,13 +1168,12 @@
           "react": true,
           "actions": [
             {
-              "op": "transferPowerFromOtherAllyToTarget",
-              "duration": "endOfCombat"
+              "op": "transferPowerFromOtherAllyToTarget"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่ออีกฝ่ายโจมตี : เลือก Avatar ใบอื่นที่ไม่ใช่เป้าหมาย นำ POWER มาบวกให้เป้าหมาย"
     },
     {
@@ -1214,25 +1254,11 @@
     {
       "code": "BT02-055",
       "name": "ประกันชั้นต่ำ",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "hostCombatDestroy"
-          },
-          "actions": [
-            {
-              "op": "preventCombatDestroy"
-            },
-            {
-              "op": "sendSelfToHell"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "protectReplace": true,
-      "parseStatus": "auto",
-      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก"
+      "parseStatus": "verified",
+      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก",
+      "protectReplaceCombatOnly": true
     },
     {
       "code": "BT02-056",
@@ -1264,17 +1290,17 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "unrevealTopEnemyLife",
+              "op": "damageOppLife",
               "count": 1
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ Avatar ที่สวมใส่ทำลาย Avatar ด้วยการต่อสู้สำเร็จ : หงาย LIFE ใบบนสุดของอีกฝ่าย"
     },
     {

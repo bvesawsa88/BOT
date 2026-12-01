@@ -271,7 +271,7 @@ function skipNegate(st, seed) {
   ok(BoT.zoneOf(st, hellAv) === 'A.avatar', 'มนุษย์ดัดแปลง: อัญเชิญจากนรก');
   ok(st.inst[mod].attachedTo === hellAv, 'มนุษย์ดัดแปลง: สวมโฮสต์');
   const e = BoT.effectOf('BT05-066');
-  ok(e && e.hostSymbolReplace === 'เครื่องจักร', 'มนุษย์ดัดแปลง: เปลี่ยน Symbol เป็นเครื่องจักร');
+  ok(e && e.hostSymbolReplace === 'หุ่นยนต์', 'มนุษย์ดัดแปลง: เปลี่ยน Symbol เป็นหุ่นยนต์ (ตามข้อความการ์ด)');
   fx = BoT.applyAction(st, { type: 'move', k: mod, to: 'A.hell', by: 'A', seed: 6 });
   if (fx.deny) fail('unequip deny: ' + fx.deny);
   ok(BoT.zoneOf(st, hellAv) === 'A.hell', 'มนุษย์ดัดแปลง: โฮสต์ลงนรกเมื่อใบสวมหลุด (' + BoT.zoneOf(st, hellAv) + ')');

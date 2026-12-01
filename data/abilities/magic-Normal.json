@@ -91,22 +91,24 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "isFirstActionOfMainPhase"
+            "on": "activated"
           },
+          "cond": {
+            "firstActionOfMain": true
+          },
+          "condLabel": "ต้องใช้เป็นใบแรกสุดของ Main Phase",
           "actions": [
             {
               "op": "draw",
               "count": 3
             },
             {
-              "op": "blockDeckToHandAndNextDrawPhase",
-              "duration": "untilNextOwnTurnEnd"
+              "op": "blockDeckToHandAndNextDraw"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้เป็นใบแรกของ Main Phase : จั่ว 3 ใบ (ห้ามค้น Deck + Draw Phase ถัดไปไม่ได้จั่ว)"
     },
     {
@@ -150,13 +152,12 @@
           },
           "actions": [
             {
-              "op": "suppressEnemyAvatarAbilities",
-              "duration": "endOfTurn"
+              "op": "suppressEnemyAvatarAbilities"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทำให้ความสามารถการ์ดบน Avatar Zone อีกฝ่ายทั้งหมดไร้ผลจนจบเทิร์น"
     },
     {
@@ -201,7 +202,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทำลาย Avatar ทุกใบที่ถูกอัญเชิญมาจากนรก"
     },
     {
@@ -448,23 +449,11 @@
       "codes": [
         "BT09-049"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "playMagic"
-          },
-          "actions": [
-            {
-              "op": "pipoApologyForgiven"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "costOnlyForNameIncludes": [
         "DJ ปีโป้"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "note": "การขอโทษจาก DJ ปีโป้ ได้รับการยกโทษเสมอ"
     },
     {
@@ -690,26 +679,34 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:จอมเวท"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"จอมเวทย์\"",
           "actions": [
             {
-              "op": "modifyPowerAndDestroyIfZero",
+              "op": "modifyPower",
               "amount": -3,
-              "duration": "endOfTurn",
-              "layer": 4,
+              "duration": "permanent",
+              "destroyIfZero": true,
               "target": {
                 "select": "choose",
                 "type": "Avatar",
-                "side": "enemy",
-                "count": 1
+                "side": "enemy"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เมื่อมี จอมเวท : ลด POWER ศัตรู 3 (เหลือ 0 ทำลาย)"
     },
     {
@@ -762,18 +759,14 @@
           "actions": [
             {
               "op": "moveAvatarToMagicZone",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "powerMin": 5,
-                "count": 1
+              "filter": {
+                "powerMin": 5
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เมื่อมี จอมเวท >= 2 : ย้าย Avatar ศัตรู POWER >= 5 ไป Magic Zone"
     },
     {
@@ -784,9 +777,18 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:จอมเวทย์"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"จอมเวทย์\"",
           "actions": [
             {
               "op": "destroyEnemyAvatarsPowerSumMax",
@@ -795,7 +797,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เมื่อมี จอมเวทย์ : ทำลาย Avatar ศัตรูกี่ใบก็ได้ที่ Power รวม <= 4"
     },
     {
@@ -836,50 +838,72 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
-          "options": [
+          "actions": [
             {
-              "label": "ลด POWER Avatar ศัตรู 2",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "modifyPower",
-                  "amount": -2,
-                  "duration": "endOfTurn",
-                  "layer": 4,
-                  "target": {
-                    "select": "choose",
-                    "type": "Avatar",
-                    "side": "enemy",
-                    "count": 1
-                  }
-                }
-              ]
-            },
-            {
-              "label": "ลด POWER Construct ศัตรู 2",
-              "actions": [
+                  "label": "Avatar ฝ่ายตรงข้าม POWER -2",
+                  "actions": [
+                    {
+                      "op": "modifyPower",
+                      "amount": -2,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "type": "Avatar",
+                        "side": "enemy",
+                        "count": 1
+                      }
+                    }
+                  ]
+                },
                 {
-                  "op": "modifyPower",
-                  "amount": -2,
-                  "duration": "endOfTurn",
-                  "layer": 4,
-                  "target": {
-                    "select": "choose",
-                    "type": "Construct",
-                    "side": "enemy",
-                    "count": 1
-                  }
+                  "label": "Construct ฝ่ายตรงข้าม POWER -2",
+                  "actions": [
+                    {
+                      "op": "debuffEnemyConstruct",
+                      "amount": -2
+                    }
+                  ]
+                },
+                {
+                  "label": "ทำทั้ง 1) และ 2) (มีพระอิศวร)",
+                  "cond": {
+                    "ownAvatar": {
+                      "filter": {
+                        "nameIncludes": [
+                          "พระอิศวร"
+                        ]
+                      }
+                    }
+                  },
+                  "actions": [
+                    {
+                      "op": "debuffEnemyConstruct",
+                      "amount": -2
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": -2,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "type": "Avatar",
+                        "side": "enemy",
+                        "count": 1
+                      }
+                    }
+                  ]
                 }
               ]
             }
-          ],
-          "doBothIfOwnAvatar": [
-            "พระอิศวร"
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เลือก ลด Power Avatar หรือ Construct ศัตรู 2 (ทำทั้งคู่ถ้ามีพระอิศวร)"
     },
     {
@@ -946,7 +970,10 @@
           "trigger": {
             "on": "activated"
           },
-          "requireSummonedOnlySuperAirOrNone": true,
+          "cond": {
+            "summonedOnlyNameIncludesOrNone": "Super Air"
+          },
+          "condLabel": "ในเทิร์นนี้ต้องยังไม่อัญเชิญ Avatar หรืออัญเชิญแค่ \"Super Air\"",
           "actions": [
             {
               "op": "becomeAvatar",
@@ -959,7 +986,7 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "ใครเจ๋งกว่า !",
@@ -1199,25 +1226,16 @@
           },
           "actions": [
             {
-              "op": "unrevealAllOwnLife"
+              "op": "revealAllOwnLife"
             },
             {
-              "op": "grantKeywordAndImmuneToSummoned",
-              "filter": {
-                "symbol": "เปรต"
-              },
-              "keywords": [
-                "เตะไข่"
-              ],
-              "immuneAll": true,
-              "ignoreHumanShield": true,
-              "duration": "endOfTurn"
+              "op": "saveWorldBuff"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "หงาย LIFE ทั้งหมด: เปรตที่อัญเชิญเทิร์นนี้ไม่รับผลความสามารถ + เตะไข่ + ทะลุโล่มนุษย์"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
     },
     {
       "name": "ชะตาไม่มีวันจบลง",
@@ -1228,24 +1246,37 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "sahat"
+            "on": "activated"
           },
+          "cond": {
+            "critical": true
+          },
+          "condLabel": "ใช้ได้เมื่ออยู่ในสถานะสาหัสเท่านั้น",
           "actions": [
             {
               "op": "hellPick",
               "filter": {
-                "nameIncludes": [
-                  "ตั๊กแตนหยิน",
-                  "ตั๊กแตนหยาง"
+                "type": "Avatar",
+                "anyOf": [
+                  {
+                    "nameIncludes": [
+                      "ตั๊กแตนหยิน"
+                    ]
+                  },
+                  {
+                    "nameIncludes": [
+                      "ตั๊กแตนหยาง"
+                    ]
+                  }
                 ]
               },
-              "dest": "avatar"
+              "dest": "avatar",
+              "paidCost": false
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เฉพาะตอนสาหัส : เรียก ตั๊กแตนหยิน/หยาง จากนรก"
     },
     {
@@ -1296,19 +1327,12 @@
           ],
           "actions": [
             {
-              "op": "retriggerPodiJutiAbility",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "requirePodiJuti": true,
-                "count": 1
-              }
+              "op": "rerunJutiPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้งมือ 2 ใบ : เลือก Avatar ฝ่ายเราที่มี พอดี จุติ ทำความสามารถ จุติ อีกครั้ง"
     },
     {
@@ -1403,16 +1427,104 @@
           },
           "actions": [
             {
-              "op": "guessCostDiscardEnemyHand",
-              "range": [
-                0,
-                9
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "Cost 0",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 0
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 1",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 1
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 2",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 3",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 3
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 4",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 4
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 5",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 5
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 6",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 6
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 7",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 7
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 8",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "label": "Cost 9",
+                  "actions": [
+                    {
+                      "op": "guessCostRandomEnemyHand",
+                      "cost": 9
+                    }
+                  ]
+                }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เลือก Cost 0-9 : สุ่มมืออีกฝ่ายถ้าเป็น Avatar Cost ตรงกัน ให้ทิ้งลงนรก"
     },
     {
@@ -1681,25 +1793,14 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "rollDoubleEvenBanishEvilSpirit"
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "static",
-            "if": "banishedEvilSpiritMin:3"
-          },
-          "actions": [
-            {
-              "op": "instantWin"
+              "op": "bloodyMaryRoll"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม"
+      "parseStatus": "verified",
+      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม",
+      "stayOnMagic": true
     },
     {
       "name": "บ่อนแตก",
@@ -1876,6 +1977,7 @@
               "op": "scoutBankPortal",
               "count": 5,
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "แบงค์"
                 ]
@@ -1884,7 +1986,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สอดแนม 5 ใบ เอา แบงค์ 1 ขึ้นมือ 1 ลงนรก"
     },
     {
@@ -1909,12 +2011,45 @@
               },
               "dest": "avatar",
               "paidCost": false,
-              "restTo": "bottom"
+              "restTo": "bottom",
+              "ifCond": {
+                "not": {
+                  "ownConstruct": {
+                    "filter": {
+                      "nameIncludes": [
+                        "หุบเขา 3 พลเอก"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "op": "scout",
+              "count": 3,
+              "filter": {
+                "type": "Avatar",
+                "symbol": "คน",
+                "costMax": 4,
+                "color": "เขียว"
+              },
+              "dest": "avatar",
+              "paidCost": false,
+              "restTo": "bottom",
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "หุบเขา 3 พลเอก"
+                    ]
+                  }
+                }
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สอดแนม 1 ใบ : ถ้าเป็น Avatar {Symbol : คน} Cost ไม่เกิน 3 ให้นำลงบน Avatar Zone ฝ่ายเรา แต่ถ้าไม่ใช่ให้ใส่ไว้ใต้ Deck"
     },
     {
@@ -1981,21 +2116,16 @@
           },
           "actions": [
             {
-              "op": "tapAllOwnAvatars"
+              "op": "tap",
+              "all": "own"
             },
             {
-              "op": "destroyIfPowerLowerThanTotalTappedPower",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "any",
-                "count": 1
-              }
+              "op": "destroyIfPowerLowerThanTotalTappedPower"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "นอน Avatar ทุกใบฝ่ายเรา แล้วทำลาย 1 ใบที่มี POWER ต่ำกว่าผลรวมที่นอน"
     },
     {
@@ -2093,7 +2223,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สลับ ไอดอล บนสนามและย้ายการ์ด โอตะ ที่สวมใส่"
     },
     {
@@ -2228,18 +2358,22 @@
           ],
           "actions": [
             {
-              "op": "deckPickAndAttachSelf",
+              "op": "deckPick",
               "filter": {
                 "type": "Avatar",
                 "symbol": "เอเลี่ยน",
                 "costMax": 4
-              }
+              },
+              "dest": "avatar",
+              "paidCost": false,
+              "shuffleAfter": true,
+              "thenAttachSrc": true
             }
           ]
         }
       ],
       "destroyHostOnLeave": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้ง เอเลี่ยน 1 : อัญเชิญ เอเลี่ยน Cost <= 4 จาก Deck แล้วสวมการ์ดนี้"
     },
     {
@@ -2309,35 +2443,53 @@
           "trigger": {
             "on": "activated"
           },
-          "cost": [
-            {
-              "op": "sacrificeDistinct",
-              "filter": {
-                "nameIncludes": [
-                  "พลเอก"
-                ]
-              },
-              "count": 3
+          "cond": {
+            "ownDistinctNamesMin": {
+              "nameIncludes": [
+                "พลเอก"
+              ],
+              "min": 3
             }
-          ],
+          },
+          "condLabel": "ต้องมี \"พลเอก\" ชื่อไม่ซ้ำ 3 ใบ",
           "actions": [
+            {
+              "op": "sendOwnNamedAvatarsToHell",
+              "nameIncludes": [
+                "พลเอก"
+              ],
+              "count": 3,
+              "distinct": true
+            },
             {
               "op": "wipeEnemyBoardAndHandToHell"
             },
             {
-              "op": "deckPickDistinctToAvatar",
+              "op": "deckPickMulti",
               "filter": {
-                "nameIncludes": [
-                  "ทหาร",
-                  "รด."
+                "type": "Avatar",
+                "anyOf": [
+                  {
+                    "nameIncludes": [
+                      "ทหาร"
+                    ]
+                  },
+                  {
+                    "nameIncludes": [
+                      "รด."
+                    ]
+                  }
                 ]
               },
-              "max": 3
+              "multiMax": 3,
+              "distinctNames": true,
+              "shuffleAfter": true,
+              "paidCost": false
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เซ่นพลเอก 3 ชื่อ : กวาดสนาม+มือศัตรูลงนรก และเรียก ทหาร/รด. 3 ใบจาก Deck"
     },
     {
@@ -2473,45 +2625,76 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
-          "options": [
+          "actions": [
             {
-              "label": "สวมใส่ ตีพ่อ และ ตีแม่ ให้เปรต",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "deckPickAndAttach",
-                  "filter": {
-                    "nameIncludes": [
-                      "ตีพ่อ",
-                      "ตีแม่"
-                    ]
-                  },
-                  "targetFilter": {
-                    "symbol": "เปรต"
-                  }
-                }
-              ]
-            },
-            {
-              "label": "เอา Avatar เปรต จาก Deck ขึ้นมือ",
-              "actions": [
+                  "label": "สวมใส่ ตีพ่อ และ ตีแม่ จาก Deck ให้เปรต",
+                  "actions": [
+                    {
+                      "op": "deckAttachNamesToPick",
+                      "names": [
+                        "ตีพ่อ",
+                        "ตีแม่"
+                      ],
+                      "targetFilter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      }
+                    }
+                  ]
+                },
                 {
-                  "op": "deckPick",
-                  "filter": {
-                    "type": "Avatar",
-                    "symbol": "เปรต"
+                  "label": "นำ Avatar เปรต จาก Deck ขึ้นมือ",
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
+                },
+                {
+                  "label": "ทำทั้ง 1) และ 2) (สาหัส)",
+                  "cond": {
+                    "critical": true
                   },
-                  "dest": "hand",
-                  "shuffleAfter": true
+                  "actions": [
+                    {
+                      "op": "deckAttachNamesToPick",
+                      "names": [
+                        "ตีพ่อ",
+                        "ตีแม่"
+                      ],
+                      "targetFilter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      }
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
-          ],
-          "doBothIfSahat": true
+          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม ตีพ่อ ตีแม่ จาก Deck ให้เปรต หรือ เอาเปรตขึ้นมือ (สาหัส ทำทั้งคู่)"
     },
     {
@@ -2522,9 +2705,18 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownFieldHas:เสาซินแสมงคล"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "เสาซินแสมงคล"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"เสาซินแสมงคล\" บน Avatar Zone",
           "cost": [
             {
               "op": "discard",
@@ -2534,18 +2726,19 @@
           ],
           "actions": [
             {
-              "op": "hellPickToMagic",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "เสามงคล"
                 ]
               },
-              "count": 1
+              "dest": "magic"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เมื่อมี เสาซินแสมงคล ทิ้งมือ 7 ใบ : ดึง เสามงคล จากนรกไป Magic Zone"
     },
     {
@@ -2556,17 +2749,36 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:ราชินีหิมะ,ownHellCountNameIncludes:ทหารหิมะ>=8"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "ราชินีหิมะ"
+                ]
+              }
+            },
+            "ownHell": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ทหารหิมะ"
+                ]
+              },
+              "min": 8
+            }
+          },
+          "condLabel": "ต้องมี ราชินีหิมะ บน Avatar Zone และทหารหิมะในนรก 8 ใบขึ้นไป",
           "actions": [
             {
-              "op": "summonSnowTroopersAndSummonKingAtEndPhase"
+              "op": "snowTroopersSummon",
+              "budget": 6
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "มี ราชินีหิมะ + ทหารหิมะ >= 8 ในนรก : เรียก ทหารหิมะ Cost <= 6 แล้วเรียก ราชาหิมะ ตอน End Phase"
     },
     {
@@ -2613,18 +2825,12 @@
           ],
           "actions": [
             {
-              "op": "resetBasePower",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "any",
-                "count": 1
-              }
+              "op": "resetBasePower"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "รีเซ็ต POWER Avatar เป็นค่าตั้งต้น (ใช้เป็น React ได้ถ้าคุมตำรวจ)"
     },
     {
@@ -2909,41 +3115,72 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode",
-            "if": "ownFieldDistinctNamesMin:สมาชม:4"
+            "on": "activated"
           },
-          "cost": [
-            {
-              "op": "banishDistinctFromHell",
+          "cond": {
+            "ownDistinctNamesMin": {
+              "nameIncludes": [
+                "สมาชม"
+              ],
+              "min": 4
+            },
+            "ownHellDistinctNames": {
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "สมาชม"
                 ]
               },
-              "count": 4
+              "min": 4
             }
-          ],
-          "options": [
+          },
+          "condLabel": "ต้องมี \"สมาชม\" ชื่อไม่ซ้ำ 4 ใบบน Avatar Zone และในนรก 4 ชื่อ",
+          "actions": [
             {
-              "label": "อีกฝ่ายทิ้งการ์ดบนมือทั้งหมด",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "discardEnemyHandAll"
-                }
-              ]
-            },
-            {
-              "label": "ทำลาย Avatar บนสนามฝ่ายตรงข้ามทั้งหมด",
-              "actions": [
+                  "label": "เนรเทศสมาชมจากนรก 4 ชื่อ: อีกฝ่ายทิ้งการ์ดบนมือทั้งหมด",
+                  "actions": [
+                    {
+                      "op": "exileHellDistinctNames",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "สมาชม"
+                        ]
+                      },
+                      "count": 4
+                    },
+                    {
+                      "op": "discardEnemyHandAll"
+                    }
+                  ]
+                },
                 {
-                  "op": "destroyAllEnemyAvatars"
+                  "label": "เนรเทศสมาชมจากนรก 4 ชื่อ: ทำลาย Avatar ฝ่ายตรงข้ามทั้งหมด",
+                  "actions": [
+                    {
+                      "op": "exileHellDistinctNames",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "สมาชม"
+                        ]
+                      },
+                      "count": 4
+                    },
+                    {
+                      "op": "destroyAllEnemyAvatars"
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เนรเทศ สมาชม 4 ชื่อจากนรก : 1) ศัตรูทิ้งมือหมด 2) ทำลาย Avatar ศัตรูทั้งหมด"
     },
     {
@@ -3006,17 +3243,20 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "allPlayersAvatarCountMin:10"
+            "on": "activated"
           },
+          "cond": {
+            "allAvatarsMin": 10
+          },
+          "condLabel": "Avatar บนสนามผู้เล่นทุกคนรวมกันต้องมี 10 ใบขึ้นไป",
           "actions": [
             {
-              "op": "destroyAllAvatarsOnField"
+              "op": "sendAllFieldCardsToHell"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ถ้าอวตารทุกคนรวมกัน >= 10 ใบ : ส่งอวตารทุกใบบนสนามลงนรก"
     },
     {
@@ -3079,13 +3319,12 @@
           },
           "actions": [
             {
-              "op": "stealRandomHandUntilTurnEnd",
-              "costOnly": true
+              "op": "stealRandomHandUntilTurnEnd"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สุ่มหยิบการ์ด 1 ใบจากมือฝ่ายตรงข้ามขึ้นมือเรา ใช้เป็น cost ได้เท่านั้น คืนเมื่อจบเทิร์น"
     },
     {
@@ -3106,22 +3345,31 @@
                   "ทหารหิมะ"
                 ]
               },
-              "count": 2,
+              "multiMax": 2,
               "dest": "hell",
-              "shuffleAfter": true
-            },
-            {
-              "op": "drawIfHellNameCountMin",
-              "nameIncludes": [
-                "หิมะ"
-              ],
-              "min": 10,
-              "count": 1
+              "shuffleAfter": true,
+              "then": [
+                {
+                  "op": "draw",
+                  "count": 1,
+                  "ifCond": {
+                    "ownHell": {
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "หิมะ"
+                        ]
+                      },
+                      "min": 10
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ส่ง ทหารหิมะ 2 ใบจาก Deck ลงนรก (ถ้านรกมี หิมะ >= 10 จั่ว 1)"
     },
     {
@@ -3645,21 +3893,19 @@
           ],
           "actions": [
             {
-              "op": "deckPickDistinctFromSacrificed",
+              "op": "deckPickNotSacrificed",
               "filter": {
                 "type": "Avatar",
                 "nameIncludes": [
                   "ริกกี้"
                 ]
               },
-              "dest": "avatar",
-              "paidCost": true,
-              "shuffleAfter": true
+              "paidCost": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ส่ง ริกกี้ ลงนรก : อัญเชิญ ริกกี้ ชื่ออื่นจาก Deck (ใช้เป็น React ได้)"
     },
     {
@@ -3812,31 +4058,25 @@
             "on": "activated",
             "if": "ownAvatarNameIncludes:ตำรวจ"
           },
-          "cost": [
-            {
-              "op": "revealHandCard",
+          "cond": {
+            "ownHand": {
               "filter": {
                 "nameIncludes": [
                   "ตำรวจ"
                 ]
               },
-              "count": 1
+              "excludeSelf": true
             }
-          ],
+          },
+          "condLabel": "ต้องแสดงการ์ด \"ตำรวจ\" บนมือ 1 ใบ",
           "actions": [
             {
-              "op": "bounceToDeckTop",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+              "op": "bounceToDeckTop"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "โชว์ ตำรวจ บนมือ 1 ใบ : เด้ง Avatar ศัตรูไปบนสุด Deck"
     },
     {
@@ -3868,13 +4108,25 @@
               "shuffleAfter": true
             },
             {
-              "op": "allowExtraNormalMagicIfOwnAvatar",
-              "name": "จอมเวทย์"
+              "op": "allowExtraMagic",
+              "types": [
+                "Normal"
+              ],
+              "exceptName": "เหนือฟ้าใต้หล้า ข้าคือมหาจอมเวทย์",
+              "ifCond": {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "จอมเวทย์"
+                    ]
+                  }
+                }
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้งมือ 1 : นำ คาถา จาก Deck ขึ้นมือ (มี จอมเวท ใช้ Magic ได้อีก 1 ใบ)"
     },
     {
@@ -4187,21 +4439,25 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "sahat"
+            "on": "activated"
           },
+          "cond": {
+            "critical": true
+          },
+          "condLabel": "ใช้ได้เมื่ออยู่ในสถานะสาหัสเท่านั้น",
           "actions": [
             {
               "op": "draw",
               "count": 4
             },
             {
-              "op": "allowExtraNormalMagic"
+              "op": "allowExtraMagic",
+              "exceptName": "เฮือกสุดท้าย"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เฉพาะตอนสาหัส : จั่ว 4 ใบ + ใช้ Normal Magic ได้อีก 1 ใบ"
     },
     {
@@ -4267,23 +4523,28 @@
           "trigger": {
             "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "Overdose"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar Overdose บน Avatar Zone",
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 2,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "count": 1,
-                "side": "any"
-              }
+              "op": "revealAndActivateOwnLife",
+              "count": 1
+            },
+            {
+              "op": "crossVaccineSwap"
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "Grand Rumble !!!!",

@@ -597,21 +597,8 @@
     {
       "code": "KD03-019",
       "name": "ของขวัญจากโอตะ",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "attached"
-          },
-          "actions": [
-            {
-              "op": "drawCard",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
       "attachOnly": {
         "nameIncludes": "ไอดอล"
@@ -620,7 +607,8 @@
       "costOnlyForNameIncludes": [
         "ไอดอล",
         "โปรดิวเซอร์"
-      ]
+      ],
+      "drawOnAttachIfHostNameIncludes": "ไอดอล"
     },
     {
       "code": "KD03-020",

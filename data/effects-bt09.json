@@ -41,26 +41,69 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
+          "cond": {
+            "notSelfFlag": "pojiUpgraded"
+          },
           "actions": [
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
               "layer": 3,
               "target": {
                 "select": "all",
                 "type": "Avatar",
                 "side": "own",
-                "zone": "avatarZone",
                 "nameIncludes": [
                   "แห่หัว"
-                ]
+                ],
+                "excludeSelf": true
               }
+            }
+          ]
+        },
+        {
+          "keyword": "ต่อเนื่อง",
+          "trigger": {
+            "on": "static",
+            "if": "self.zone==avatarZone"
+          },
+          "cond": {
+            "selfFlag": "pojiUpgraded"
+          },
+          "actions": [
+            {
+              "op": "modifyPower",
+              "amount": 2,
+              "layer": 3,
+              "target": {
+                "select": "all",
+                "type": "Avatar",
+                "side": "own",
+                "nameIncludes": [
+                  "แห่หัว"
+                ],
+                "excludeSelf": true
+              }
+            }
+          ]
+        },
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "summoned",
+            "if": "summonedByNameIncludes",
+            "nameIncludes": "พี่โปจิ"
+          },
+          "actions": [
+            {
+              "op": "setSelfValue",
+              "key": "pojiUpgraded",
+              "value": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เนอร์เกิ้ล เนียร์ สมาชิกลัทธิแห่หัว"
     },
     {
@@ -98,32 +141,10 @@
     },
     {
       "code": "BT09-004",
-      "abilities": [
-        {
-          "keyword": "คำสั่งเสีย",
-          "trigger": {
-            "on": "destroyed"
-          },
-          "actions": [
-            {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "symbols": [
-                  "ผี",
-                  "เปรต"
-                ],
-                "count": 1
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "DJ ปีโป้",
-      "note": "คำสั่งเสีย : ทำลาย Avatar ศัตรู Symbol ผี หรือ เปรต 1 ใบ"
+      "note": "ต้องมีกลไกขอโทษ/ยกโทษระหว่างผู้เล่น — ยังไม่ทำ (ลบออโต้ผิดที่เป็นของการ์ดอื่นออก)"
     },
     {
       "code": "BT09-005",
@@ -476,19 +497,30 @@
       "code": "BT09-012",
       "abilities": [
         {
-          "keyword": "คำสั่งเสีย",
+          "keyword": "จุติ",
           "trigger": {
-            "on": "destroyed"
+            "on": "summoned",
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "millSelf",
-              "count": 3
+              "op": "scout",
+              "count": 7,
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "วีรบุรุษ"
+                ],
+                "cost": 6
+              },
+              "dest": "hand",
+              "restTo": "deck",
+              "shuffle": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "กุ่ย หน้าตาดี",
       "note": "คำสั่งเสีย : ธรณีสูบ 3 ใบ",
       "gemAsCostForNameIncludes": [
@@ -532,7 +564,7 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,podi"
+            "if": "paidExact"
           },
           "actions": [
             {
@@ -549,7 +581,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "นาย หน้าตาดี",
       "keywords": [
         "สามัคคี"
@@ -565,24 +597,92 @@
       "code": "BT09-015",
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "activated"
           },
           "actions": [
             {
-              "op": "hellPick",
-              "filter": {
-                "type": "Avatar",
-                "costMax": 2
-              },
-              "dest": "avatar"
+              "op": "sacrificeSelf"
+            },
+            {
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "อัญเชิญทหารหิมะ POWER 2 จาก Deck 2 ใบ",
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ทหารหิมะ"
+                        ],
+                        "power": 2
+                      },
+                      "dest": "avatar",
+                      "paidCost": false
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ทหารหิมะ"
+                        ],
+                        "power": 2
+                      },
+                      "dest": "avatar",
+                      "paidCost": false,
+                      "shuffleAfter": true
+                    }
+                  ]
+                },
+                {
+                  "label": "(นรกมีทหารหิมะ 12 ใบ) อัญเชิญ ราชาหิมะ บิง และ ราชินีหิมะ ชีหลิง",
+                  "cond": {
+                    "ownHell": {
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ทหารหิมะ"
+                        ]
+                      },
+                      "min": 12
+                    }
+                  },
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ราชาหิมะ บิง"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": false
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "ราชินีหิมะ"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": false,
+                      "shuffleAfter": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เพนกวินหิมะ เหลียง",
       "note": "จุติ : อัญเชิญ Avatar Cost <= 2 จากนรก 1 ใบ",
       "nameAliases": [
@@ -590,7 +690,10 @@
       ],
       "extraSymbols": [
         "ต่างชาติ"
-      ]
+      ],
+      "gemAsCostForNameIncludes": "ราชินีหิมะ",
+      "gemAsCostValue": 4,
+      "gemAsCostColor": "ฟ้า"
     },
     {
       "code": "BT09-016",
@@ -620,81 +723,98 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
           "oncePerTurn": true,
-          "options": [
+          "actions": [
             {
-              "label": "เนรเทศ Avatar จาก Deck -> เรียก เนอร์เกิ้ลเนียร์",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "banishFromDeckAndSummon",
-                  "banishFilter": {
-                    "type": "Avatar"
-                  },
-                  "summonFilter": {
-                    "nameIncludes": [
-                      "เนอร์เกิ้ลเนียร์"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "label": "เนรเทศ Magic จาก Deck -> เรียก แมวดำ",
-              "actions": [
+                  "label": "เนรเทศ Avatar จาก Deck → อัญเชิญ เนอร์เกิ้ล เนียร์",
+                  "actions": [
+                    {
+                      "op": "banishFromDeckAndSummon",
+                      "banishFilter": {
+                        "type": "Avatar"
+                      },
+                      "summonFilter": {
+                        "nameIncludes": [
+                          "เนอร์เกิ้ล"
+                        ]
+                      }
+                    }
+                  ]
+                },
                 {
-                  "op": "banishFromDeckAndSummon",
-                  "banishFilter": {
-                    "type": "Magic"
-                  },
-                  "summonFilter": {
-                    "nameIncludes": [
-                      "แมวดำ"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "label": "เนรเทศ Construct จาก Deck -> เรียก ปอนด์",
-              "actions": [
+                  "label": "เนรเทศ Magic จาก Deck → อัญเชิญ แมวดำ",
+                  "actions": [
+                    {
+                      "op": "banishFromDeckAndSummon",
+                      "banishFilter": {
+                        "type": "Magic"
+                      },
+                      "summonFilter": {
+                        "nameIncludes": [
+                          "แมวดำ"
+                        ]
+                      }
+                    }
+                  ]
+                },
                 {
-                  "op": "banishFromDeckAndSummon",
-                  "banishFilter": {
-                    "type": "Construct"
-                  },
-                  "summonFilter": {
-                    "nameIncludes": [
-                      "ปอนด์"
-                    ]
-                  }
+                  "label": "เนรเทศ Construct จาก Deck → อัญเชิญ ปอนด์",
+                  "actions": [
+                    {
+                      "op": "banishFromDeckAndSummon",
+                      "banishFilter": {
+                        "type": "Construct"
+                      },
+                      "summonFilter": {
+                        "nameIncludes": [
+                          "ปอนด์"
+                        ]
+                      }
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "พี่โปจิ เจ้าลัทธิแห่หัว"
     },
     {
       "code": "BT09-018",
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "คำสั่งเสีย",
           "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
+            "on": "destroyed"
           },
           "actions": [
             {
-              "op": "moveEnemyAvatarToLowerPowerToMagicServant"
+              "op": "summonLockGame",
+              "anyOf": [
+                {
+                  "symbol": "เอเลี่ยน",
+                  "color": "ฟ้า"
+                }
+              ],
+              "label": "Avatar {เอเลี่ยน} สีฟ้า"
+            },
+            {
+              "op": "handCostModGame",
+              "nameIncludes": "ตัวอะไร",
+              "amount": -2,
+              "minCost": 2
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ตัวอะไรสักอย่างที่เป็นมิตรและพูดมาก",
       "note": "จุติ : ย้าย Avatar ศัตรูที่มี Power ต่ำกว่าใบนี้ ไป Magic Zone เป็น ข้ารับใช้ของ มนุษย์ดาว R18"
     },
@@ -752,22 +872,9 @@
           "trigger": {
             "on": "activatedFromHand"
           },
-          "cost": [
-            {
-              "op": "sacrifice",
-              "filter": {
-                "nameIncludes": [
-                  "ข้ารับใช้ของ มนุษย์ดาว R18"
-                ]
-              },
-              "max": 2
-            }
-          ],
           "actions": [
             {
-              "op": "summonSelfAndBoostBasePowerPerSacrificed",
-              "per": 3,
-              "paidCost": true
+              "op": "sacServantsThenSummonSelf"
             }
           ]
         },
@@ -784,7 +891,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "กัล มนุษย์ดาว R18"
     },
     {
@@ -796,6 +903,14 @@
             "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "oppAvatar": {
+              "filter": {
+                "powerMin": 8
+              }
+            }
+          },
+          "condLabel": "ฝ่ายตรงข้ามต้องมี Avatar POWER 8 ขึ้นไป",
           "cost": [
             {
               "op": "discard",
@@ -805,19 +920,12 @@
           ],
           "actions": [
             {
-              "op": "moveAvatarToMagicZone",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "powerMin": 8,
-                "count": 1
-              }
+              "op": "krakenMove"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "คราเค่น ปลาหมึกปีศาจ",
       "note": "สั่งใช้ ทิ้งมือ 1 : ย้าย Avatar ศัตรู Power >= 8 ไป Magic Zone"
     },
@@ -996,17 +1104,24 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,podi"
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "scoutAndSummonGodOrMill",
-              "count": 1
+              "op": "scout",
+              "count": 1,
+              "filter": {
+                "type": "Avatar",
+                "symbol": "เทพ"
+              },
+              "dest": "avatar",
+              "paidCost": true,
+              "restTo": "hell"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "มิสเตอร์โบโบ้",
       "note": "พอดี จุติ : สอดแนม 1 ใบ ถ้าเป็น เทพ อัญเชิญ จุติ ถ้าไม่ใช่ ลงนรก"
     },
@@ -1034,20 +1149,8 @@
     },
     {
       "code": "BT09-029",
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "สตางค์น้องชายแบงค์ ตัวเขียว",
       "keywords": [
         "สามัคคี"
@@ -1150,14 +1253,14 @@
       "code": "BT09-032",
       "abilities": [
         {
+          "keyword": "สั่งใช้",
           "trigger": {
             "on": "enemySummonCountMinThisTurn",
             "min": 3
           },
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": false
+              "op": "summonSelfFromHandFree"
             }
           ]
         },
@@ -1173,7 +1276,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "วินดิโก้",
       "note": "เมื่อศัตรูอัญเชิญใบที่ 3 อัญเชิญลงสนาม / เมื่ออัญเชิญ ศัตรูเลือกอวตาร 1 ใบ แล้วกวาดที่เหลือลงนรก",
       "noPaidSummon": true
@@ -1184,19 +1287,21 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "podi"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "selfPaidExact": true
+          },
+          "condLabel": "พอดี: ต้องอัญเชิญแบบจ่าย Cost พอดี",
           "actions": [
             {
-              "op": "copyEnemyAvatarStats",
-              "duration": "endOfTurn"
+              "op": "copyEnemyAvatarStats"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "สกินวอคเกอร์",
       "note": "พอดี สั่งใช้ : ก๊อปปี้ stats ศัตรู 1 ใบจนจบเทิร์น"
     },
@@ -1223,20 +1328,15 @@
                 "โล่มนุษย์"
               ],
               "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
                 "nameIncludes": [
                   "แห่หัว"
-                ],
-                "count": 1
-              },
-              "duration": "untilNextEnemyTurnEnd"
+                ]
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ปอนด์ สมาชิกลัทธิแห่หัว",
       "note": "เนรเทศนรก 1 ใบ -> ให้ ลูกฮึด + โล่มนุษย์ แก่ แห่หัว 1 ใบ"
     },
@@ -1246,23 +1346,11 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "afterCombatSelfAttackedOrDefended"
+            "on": "summoned"
           },
           "actions": [
             {
-              "op": "reduceSelfPowerByCombatantPower"
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "static",
-            "if": "self.power<=0"
-          },
-          "actions": [
-            {
-              "op": "destroySelf"
+              "op": "sendOtherOwnAvatarsToHell"
             }
           ]
         },
@@ -1279,30 +1367,19 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เนฟิล ยักษ์ตัวสุดท้าย",
       "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1",
       "uniqueOnField": true,
       "blockModification": true,
-      "cannotBeAttached": true
+      "cannotBeAttached": true,
+      "reducePowerByFoeAfterCombat": true
     },
     {
       "code": "BT09-036",
       "name": "ภูติผลไม้ มะม่วง",
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "ได้รับ โล่มนุษย์ ถ้ามี ป่าพงไพร",
       "grantKeywordIfLandNameIncludes": {
         "name": "ป่าพงไพร เผ่าพงศ์พันธุ์",
@@ -1346,20 +1423,8 @@
     {
       "code": "BT09-038",
       "name": "ภูติผลไม้ มะเฟือง",
-      "abilities": [
-        {
-          "keyword": "เตะไข่",
-          "trigger": {
-            "on": "nutKickActivated"
-          },
-          "actions": [
-            {
-              "op": "nutKickTarget"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "ได้รับ เตะไข่ ถ้ามี ป่าพงไพร และอีกฝ่ายมี Life คว่ำ",
       "grantKeywordIfLandNameIncludes": {
         "name": "ป่าพงไพร เผ่าพงศ์พันธุ์",
@@ -1651,21 +1716,8 @@
     },
     {
       "code": "BT09-046",
-      "abilities": [
-        {
-          "keyword": "จุติ",
-          "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
-          },
-          "actions": [
-            {
-              "op": "moveEnemyAvatarToLowerPowerToMagicServant"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ตัวอะไรสักอย่าง",
       "note": "จุติ : ย้าย Avatar ศัตรูที่มี Power ต่ำกว่าใบนี้ ไป Magic Zone เป็น ข้ารับใช้ของ มนุษย์ดาว R18"
     },
@@ -1683,20 +1735,8 @@
     },
     {
       "code": "BT09-049",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "playMagic"
-          },
-          "actions": [
-            {
-              "op": "pipoApologyForgiven"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "ขอโทษสังคม",
       "note": "การขอโทษจาก DJ ปีโป้ ได้รับการยกโทษเสมอ",
       "costOnlyForNameIncludes": [
@@ -1714,26 +1754,15 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "rollDoubleEvenBanishEvilSpirit"
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "static",
-            "if": "banishedEvilSpiritMin:3"
-          },
-          "actions": [
-            {
-              "op": "instantWin"
+              "op": "bloodyMaryRoll"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "บลัดดี้แมรี่",
-      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม"
+      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม",
+      "stayOnMagic": true
     },
     {
       "code": "BT09-051",
@@ -1861,9 +1890,18 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:จอมเวทย์"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"จอมเวทย์\"",
           "actions": [
             {
               "op": "destroyEnemyAvatarsPowerSumMax",
@@ -1872,7 +1910,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "คาถา เสกควายเข้าท้อง",
       "note": "ใช้ได้เมื่อมี จอมเวทย์ : ทำลาย Avatar ศัตรูกี่ใบก็ได้ที่ Power รวม <= 4"
     },
@@ -2104,19 +2142,19 @@
       "code": "BT09-061",
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "combatAllyDestroyedEnemy",
-            "if": "allyPowerMin:8"
+            "on": "ownAvatarFights"
           },
           "actions": [
             {
-              "op": "unrevealTopEnemyLife",
-              "count": 1
+              "op": "grantLifeOnBattleKillCombatOwn",
+              "powerMin": 8
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ทะลุบ้านทะลุโกศ",
       "note": "เมื่อ Avatar Power >= 8 ทำลายศัตรูจากการต่อสู้ : หงาย LIFE ศัตรู 1"
     },
@@ -2124,18 +2162,18 @@
       "code": "BT09-062",
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "battlePhaseStart"
+            "on": "oppBattlePhaseStart"
           },
           "actions": [
             {
-              "op": "suppressAllAvatarAbilities",
-              "duration": "endOfTurn"
+              "op": "nullifyAllAvatarsEOT"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ตัดเน็ต",
       "note": "เมื่อเข้าสู่ Battle Phase : ปลดความสามารถ Avatar ทั้งสองฝ่ายทั้งหมดจนจบเทิร์น"
     },
@@ -2143,19 +2181,22 @@
       "code": "BT09-063",
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "allyBattleStart",
-            "if": "allySymbol:ยักษ์"
+            "on": "ownAvatarFights"
           },
+          "requireFighterSymbolAny": [
+            "ยักษ์"
+          ],
           "actions": [
             {
-              "op": "tapOtherAllySymbolAndAddPower",
+              "op": "tapAllyAddPowerToFighter",
               "symbol": "ยักษ์"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ลงกาโพรเทคชั่น",
       "note": "เมื่อ Avatar ยักษ์ ฝ่ายเราต่อสู้ : นอน ยักษ์ ใบอื่น เอา POWER มาเพิ่ม"
     },
@@ -2212,9 +2253,25 @@
               }
             }
           ]
+        },
+        {
+          "trigger": {
+            "on": "milled"
+          },
+          "actions": [
+            {
+              "op": "attachFromHellToAvatar",
+              "targetFilter": {
+                "nameIncludes": [
+                  "เทพธิดาแห่งวัลฮัลลา"
+                ]
+              },
+              "optional": true
+            }
+          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "หอกศักดิ์สิทธิ์ เอ็ดดา"
     },
     {
@@ -2245,17 +2302,16 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "moveEnemyHellCardToDeckTop",
-              "count": 1
+              "op": "oppHellToDeckTop"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "กระบองตำรวจ",
       "note": "สวม ตำรวจ / ทำลายศัตรูจากการต่อสู้ -> นำการ์ดในนรกศัตรู 1 ใบ ไว้บนสุด Deck",
       "attachOnly": {
@@ -2266,41 +2322,17 @@
     },
     {
       "code": "BT09-069",
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "limitAvatarSummonPerTurnAll",
-              "limit": 2
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ด่านตรวจเข้าเมือง",
-      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น"
+      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น",
+      "limitAvatarSummonsPerTurn": 2
     },
     {
       "code": "BT09-070",
       "name": "สวนกล้วยหนีภาษี",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "blockLandPlay"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "blockAllLandPlay": true,
       "destroyAfterGlobalEndPhases": 4,
       "note": "ห้ามทุกคนใช้ Land / ลงนรกหลัง 4 End Phases"
@@ -2364,10 +2396,19 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:ผู้รู้ความจริง"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "ผู้รู้ความจริง"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ผู้รู้ความจริง\" บน Avatar Zone",
           "actions": [
             {
               "op": "swapHandCardWithDeckTop"
@@ -2375,7 +2416,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "โพเดียมสมาคมผู้รู้ความจริง",
       "note": "สั่งใช้ (มี ผู้รู้ความจริง) : สลับการ์ดบนมือ 1 ใบ กับใบบนสุด Deck"
     },
@@ -2384,9 +2425,9 @@
       "abilities": [
         {
           "trigger": {
-            "on": "magicActivated",
-            "if": "magicSymbol:ฤษี"
+            "on": "ownPlayMagic"
           },
+          "requireMagicSymbol": "ฤษี",
           "actions": [
             {
               "op": "draw",
@@ -2395,7 +2436,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "สำนักภฤคุ",
       "note": "เมื่อมีการใช้ Magic ฤษี : จั่ว 1"
     },
@@ -2426,29 +2467,17 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ตู้เสื้อผ้าของริกกี้",
       "note": "เมื่อ ริกกี้ ทำลายศัตรูจากการต่อสู้ : เอา หนังมนุษย์ ชุดแก้แค้น จากนรกเข้า Deck"
     },
     {
       "code": "BT09-075",
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "modifyEnemyAvatarCost",
-              "amount": -1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ห้างโรงเกลือ",
-      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1"
+      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1",
+      "enemyCostAura": -1
     }
   ]
 }

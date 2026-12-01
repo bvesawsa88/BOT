@@ -46,22 +46,9 @@
       "codes": [
         "BT05-069"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "allowPowerAsGem",
-              "symbol": "ยักษ์"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "powerAsGemForSymbol": "ยักษ์",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ POWER ของ Avatar ยักษ์ บนมือแทนค่า GEM"
     },
     {
@@ -155,7 +142,8 @@
         "BT06-060"
       ],
       "abilities": [],
-      "parseStatus": "partial"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: สั่งใช้ช่วง End Phase จาก Land"
     },
     {
       "name": "โคกอีสานนูน",
@@ -252,19 +240,18 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
               "target": {
                 "select": "all",
                 "type": "Avatar",
                 "side": "any",
-                "zone": "avatarZone"
+                "zone": "avatarZone",
+                "ex": "โดนใจ"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "ฐานหุ่นนักรบผู้กล้า ซีทันยาน",
@@ -295,22 +282,10 @@
       "codes": [
         "BT09-069"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "limitAvatarSummonPerTurnAll",
-              "limit": 2
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น",
+      "limitAvatarSummonsPerTurn": 2
     },
     {
       "name": "ดินแดนยุติธรรม",
@@ -445,22 +420,10 @@
       "codes": [
         "BT05-068"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "destroyPowerZeroAvatars"
-            }
-          ]
-        }
-      ],
-      "destroyHostIfPower0": true,
-      "parseStatus": "auto",
-      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย",
+      "destroyPowerZero": true
     },
     {
       "name": "ทุ่งนาแดนนี้(ไม่มีความหมาย)",
@@ -537,19 +500,19 @@
       "abilities": [
         {
           "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
+            "on": "landPlayed"
           },
           "actions": [
             {
-              "op": "limitAvatarZoneCountAll",
+              "op": "trimAvatarZones",
               "limit": 3
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ"
+      "parseStatus": "verified",
+      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ",
+      "avatarZoneLimit": 3
     },
     {
       "name": "บิฟร็อสต์ สะพานสายรุ้ง",
@@ -566,23 +529,32 @@
             {
               "op": "grantKeyword",
               "keyword": "สามัคคี",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              },
-              "duration": "endOfTurn"
+              "until": "endOfTurn",
+              "filter": {
+                "type": "Avatar"
+              }
             }
           ]
         },
         {
           "trigger": {
-            "on": "milledByPurpleGodOrMagic"
+            "on": "milled"
+          },
+          "requireMillSource": {
+            "anyOf": [
+              {
+                "type": "Avatar",
+                "symbol": "เทพ",
+                "color": "ม่วง"
+              },
+              {
+                "type": "Magic"
+              }
+            ]
           },
           "actions": [
             {
-              "op": "returnSelfToHandFromHell"
+              "op": "returnSelfToHand"
             }
           ]
         }
@@ -593,7 +565,7 @@
       "nameAliases": [
         "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อมีการธรณีสูบ : ให้ สามัคคี แก่อวตาร 1 ใบ / ถูกธรณีสูบด้วยเทพม่วง/เวท เอาขึ้นมือ"
     },
     {
@@ -877,23 +849,10 @@
         "CC02-060",
         "ODY1-083"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "setGlobalAttackLimit",
-              "count": 1
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "destroyAfterGlobalEndPhases": 4,
       "attackLimitPerTurn": 1,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "โจมตีได้แค่ 1 ตัวต่อเทิร์น อยู่บนสนาม 4 เทิร์น"
     },
     {
@@ -1156,21 +1115,9 @@
       "codes": [
         "BT04-058"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "blockLifeUnreveal"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "blockLifeUnreveal": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "LIFE Card ทั้งสองฝ่ายห้ามเปลี่ยนเป็นสภาพคว่ำ"
     },
     {
@@ -1230,33 +1177,8 @@
       "codes": [
         "BT08-064"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "magicActivated",
-            "if": "magicNameIncludes:คาถา"
-          },
-          "actions": [
-            {
-              "op": "setMagicFromHellFaceDown",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "activated"
-          },
-          "oncePerTurn": true,
-          "actions": [
-            {
-              "op": "summonMageUsingFaceDownMagicAsGem"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "note": "เมื่อใช้ คาถา วาง Magic จากนรกแบบคว่ำ / สั่งใช้ : อัญเชิญ จอมเวทย์ โดยใช้ Magic คว่ำเป็น Gem"
     },
     {
@@ -1401,47 +1323,60 @@
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "whileOnField",
-              "layer": 3,
               "target": {
                 "select": "all",
                 "type": "Avatar",
                 "side": "any",
                 "zone": "avatarZone",
-                "symbol": "คน"
+                "symbol": "คน",
+                "nameIncludes": [
+                  "ตำรวจ"
+                ]
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "grantKeywordAura": [
+        {
+          "keyword": "สามัคคี",
+          "nameIncludes": [
+            "ตำรวจ"
+          ],
+          "symbols": [
+            "หุ่นยนต์"
+          ]
+        },
+        {
+          "keyword": "โล่มนุษย์",
+          "nameIncludes": [
+            "ตำรวจ"
+          ],
+          "symbols": [
+            "ผี"
+          ]
+        }
+      ]
     },
     {
       "name": "สภาแบงค์",
       "codes": [
         "BT06-061"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "modifyHandCostAndGem",
-              "nameIncludes": "แบงค์",
-              "costDelta": -1,
-              "gemColor": "colorless"
-            }
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี",
+      "landHandCostAura": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "แบงค์"
           ]
-        }
-      ],
-      "gemAsCostForNameIncludes": "แบงค์",
-      "gemAsCostColor": "colorless",
-      "hostCostDelta": -1,
-      "parseStatus": "auto",
-      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี"
+        },
+        "amount": -1
+      },
+      "handGemColorlessForNameIncludes": "แบงค์"
     },
     {
       "name": "สมชาย ห้องเช่าถูกๆ",
@@ -1554,22 +1489,10 @@
       "codes": [
         "BT09-070"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "blockLandPlay"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "blockAllLandPlay": true,
       "destroyAfterGlobalEndPhases": 4,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ห้ามทุกคนใช้ Land / ลงนรกหลัง 4 End Phases"
     },
     {
@@ -1863,7 +1786,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ : นำ Tank Ranger Symbol คน บนมือไปสวมให้รถถัง"
     },
     {
@@ -1902,8 +1825,21 @@
       "codes": [
         "BT10-071"
       ],
-      "abilities": [],
-      "parseStatus": "partial"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "podcastReveal"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "Podcast Untitled Case",

@@ -2,31 +2,12 @@
   "cards": [
     {
       "code": "BT05-001",
-      "abilities": [
-        {
-          "keyword": "พอดี",
-          "trigger": {
-            "on": "aboutToBeDestroyed",
-            "if": "self.podi"
-          },
-          "cost": [
-            {
-              "op": "discard",
-              "from": "hand",
-              "count": 1
-            }
-          ],
-          "actions": [
-            {
-              "op": "preventDestruction"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "กุ่ย นักเอาตัวรอด",
       "exactGemPay": true,
-      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย"
+      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย",
+      "surviveByDiscardIfExact": true
     },
     {
       "code": "BT05-002",
@@ -40,12 +21,11 @@
           "actions": [
             {
               "op": "modifyPower",
-              "amountPer": "otherOwnAvatarNameIncludes",
+              "amountPer": "ownAvatarNameIncludes",
               "nameIncludes": [
                 "แมลงปอ"
               ],
               "per": 1,
-              "layer": 3,
               "target": {
                 "select": "self"
               }
@@ -79,7 +59,7 @@
                 "nameIncludes": [
                   "แมลงปอ"
                 ],
-                "distinctFromSacrificed": true
+                "nameNot": "sacrificed"
               },
               "dest": "avatar",
               "paidCost": true
@@ -87,7 +67,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "แมลงปอนางพญา",
       "note": "Cost บนมือลดตามแมลงปอนรก / POWER เพิ่มตามแมลงปอนอกจากตัวเอง / เซ่นแมลงปอ 1 ใบ อัญเชิญแมลงปอชื่อไม่ซ้ำจากนรก",
       "costDeltaInHandPerHell": {
@@ -95,6 +75,13 @@
           "แมลงปอ"
         ],
         "amountPer": -1
+      },
+      "handCostPerHellNameIncludes": {
+        "nameIncludes": [
+          "แมลงปอ"
+        ],
+        "type": "Avatar",
+        "per": -1
       }
     },
     {
@@ -146,39 +133,8 @@
     },
     {
       "code": "BT05-004",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "summonedByAvatarNameIncludes",
-            "name": "อัศวินโต๊ะกลม"
-          },
-          "actions": [
-            {
-              "op": "chooseDestroy",
-              "target": {
-                "select": "choose",
-                "side": "enemy",
-                "count": 1
-              }
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasOtherName:อัศวินโต๊ะกลม"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordToHost",
-              "keyword": "สามัคคี"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ทริสทัน อัศวินโต๊ะกลมแห่งความแม่นยำ",
       "grantKeywordIfAllyNameIncludes": {
         "name": "อัศวินโต๊ะกลม",
@@ -365,21 +321,8 @@
     },
     {
       "code": "BT05-011",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "allowOppTurnMagic",
-              "symbol": "ฤๅษี"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ฤๅษี ภฤคุ",
       "allowOppTurnMagic": "ฤๅษี",
       "expandReactOppTurn": {
@@ -395,25 +338,11 @@
     },
     {
       "code": "BT05-012",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "blockHellSummonAll"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "เจนนี่ อย่าบู้บี้เลขา",
       "blockHellSummon": true,
-      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้",
-      "noHellSummon": true
+      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้"
     },
     {
       "code": "BT05-013",
@@ -693,24 +622,6 @@
       "code": "BT05-023",
       "abilities": [
         {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyDeclareAttack"
-          },
-          "fromHand": true,
-          "payCostSummon": true,
-          "noJuti": true,
-          "actions": [
-            {
-              "op": "summonSelfFromHandPaying",
-              "paidCost": false
-            },
-            {
-              "op": "redirectPendingAttackToSelf"
-            }
-          ]
-        },
-        {
           "keyword": "คำสั่งเสีย",
           "trigger": {
             "on": "destroyed"
@@ -723,8 +634,9 @@
           ]
         }
       ],
-      "parseStatus": "auto",
-      "name": "นักรบ ฮอล"
+      "parseStatus": "partial",
+      "name": "นักรบ ฮอล",
+      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
     },
     {
       "code": "BT05-024",
@@ -790,45 +702,126 @@
       "code": "BT05-026",
       "abilities": [
         {
-          "trigger": {
-            "on": "milledOrAddedToHandByPurpleGod"
-          },
-          "actions": [
-            {
-              "op": "freeSummonSelfIfLandAsgardAndPurpleGod"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "millSelfChoose",
-              "max": 5
-            }
-          ],
           "actions": [
             {
-              "op": "modifyPowerPerMilled",
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "symbol": "เทพ",
-                "color": "purple",
-                "count": 1
-              }
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ธรณีสูบ 1 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 1
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 1,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 2 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 2
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 2,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 3 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 3
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 3,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 4 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 4
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 4,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 5 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 5
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 5,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "name": "เฮล่า เทพแอสการ์ดแห่งความตาย",
       "freeSummonWhen": {
         "drawnOrMilledBy": {
@@ -843,7 +836,7 @@
           "color": "ม่วง"
         }
       },
-      "note": "ถูกหยิบ/ธรณีสูบด้วยเทพม่วง + มีแลนด์แอสการ์ด + มีเทพม่วง -> อัญเชิญฟรี / ธรณีสูบ 5 ใบ บัฟ POWER เทพม่วง"
+      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
     },
     {
       "code": "BT05-027",
@@ -1196,64 +1189,22 @@
     },
     {
       "code": "BT05-037",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordSelf",
-              "keyword": "เตะไข่"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "หมาเครื่องบิน Super Air",
       "grantKeywordIfAllyNameIncludes": {
-        "name": "Super Air",
+        "nameIncludes": "เครื่องบิน Super Air",
         "keyword": "เตะไข่"
       },
       "note": "ได้รับ เตะไข่ ถ้ามี Super Air บนสนาม"
     },
     {
       "code": "BT05-038",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "allyDestroying",
-            "filter": {
-              "nameIncludes": "Super Air"
-            }
-          },
-          "actions": [
-            {
-              "op": "destroySelfInstead"
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTarget"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ผู้โดยสาร Super Air",
       "protectReplaceForNameIncludes": "เครื่องบิน Super Air",
-      "cannotBeAttackTargetIfOwnNameIncludes": "Super Air",
-      "protectReplaceIfHostNameIncludes": "Super Air",
+      "cannotBeAttackTargetIfOwnNameIncludes": "เครื่องบิน Super Air",
       "note": "สังเวยแทน Super Air ถูกทำลาย / ห้ามตกเป็นเป้าการโจมตี"
     },
     {
@@ -1283,20 +1234,8 @@
     },
     {
       "code": "BT05-040",
-      "abilities": [
-        {
-          "keyword": "ลูกฮึด",
-          "trigger": {
-            "on": "fireInTheBellyActivated"
-          },
-          "actions": [
-            {
-              "op": "fireInTheBellyWin"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "วานรแบงค์",
       "keywords": [
         "ลูกฮึด"
@@ -1310,10 +1249,16 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost",
-            "ownAvatarNameIncludes": [
-              "รถถัง"
-            ]
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "รถถัง"
+                ]
+              }
+            }
           },
           "actions": [
             {
@@ -1347,17 +1292,20 @@
         },
         {
           "trigger": {
-            "on": "hostBattleVsEnemySymbol",
-            "symbol": "ต่างชาติ"
+            "on": "hostBattleStart"
           },
+          "foeSymbolAny": [
+            "ต่างชาติ"
+          ],
+          "requireHostNameIncludes": "รถถัง",
           "actions": [
             {
-              "op": "sendOpponentCombatantToBottomDeck"
+              "op": "foeToDeckBottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "จ่ายุทธ Tank Ranger",
       "note": "จุติ (ถ้ามีรถถัง) ทำลายต่างชาติ 1 ใบ / สวมใส่รถถัง / เมื่อรถถังที่สวมสู้กับต่างชาติ เอาเข้าใต้ Deck"
     },
@@ -1406,37 +1354,23 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "declareAttack",
-            "if": "source==self"
+            "on": "declareAttack"
           },
           "actions": [
             {
               "op": "modifyPower",
               "amount": 1,
               "duration": "endOfTurn",
-              "layer": 4,
               "target": {
                 "select": "self"
               }
             }
           ]
-        },
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyDeclareAttack"
-          },
-          "oncePerTurn": true,
-          "actions": [
-            {
-              "op": "redirectAttackToSelf"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "name": "อาจารย์หลี ปรมาจารย์มวยจีน",
-      "note": "อัตโนมัติ เมื่อโจมตี POWER +1 / ย้ายเป้าโจมตีมาที่ตัวเอง"
+      "note": "ยังไม่รองรับ: ย้ายเป้าการโจมตีมาที่ตัวเองเมื่อฝ่ายตรงข้ามประกาศโจมตี"
     },
     {
       "code": "BT05-045",
@@ -1471,13 +1405,12 @@
           },
           "actions": [
             {
-              "op": "stealRandomHandUntilTurnEnd",
-              "costOnly": true
+              "op": "stealRandomHandUntilTurnEnd"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "รับซื้อของโจร",
       "note": "สุ่มหยิบการ์ด 1 ใบจากมือฝ่ายตรงข้ามขึ้นมือเรา ใช้เป็น cost ได้เท่านั้น คืนเมื่อจบเทิร์น"
     },
@@ -1573,7 +1506,10 @@
           "trigger": {
             "on": "activated"
           },
-          "requireSummonedOnlySuperAirOrNone": true,
+          "cond": {
+            "summonedOnlyNameIncludesOrNone": "Super Air"
+          },
+          "condLabel": "ในเทิร์นนี้ต้องยังไม่อัญเชิญ Avatar หรืออัญเชิญแค่ \"Super Air\"",
           "actions": [
             {
               "op": "becomeAvatar",
@@ -1586,7 +1522,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "เครื่องบิน Super Air"
     },
     {
@@ -1628,45 +1564,76 @@
       "abilities": [
         {
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
-          "options": [
+          "actions": [
             {
-              "label": "สวมใส่ ตีพ่อ และ ตีแม่ ให้เปรต",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "deckPickAndAttach",
-                  "filter": {
-                    "nameIncludes": [
-                      "ตีพ่อ",
-                      "ตีแม่"
-                    ]
-                  },
-                  "targetFilter": {
-                    "symbol": "เปรต"
-                  }
-                }
-              ]
-            },
-            {
-              "label": "เอา Avatar เปรต จาก Deck ขึ้นมือ",
-              "actions": [
+                  "label": "สวมใส่ ตีพ่อ และ ตีแม่ จาก Deck ให้เปรต",
+                  "actions": [
+                    {
+                      "op": "deckAttachNamesToPick",
+                      "names": [
+                        "ตีพ่อ",
+                        "ตีแม่"
+                      ],
+                      "targetFilter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      }
+                    }
+                  ]
+                },
                 {
-                  "op": "deckPick",
-                  "filter": {
-                    "type": "Avatar",
-                    "symbol": "เปรต"
+                  "label": "นำ Avatar เปรต จาก Deck ขึ้นมือ",
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
+                },
+                {
+                  "label": "ทำทั้ง 1) และ 2) (สาหัส)",
+                  "cond": {
+                    "critical": true
                   },
-                  "dest": "hand",
-                  "shuffleAfter": true
+                  "actions": [
+                    {
+                      "op": "deckAttachNamesToPick",
+                      "names": [
+                        "ตีพ่อ",
+                        "ตีแม่"
+                      ],
+                      "targetFilter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      }
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "เปรต"
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
-          ],
-          "doBothIfSahat": true
+          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "พลังแห่งการตีพ่อตีแม่",
       "note": "สวม ตีพ่อ ตีแม่ จาก Deck ให้เปรต หรือ เอาเปรตขึ้นมือ (สาหัส ทำทั้งคู่)"
     },
@@ -1753,23 +1720,10 @@
     },
     {
       "code": "BT05-060",
-      "abilities": [
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemySearchDeckToHand"
-          },
-          "react": true,
-          "actions": [
-            {
-              "op": "cancelSearchDeck"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "เหน็บกินมือ",
-      "note": "เมื่อฝ่ายตรงข้ามจะนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ : ยกเลิกผลความสามารถนั้น"
+      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
     },
     {
       "code": "BT05-061",
@@ -1779,7 +1733,14 @@
           "trigger": {
             "on": "avatarTapped"
           },
-          "requireEnemyTappedMin": 2,
+          "cond": {
+            "oppAvatar": {
+              "filter": {
+                "tapped": true
+              },
+              "min": 2
+            }
+          },
           "actions": [
             {
               "op": "chooseDestroy",
@@ -1795,7 +1756,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "แผนการ : เพดานถล่ม"
     },
     {
@@ -1824,27 +1785,14 @@
     },
     {
       "code": "BT05-063",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "protectSymbolChange"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
       "hostCannotChangeSymbol": true,
-      "hostAttachNameIncludes": "หุ่นยนต์",
-      "note": "สวมใส่หุ่นยนต์ ห้ามถูกเปลี่ยน Symbol"
+      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
     },
     {
       "code": "BT05-064",
@@ -1945,9 +1893,9 @@
           ]
         }
       ],
-      "hostSymbolReplace": "เครื่องจักร",
+      "hostSymbolReplace": "หุ่นยนต์",
       "destroyHostOnLeave": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้งมือ 1 แล้วอัญเชิญ Avatar Cost≤3 จากนรก แล้วสวมตัวเอง · โฮสต์เป็นเครื่องจักร · ใบนี้หลุดสนามแล้วโฮสต์ลงนรก"
     },
     {
@@ -1978,48 +1926,22 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "Hot Zone",
       "note": "สั่งใช้ : นำ Tank Ranger Symbol คน บนมือไปสวมให้รถถัง"
     },
     {
       "code": "BT05-068",
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "destroyPowerZeroAvatars"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ทรายดูด",
       "destroyPowerZero": true,
-      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย",
-      "destroyHostIfPower0": true
+      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย"
     },
     {
       "code": "BT05-069",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "allowPowerAsGem",
-              "symbol": "ยักษ์"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "กรุงลงกา",
       "powerAsGemForSymbol": "ยักษ์",
       "note": "ใช้ POWER ของ Avatar ยักษ์ บนมือแทนค่า GEM"

@@ -33,7 +33,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ ริกกี้ ทำลายศัตรูจากการต่อสู้ : เอา หนังมนุษย์ ชุดแก้แค้น จากนรกเข้า Deck"
     },
     {
@@ -80,10 +80,19 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:ผู้รู้ความจริง"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "ผู้รู้ความจริง"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี \"ผู้รู้ความจริง\" บน Avatar Zone",
           "actions": [
             {
               "op": "swapHandCardWithDeckTop"
@@ -91,7 +100,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ (มี ผู้รู้ความจริง) : สลับการ์ดบนมือ 1 ใบ กับใบบนสุด Deck"
     },
     {
@@ -184,9 +193,9 @@
       "abilities": [
         {
           "trigger": {
-            "on": "magicActivated",
-            "if": "magicSymbol:ฤษี"
+            "on": "ownPlayMagic"
           },
+          "requireMagicSymbol": "ฤษี",
           "actions": [
             {
               "op": "draw",
@@ -195,7 +204,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อมีการใช้ Magic ฤษี : จั่ว 1"
     },
     {
@@ -213,52 +222,27 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "allowExtraNormalMagicFilter",
-              "filter": {
-                "nameIncludes": [
-                  "คาถา"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==constructZone,ownAvatarNameIncludes:จอมเวทย์"
-          },
-          "actions": [
-            {
-              "op": "cannotBeTargetedByEnemy"
+              "op": "allowExtraMagic",
+              "nameIncludes": "คาถา"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ"
+      "parseStatus": "verified",
+      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ",
+      "cannotBeAttackTargetIf": {
+        "allyNameIncludes": "จอมเวทย์"
+      }
     },
     {
       "name": "ห้างโรงเกลือ",
       "codes": [
         "BT09-075"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "modifyEnemyAvatarCost",
-              "amount": -1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1",
+      "enemyCostAura": -1
     }
   ]
 }

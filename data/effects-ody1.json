@@ -534,27 +534,12 @@
     {
       "code": "ODY1-080",
       "name": "รั้วของชาติ",
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "keywords": [
         "โล่มนุษย์"
       ],
-      "note": "Avatar ที่สวมใส่การ์ดใบนี้ได้รับความสามารถ โล่มนุษย์",
-      "grantKeywordAura": {
-        "keyword": "โล่มนุษย์"
-      }
+      "note": "Avatar ที่สวมใส่การ์ดใบนี้ได้รับความสามารถ โล่มนุษย์"
     },
     {
       "code": "ODY1-077",
@@ -1076,21 +1061,8 @@
     {
       "code": "ODY1-083",
       "name": "มวยทะเลลลลลล",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "setGlobalAttackLimit",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "destroyAfterGlobalEndPhases": 4,
       "attackLimitPerTurn": 1,
       "note": "โจมตีได้แค่ 1 ตัวต่อเทิร์น อยู่บนสนาม 4 เทิร์น"
@@ -1149,20 +1121,8 @@
     {
       "code": "ODY1-023",
       "name": "จ่ามะนาว",
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "keywords": [
         "โล่มนุษย์"
       ],
@@ -1290,20 +1250,8 @@
     {
       "code": "ODY1-019",
       "name": "รัททาทุย",
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "keywords": [
         "สามัคคี"
       ],
@@ -1312,26 +1260,8 @@
     {
       "code": "ODY1-017",
       "name": "รัททาทุย นางพญา",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "drawPhaseFirst"
-          },
-          "condition": {
-            "selfInDeck": true
-          },
-          "actions": [
-            {
-              "op": "replaceDrawWithSelf",
-              "target": {
-                "select": "self"
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "replaceFirstDrawWithSelf": true,
       "note": "Draw Phase แรก นำจาก Deck ขึ้นมือแทนการจั่ว"
     },
@@ -1693,22 +1623,9 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTargetIfAllySymbolOnField",
-              "symbol": "ผี"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "cannotBeAttackTargetIfOwnSymbolOther": "ผี",
       "note": "จุติ : เรียก ผี จาก Deck / ตราบเท่าที่มี ผี อื่น ศัตรูห้ามเลือกเป็นเป้าโจมตี"
     },

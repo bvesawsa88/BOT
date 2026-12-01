@@ -140,10 +140,14 @@ function padDecks(st) {
   const des = put(st, 'A.avatar', 'BT10-026');
   const indra = put(st, 'A.avatar', 'SD01-003');
   const spell = put(st, 'A.hand', 'BT07-051');
+  const foe = put(st, 'B.avatar', 'SD01-006'); // เป้าของคาถา ปลดอาวุสสิวะ (POWER -3)
   padDecks(st);
   let fx = apply(st, { type: 'playMagic', k: spell, by: 'A', seed: 22 });
   if (fx.deny) fail('play คาถา deny: ' + fx.deny);
   drainReact(st, 23);
+  // คาถา ปลดอาวุสสิวะ เลือกเป้าศัตรูก่อน (ถ้าถามก่อน)
+  for (let g = 0; g < 3 && st.prompts[0] && st.prompts[0].kind === 'chooseBuff' && !BoT.promptCandidates(st, st.prompts[0]).includes(des); g++) apply(st, { type: 'chooseTarget', k: foe, by: 'A', seed: 30 + g });
+  drainReact(st, 33);
   const buffPr = (st.prompts || []).find(p => p.kind === 'chooseBuff') || (st.prompts || [])[0];
   ok(buffPr && buffPr.kind === 'chooseBuff', 'คาถา opens chooseBuff: ' + (buffPr && buffPr.kind));
   const buffCands = BoT.promptCandidates(st, buffPr);

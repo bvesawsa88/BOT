@@ -330,27 +330,30 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "allyBattleStart",
-            "if": "allyNameIncludes:จอมเวทย์"
+            "on": "ownAvatarFights"
           },
+          "requireFighterNameAny": [
+            "จอมเวทย์"
+          ],
           "actions": [
             {
-              "op": "modifyPowerPerHellNameCount",
+              "op": "modifyPower",
+              "amountPer": "ownHellNameCount",
               "nameIncludes": [
                 "คาถา"
               ],
               "per": 2,
-              "duration": "endOfCombat",
-              "layer": 4,
+              "duration": "combat",
               "target": {
-                "select": "allyCombatant"
+                "select": "combatOwn"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ จอมเวทย์ ต่อสู้ : POWER +2 ต่อจำนวน คาถา ในนรก"
     },
     {
@@ -547,18 +550,12 @@
           },
           "actions": [
             {
-              "op": "redirectAttackToAlly",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "count": 1
-              }
+              "op": "redirectAttackToOwnPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่ออีกฝ่ายโจมตี : ย้ายเป้าหมายการโจมตีไปอวตารฝ่ายเราที่เลือก"
     },
     {
@@ -647,18 +644,18 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "battlePhaseStart"
+            "on": "oppBattlePhaseStart"
           },
           "actions": [
             {
-              "op": "suppressAllAvatarAbilities",
-              "duration": "endOfTurn"
+              "op": "nullifyAllAvatarsEOT"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อเข้าสู่ Battle Phase : ปลดความสามารถ Avatar ทั้งสองฝ่ายทั้งหมดจนจบเทิร์น"
     },
     {
@@ -717,19 +714,19 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "combatAllyDestroyedEnemy",
-            "if": "allyPowerMin:8"
+            "on": "ownAvatarFights"
           },
           "actions": [
             {
-              "op": "unrevealTopEnemyLife",
-              "count": 1
+              "op": "grantLifeOnBattleKillCombatOwn",
+              "powerMin": 8
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ Avatar Power >= 8 ทำลายศัตรูจากการต่อสู้ : หงาย LIFE ศัตรู 1"
     },
     {
@@ -745,29 +742,14 @@
           },
           "actions": [
             {
-              "op": "redirectAttackToAlly",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "requireLink": true,
-                "count": 1
-              }
-            },
-            {
-              "op": "modifyPower",
-              "amount": 3,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "chosenAlly"
-              }
+              "op": "redirectAttackToLinkedAlly",
+              "amount": 3
             }
           ]
         }
       ],
       "gemAsCostColor": "colorless",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อศัตรูโจมตี : ย้ายเป้าโจมตีไปอวตาร Link ฝ่ายเรา + POWER +3 / ใช้ทิ้ง cost เรียก Link มี Gem 4 ไร้สี"
     },
     {
@@ -782,19 +764,43 @@
           },
           "cost": [
             {
-              "op": "sacrificeSelf"
+              "op": "sacrifice",
+              "filter": {
+                "type": "Avatar"
+              },
+              "count": 1
             }
           ],
           "actions": [
             {
-              "op": "diceRollDestroy",
-              "evenCount": 2,
-              "oddCount": 1
+              "op": "rollDieBranch",
+              "even": [
+                {
+                  "op": "destroy",
+                  "target": {
+                    "select": "choose",
+                    "type": "Avatar",
+                    "side": "enemy",
+                    "count": 2
+                  }
+                }
+              ],
+              "odd": [
+                {
+                  "op": "destroy",
+                  "target": {
+                    "select": "choose",
+                    "type": "Avatar",
+                    "side": "own",
+                    "count": 1
+                  }
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ส่งตัวเองลงนรก + ทอยเต๋า : คู่ ทำลายศัตรู 2 ใบ / คี่ ทำลายฝ่ายเรา 1 ใบ"
     },
     {
@@ -940,21 +946,8 @@
       "codes": [
         "BT08-055"
       ],
-      "abilities": [
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyTriggerKeyword",
-            "keyword": "คำสั่งเสีย"
-          },
-          "actions": [
-            {
-              "op": "negateTriggeredAbility"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "note": "เมื่ออีกฝ่ายใช้ คำสั่งเสีย : ยกเลิกความสามารถนั้น"
     },
     {
@@ -968,7 +961,14 @@
           "trigger": {
             "on": "avatarTapped"
           },
-          "requireEnemyTappedMin": 2,
+          "cond": {
+            "oppAvatar": {
+              "filter": {
+                "tapped": true
+              },
+              "min": 2
+            }
+          },
           "actions": [
             {
               "op": "chooseDestroy",
@@ -984,7 +984,7 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "พระคุ้มครอง",
@@ -1125,13 +1125,12 @@
           "react": true,
           "actions": [
             {
-              "op": "transferPowerFromOtherAllyToTarget",
-              "duration": "endOfCombat"
+              "op": "transferPowerFromOtherAllyToTarget"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่ออีกฝ่ายโจมตี : เลือก Avatar ใบอื่นที่ไม่ใช่เป้าหมาย นำ POWER มาบวกให้เป้าหมาย"
     },
     {
@@ -1390,19 +1389,22 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "allyBattleStart",
-            "if": "allySymbol:ยักษ์"
+            "on": "ownAvatarFights"
           },
+          "requireFighterSymbolAny": [
+            "ยักษ์"
+          ],
           "actions": [
             {
-              "op": "tapOtherAllySymbolAndAddPower",
+              "op": "tapAllyAddPowerToFighter",
               "symbol": "ยักษ์"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ Avatar ยักษ์ ฝ่ายเราต่อสู้ : นอน ยักษ์ ใบอื่น เอา POWER มาเพิ่ม"
     },
     {
@@ -1726,32 +1728,32 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "allyDestroyedSecondThisTurn"
+            "on": "ownAvatarDestroyed",
+            "if": "secondThisTurn"
           },
-          "cost": [
-            {
-              "op": "banishFromHell",
-              "count": 1
-            }
-          ],
           "actions": [
+            {
+              "op": "hellPick",
+              "filter": {},
+              "dest": "dark",
+              "optional": false
+            },
             {
               "op": "modifyPower",
               "amount": 8,
               "duration": "endOfTurn",
-              "layer": 4,
               "target": {
                 "select": "choose",
                 "type": "Avatar",
-                "side": "own",
-                "count": 1
+                "side": "own"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่ออวตารเราถูกทำลาย (ตัวที่ 2 ในเทิร์น) เนรเทศนรก 1 ใบ : POWER +8"
     },
     {
@@ -1760,22 +1762,9 @@
         "BT05-060",
         "CC02-056"
       ],
-      "abilities": [
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemySearchDeckToHand"
-          },
-          "react": true,
-          "actions": [
-            {
-              "op": "cancelSearchDeck"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "เมื่อฝ่ายตรงข้ามจะนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ : ยกเลิกผลความสามารถนั้น"
+      "abilities": [],
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
     },
     {
       "name": "แหม่อ้ายก็~~~",
@@ -1808,37 +1797,18 @@
       ],
       "abilities": [
         {
+          "keyword": "React",
           "trigger": {
-            "on": "enemyBattlePhaseStart"
+            "on": "oppBattlePhaseStart"
           },
           "actions": [
             {
-              "op": "grantAbilityToTarget",
-              "grantedAbility": {
-                "keyword": "อัตโนมัติ",
-                "trigger": {
-                  "on": "declareAttack",
-                  "if": "source==self"
-                },
-                "actions": [
-                  {
-                    "op": "drawOpponent",
-                    "count": 1
-                  }
-                ]
-              },
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              },
-              "duration": "endOfTurn"
+              "op": "grantDrawOppOnAttack"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เริ่ม Battle Phase ศัตรู : เลือกศัตรู 1 ใบ เมื่อโจมตี ให้เราจั่ว 1"
     },
     {

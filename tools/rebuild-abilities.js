@@ -18,8 +18,13 @@ const COLOR_SLUG = {
 const COLOR_TH = { red: 'แดง', blue: 'ฟ้า', purple: 'ม่วง', green: 'เขียว', colorless: 'ไร้สี' };
 
 const META_KEYS = [
+  'oppChoosesAttackTarget', 'cannotAttackUnlessAttached',
+  'drawOnAttachIfHostNameIncludes', 'combatSurvivePowerMinus',
+  'surviveByDiscardIfExact', 'blockHellSummon', 'destroyPowerZero',
+  'gemForConstruct', 'handGemColorlessForNameIncludes', 'landHandCostAura', 'setPowerIfAttachedNameMin', 'avatarZoneLimit', 'battleVictimsToDeck', 'blockOppLifeAttack', 'hostImmuneMagicDestroyIfUntapped', 'leaveReplaceByOtherNameIncludes', 'unlimitedMagicNameIncludes', 'drawPhaseScoutReplace',
+  'gemIfDistinctHellAvatarsMin', 'handCostPerHellNameIncludes', 'grantKeywordsIfCritical', 'protectReplaceEffectOnly',
   'deckActivateFirstMain', 'summonOnlyByNameIncludes', 'immuneOppAbilityDestroy', 'controlImmuneIf', 'deckGemForSelf', 'extraNormalMagicName', 'sendSelfToHellIf', 'protectReplaceCombatOnly', 'costDeltaIf', 'ownHandCostAura', 'destroyReplaceAttachFromHell', 'summonWhenScoutedBySymbol', 'scoutBonusForNames', 'hellGemForSummon', 'hellGemWhenPaid', 'ignoreNegativePowerIfHostNameIncludes', 'ignorePowerBuffsExceptAttachedName', 'cannotAttackUnlessAttachedName', 'immuneOppMagicIfOwnSymbolOther', 'noHostPowerText', 'uniqueMagicMax', 'returnToDeckOnHostDestroy', 'countsAsAvatarWhileAttached', 'controlImmuneOwnAvatarsIf', 'lifeHitsWhenDirectAttack', 'hostImmuneSymbol',
-  'noPaidSummon', 'noHandSummon', 'inheritAttachedAbilitiesNameIncludes', 'milledOptional', 'millBonusExtra', 'millBonusExceptSelf',
+  'noPaidSummon', 'noHandSummon', 'inheritAttachedAbilitiesNameIncludes', 'grantHostAbilities', 'blockOppLandIfLandNameIncludes', 'limitAvatarSummonsPerTurn', 'reducePowerByFoeAfterCombat', 'cannotAttackUnlessAttachedMin', 'invertOppAvatarDebuffForNameIncludes', 'protectReplaceRequireOpp', 'immuneOppMagicIf', 'drawPhaseDrawTwoIfHandMin', 'exileBattleVictims', 'protectAllyNameFromAttackExceptSelf', 'milledOptional', 'millBonusExtra', 'millBonusExceptSelf',
   'halvePrintedInsteadDestroy', 'forceAllAvatarSymbol', 'nameAliases', 'sacrificeSummon',
   'freeSummonIf', 'uniqueOnField', 'exactGemPay', 'allColors', 'blockLifeUnreveal',
   'grantKeywordAura', 'grantKeywordIfAllyNameIncludes', 'grantKeywordIfLandNameIncludes',

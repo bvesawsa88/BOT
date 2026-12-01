@@ -8,22 +8,10 @@
       "codes": [
         "BT02-023"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "declareAttack",
-            "if": "source==self"
-          },
-          "actions": [
-            {
-              "op": "enemyChoosesAttackTarget"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน",
+      "oppChoosesAttackTarget": true
     },
     {
       "name": "กระเป๋าเครื่องบิน Super Air",
@@ -219,30 +207,9 @@
       "codes": [
         "BT08-036"
       ],
-      "abilities": [
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "enemyActivateMagic",
-            "if": "ownAvatarNameIncludes:เล่าปี่,allOtherAvatarsGreenForeignKhunphon"
-          },
-          "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "discard",
-              "from": "hand",
-              "count": 1
-            }
-          ],
-          "actions": [
-            {
-              "op": "negateMagic"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "oncePerTurnCard": true,
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "note": "มี เล่าปี่ + ขุนพล ศัตรูใช้ Magic ทิ้งมือ 1 ยกเลิก"
     },
     {
@@ -736,8 +703,9 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activatedFromMagic"
+            "on": "activated"
           },
+          "fromMagicZone": true,
           "cost": [
             {
               "op": "discard",
@@ -747,18 +715,20 @@
           ],
           "actions": [
             {
-              "op": "summonSelfFromMagicZone"
+              "op": "summonSelfFromMagic",
+              "paidCost": false
             }
           ]
         },
         {
           "keyword": "คำสั่งเสีย",
           "trigger": {
-            "on": "destroyedByEnemyEffectOrBattle"
+            "on": "destroyed"
           },
+          "ifDestroyedByOpp": true,
           "actions": [
             {
-              "op": "moveToMagicZoneFromHell"
+              "op": "moveSelfToMagicZone"
             }
           ]
         }
@@ -766,7 +736,7 @@
       "keywords": [
         "โล่มนุษย์"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "โล่มนุษย์ / สั่งใช้ จาก Magic ทิ้ง 2 -> อัญเชิญ / คำสั่งเสีย ไปวางบน Magic Zone"
     },
     {
@@ -778,8 +748,9 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activatedFromMagic"
+            "on": "activated"
           },
+          "fromMagicZone": true,
           "cost": [
             {
               "op": "discard",
@@ -789,18 +760,20 @@
           ],
           "actions": [
             {
-              "op": "summonSelfFromMagicZone"
+              "op": "summonSelfFromMagic",
+              "paidCost": false
             }
           ]
         },
         {
           "keyword": "คำสั่งเสีย",
           "trigger": {
-            "on": "destroyedByEnemyEffectOrBattle"
+            "on": "destroyed"
           },
+          "ifDestroyedByOpp": true,
           "actions": [
             {
-              "op": "moveToMagicZoneFromHell"
+              "op": "moveSelfToMagicZone"
             }
           ]
         }
@@ -808,7 +781,7 @@
       "keywords": [
         "ลูกฮึด"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ลูกฮึด / สั่งใช้ จาก Magic ทิ้ง 2 -> อัญเชิญ / คำสั่งเสีย ไปวางบน Magic Zone"
     },
     {
@@ -1056,10 +1029,16 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost",
-            "ownAvatarNameIncludes": [
-              "รถถัง"
-            ]
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "รถถัง"
+                ]
+              }
+            }
           },
           "actions": [
             {
@@ -1093,17 +1072,20 @@
         },
         {
           "trigger": {
-            "on": "hostBattleVsEnemySymbol",
-            "symbol": "ต่างชาติ"
+            "on": "hostBattleStart"
           },
+          "foeSymbolAny": [
+            "ต่างชาติ"
+          ],
+          "requireHostNameIncludes": "รถถัง",
           "actions": [
             {
-              "op": "sendOpponentCombatantToBottomDeck"
+              "op": "foeToDeckBottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (ถ้ามีรถถัง) ทำลายต่างชาติ 1 ใบ / สวมใส่รถถัง / เมื่อรถถังที่สวมสู้กับต่างชาติ เอาเข้าใต้ Deck"
     },
     {
@@ -1111,26 +1093,8 @@
       "codes": [
         "BT08-040"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "grantAliasNameToMatchingAllies",
-              "filter": {
-                "symbol": "คน",
-                "color": "green"
-              },
-              "alias": "ทหาร"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "note": "Avatar คน สีเขียว ได้รับชื่อ ทหาร"
     },
     {
@@ -1145,19 +1109,25 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,noOtherOwnAvatarOnField"
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "excludeSelf": true,
+              "max": 0
+            }
           },
           "actions": [
             {
               "op": "hellPick",
               "filter": {
                 "type": "Avatar",
-                "color": "green",
+                "color": "เขียว",
                 "symbol": "ต่างชาติ",
                 "nameIncludes": [
                   "ขุนพล"
                 ],
-                "exceptSelfName": true
+                "nameNotEquals": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก"
               },
               "dest": "avatar"
             }
@@ -1166,22 +1136,22 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "allyDestroyedInZone",
-            "filter": {
-              "nameIncludes": [
-                "จ๊กก๊ก"
-              ]
-            }
+            "on": "ownAvatarDestroyed"
           },
+          "requireDestroyedNameIncludes": "จ๊กก๊ก",
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": true
+              "op": "handSummon",
+              "filter": {
+                "exactName": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก"
+              },
+              "paidCost": true,
+              "mustPayRemain": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (ไม่มีตัวอื่น) เรียก ขุนพล จากนรก / จ๊กก๊ก ถูกทำลาย อัญเชิญจากมือ"
     },
     {
@@ -1334,25 +1304,21 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "podi"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "selfPaidExact": true
+          },
+          "condLabel": "พอดี: ต้องอัญเชิญแบบจ่าย Cost พอดี",
           "actions": [
             {
-              "op": "swapCostAndBasePower",
-              "duration": "endOfTurn",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "any",
-                "count": 1
-              }
+              "op": "swapCostPowerPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "พอดี สั่งใช้ : สลับ Cost กับ POWER ตั้งต้น ของอวตาร 1 ใบจนจบเทิร์น"
     },
     {
@@ -1370,13 +1336,12 @@
           "actions": [
             {
               "op": "bothChooseEnemyHellToDeck",
-              "count": 5,
-              "shuffle": true
+              "count": 5
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : ผู้เล่นทุกคนเลือกการ์ดจากนรกอีกฝ่าย 5 ใบ กลับเข้า Deck"
     },
     {
@@ -1450,24 +1415,11 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "usedSamakkee"
+            "on": "unityActivated"
           },
           "actions": [
             {
-              "op": "grantAbilityToTarget",
-              "grantedAbility": {
-                "keyword": "อัตโนมัติ",
-                "trigger": {
-                  "on": "destroyedInBattleBySelf"
-                },
-                "actions": [
-                  {
-                    "op": "unrevealTopEnemyLife",
-                    "count": 1
-                  }
-                ]
-              },
-              "duration": "endOfTurn"
+              "op": "grantLifeOnBattleKill"
             }
           ]
         },
@@ -1478,9 +1430,28 @@
           },
           "actions": [
             {
-              "op": "discardOrRevealLife",
-              "discardCount": 3,
-              "revealLifeCount": 1
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ทิ้งการ์ดบนมือ 3 ใบ (น้อยกว่าให้ทิ้งทั้งหมด)",
+                  "actions": [
+                    {
+                      "op": "discard",
+                      "from": "hand",
+                      "count": 3
+                    }
+                  ]
+                },
+                {
+                  "label": "หงาย LIFE ใบบนสุดของเรา 1 ใบ",
+                  "actions": [
+                    {
+                      "op": "revealOwnLife",
+                      "count": 1
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -1488,7 +1459,7 @@
       "keywords": [
         "สามัคคี"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สามัคคี / ให้เป้าหมายหงาย LIFE ศัตรูเมื่อสู้ชนะ / คำสั่งเสีย ทิ้งมือ 3 หรือ หงาย LIFE 1"
     },
     {
@@ -1656,22 +1627,12 @@
             "on": "static",
             "if": "self.zone==avatarZone"
           },
+          "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน",
           "actions": [
             {
-              "op": "modifyPowerPerRevealedLifeIfAlly",
-              "allyName": "ตั๊กแตนหยิน",
+              "op": "modifyPower",
+              "amountPer": "ownRevealedLife",
               "per": 1,
-              "layer": 3,
-              "target": {
-                "select": "self"
-              }
-            },
-            {
-              "op": "grantKeywordsIfSahat",
-              "keywords": [
-                "ลูกฮึด",
-                "โล่มนุษย์"
-              ],
               "target": {
                 "select": "self"
               }
@@ -1682,8 +1643,15 @@
       "attachOnly": {
         "symbol": "แมลง"
       },
-      "parseStatus": "auto",
-      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง"
+      "parseStatus": "verified",
+      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง",
+      "grantKeywordsIfCritical": {
+        "keywords": [
+          "ลูกฮึด",
+          "โล่มนุษย์"
+        ],
+        "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน"
+      }
     },
     {
       "name": "ตั๊กแตนหยิน",
@@ -1705,7 +1673,6 @@
             },
             {
               "op": "unrevealOwnLifeChoose",
-              "count": 1,
               "ignoreSahat": true
             }
           ]
@@ -1713,10 +1680,32 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownFieldHas:บัลลังก์ตั๊กแตนศตวรรษ"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "anyOf": [
+              {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "บัลลังก์ตั๊กแตนศตวรรษ"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "บัลลังก์ตั๊กแตนศตวรรษ"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "condLabel": "ต้องมี \"บัลลังก์ตั๊กแตนศตวรรษ\" ในสนามฝ่ายเรา",
           "cost": [
             {
               "op": "discard",
@@ -1726,12 +1715,12 @@
           ],
           "actions": [
             {
-              "op": "triggerRevealedLifeEffectNow"
+              "op": "useRevealedLifeEffect"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : หงาย 1 คว่ำ 1 / มีบัลลังก์ตั๊กแตน ทิ้งมือ 1 สั่งใช้ผล LIFE ที่หงาย"
     },
     {
@@ -1777,17 +1766,27 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "afterCombatSelfAttacked"
+            "on": "afterAttackCombat"
           },
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "guessEnemyDeckTopTypeAndMillOrUntap"
+              "op": "guessOppTopType",
+              "onHit": [
+                {
+                  "op": "untap",
+                  "target": "self"
+                },
+                {
+                  "op": "millScouted"
+                }
+              ],
+              "onMiss": []
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จบการต่อสู้ที่โจมตี : ทายประเภทใบบนสุด Deck ศัตรู -> ถ้าถูก ตื่น + ส่งลงนรก"
     },
     {
@@ -1829,35 +1828,46 @@
         {
           "keyword": "จุติ",
           "trigger": {
-            "on": "chooseMode",
-            "if": "ownLifeHas:อ่อ กระต่ายตาย"
+            "on": "summoned",
+            "if": "paidCost"
           },
-          "options": [
+          "actions": [
             {
-              "label": "ทำลาย Avatar ศัตรู ที่ POWER น้อยกว่า",
-              "actions": [
-                {
-                  "op": "destroyEnemyWithLowerPowerThanSelf"
-                }
-              ]
+              "op": "revealOwnLifeNamed",
+              "name": "อ่อ กระต่ายตาย"
             },
             {
-              "label": "ติด เนยถั่ว จาก Deck",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "deckPickAndAttachSelf",
-                  "filter": {
-                    "nameIncludes": [
-                      "เนยถั่ว"
-                    ]
-                  }
+                  "label": "ทำลาย Avatar ฝ่ายตรงข้ามที่ POWER น้อยกว่าใบนี้",
+                  "actions": [
+                    {
+                      "op": "destroyEnemyLowerPowerThanSelf"
+                    }
+                  ]
+                },
+                {
+                  "label": "นำ เนยถั่ว จาก Deck มาสวมใส่ใบนี้",
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "nameIncludes": [
+                          "เนยถั่ว"
+                        ]
+                      },
+                      "dest": "attachSelf",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (มี อ่อ กระต่ายตาย หงาย) : เลือกทำลายศัตรูที่ Power น้อยกว่า หรือ สวม เนยถั่ว"
     },
     {
@@ -1938,40 +1948,14 @@
         "BT03-029",
         "PRMO-026"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "modifyEnemyCost",
-              "amount": -1
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:ราชาอาณาจักรของแพง  พระเจ้านิโคไล"
-          },
-          "actions": [
-            {
-              "op": "setBasePower",
-              "value": 2
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "enemyCostAura": -1,
       "setPowerIfAllyNameIncludes": {
         "name": "ราชาอาณาจักรของแพง  พระเจ้านิโคไล",
         "power": 2
       },
       "setPowerTo": 2,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อีกฝ่าย Cost -1 / มีนิโคไล POWER เป็น 2"
     },
     {
@@ -2373,23 +2357,11 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "afterCombatSelfAttackedOrDefended"
+            "on": "summoned"
           },
           "actions": [
             {
-              "op": "reduceSelfPowerByCombatantPower"
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "static",
-            "if": "self.power<=0"
-          },
-          "actions": [
-            {
-              "op": "destroySelf"
+              "op": "sendOtherOwnAvatarsToHell"
             }
           ]
         },
@@ -2408,8 +2380,9 @@
       ],
       "uniqueOnField": true,
       "cannotBeAttached": true,
-      "parseStatus": "auto",
-      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1"
+      "parseStatus": "verified",
+      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1",
+      "reducePowerByFoeAfterCombat": true
     },
     {
       "name": "เนอมัส มังกรแห่งป่าไร้เงา",
@@ -2524,25 +2497,9 @@
       "codes": [
         "BT07-042"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "checkAttackCondition",
-              "requireOtherOwnAvatarNameIncludes": [
-                "วานร"
-              ]
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attackIf": "otherOwnNameIncludes:วานร",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "โจมตีได้เมื่อคุม วานร ใบอื่น"
     },
     {
@@ -2554,51 +2511,54 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "enemyBattlePhaseStartFromHand"
+            "on": "oppBattlePhaseStartFromHand"
           },
-          "cost": [
-            {
-              "op": "returnFromMagicToDeck",
-              "filter": {
-                "nameIncludes": [
-                  "มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์",
-                  "เครื่องใช้ไฟฟ้า ฟรีซเซอร์"
-                ]
+          "cond": {
+            "allOf": [
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์"
+                    ]
+                  }
+                }
               },
-              "count": 2,
-              "shuffle": true
-            }
-          ],
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "เครื่องใช้ไฟฟ้า ฟรีซเซอร์"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "condLabel": "Magic Zone ต้องมี มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์ และ เครื่องใช้ไฟฟ้า ฟรีซเซอร์",
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": false
+              "op": "returnNamedFromMagicToDeck",
+              "names": [
+                "มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์",
+                "เครื่องใช้ไฟฟ้า ฟรีซเซอร์"
+              ]
             },
             {
-              "op": "grantKeyword",
-              "keyword": "โล่มนุษย์",
-              "target": {
-                "select": "self"
-              },
-              "duration": "whileOnField"
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone,self.tapped"
-          },
-          "actions": [
+              "op": "summonSelfFromHandFree"
+            },
             {
-              "op": "forceEnemyAttackTargetSelfExcept",
-              "exceptName": "เบเซอร์ โหมด ฟรีซเซอร์"
+              "op": "grantSelfKeyword",
+              "keyword": "โล่มนุษย์"
+            },
+            {
+              "op": "setSelfFlag",
+              "flag": "forceTargetWhileTapped"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ จากมือ : เอา เบเซอร์ + ฟรีซเซอร์ เข้า Deck -> อัญเชิญ + ให้โล่มนุษย์ + ถ้านอน บังคับศัตรูโจมตีตัวเอง"
     },
     {
@@ -2608,25 +2568,76 @@
       ],
       "abilities": [
         {
-          "keyword": "อัตโนมัติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "declareAttack",
-            "if": "source==self"
+            "on": "ownBattlePhaseStartFromHand"
           },
+          "cond": {
+            "allOf": [
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownMagic": {
+                  "filter": {
+                    "nameIncludes": [
+                      "เครื่องใช้ไฟฟ้า เฟเธอร์"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "condLabel": "Magic Zone ต้องมี มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์ และ เครื่องใช้ไฟฟ้า เฟเธอร์",
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 5,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "self"
-              }
+              "op": "returnNamedFromMagicToDeck",
+              "names": [
+                "มนุษย์เครื่องใช้ไฟฟ้า เบเซอร์",
+                "เครื่องใช้ไฟฟ้า เฟเธอร์"
+              ]
+            },
+            {
+              "op": "summonSelfFromHandFree"
+            },
+            {
+              "op": "grantSelfKeyword",
+              "keyword": "ลูกฮึด"
+            },
+            {
+              "op": "grantSelfAbilities",
+              "abilities": [
+                {
+                  "keyword": "อัตโนมัติ",
+                  "trigger": {
+                    "on": "declareAttack",
+                    "if": "source==self"
+                  },
+                  "actions": [
+                    {
+                      "op": "modifyPower",
+                      "amountPer": "ifTargetPowerGapMin",
+                      "gap": 3,
+                      "amount": 5,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "self"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "เบรกเกต แก๊งขยะ",
@@ -2708,20 +2719,15 @@
                 "โล่มนุษย์"
               ],
               "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
                 "nameIncludes": [
                   "แห่หัว"
-                ],
-                "count": 1
-              },
-              "duration": "untilNextEnemyTurnEnd"
+                ]
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เนรเทศนรก 1 ใบ -> ให้ ลูกฮึด + โล่มนุษย์ แก่ แห่หัว 1 ใบ"
     },
     {
@@ -2843,38 +2849,10 @@
         "BT05-038",
         "RM01-035"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "allyDestroying",
-            "filter": {
-              "nameIncludes": "Super Air"
-            }
-          },
-          "actions": [
-            {
-              "op": "destroySelfInstead"
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTarget"
-            }
-          ]
-        }
-      ],
-      "cannotBeAttackTargetIfOwnNameIncludes": "Super Air",
-      "protectReplaceIfHostNameIncludes": "Super Air",
+      "abilities": [],
+      "cannotBeAttackTargetIfOwnNameIncludes": "เครื่องบิน Super Air",
       "protectReplaceForNameIncludes": "เครื่องบิน Super Air",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สังเวยแทน Super Air ถูกทำลาย / ห้ามตกเป็นเป้าการโจมตี"
     },
     {
@@ -3022,7 +3000,7 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "survivedBattle"
+            "on": "afterAttackedSurvived"
           },
           "actions": [
             {
@@ -3032,7 +3010,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อัตโนมัติ เมื่อไม่ถูกทำลายจากการถูกโจมตี : สุ่มคว่ำ LIFE Card ฝ่ายเรา 1 ใบ"
     },
     {
@@ -3114,26 +3092,12 @@
       "codes": [
         "BT04-032"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:ราชาอาณาจักรของแพง  พระเจ้านิโคไล"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordSelf",
-              "keyword": "เตะไข่"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "grantKeywordIfAllyNameIncludes": {
-        "name": "ราชาอาณาจักรของแพง  พระเจ้านิโคไล",
+        "nameIncludes": "พระเจ้านิโคไล",
         "keyword": "เตะไข่"
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ได้รับ เตะไข่ หากมี นิโคไล อยู่บนสนาม"
     },
     {
@@ -3329,16 +3293,15 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "destroyedEnemyWithKeyword",
-            "keywords": [
-              "จุติ",
-              "คำสั่งเสีย"
-            ]
+            "on": "battleDestroy"
           },
+          "requireVictimKeywordAny": [
+            "จุติ",
+            "คำสั่งเสีย"
+          ],
           "actions": [
             {
-              "op": "unrevealRandomOwnLife",
-              "count": 1
+              "op": "unrevealRandomOwnLife"
             }
           ]
         }
@@ -3349,7 +3312,7 @@
         "คำสั่งเสีย"
       ],
       "overdoseLockOwnAbilities": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "LIFE หงาย >= 3 เข้า Overdose ล็อค จุติ/คำสั่งเสีย ศัตรู / ทำลายตัวมี จุติ/คำสั่งเสีย คว่ำ LIFE 1"
     },
     {
@@ -3464,25 +3427,13 @@
       "codes": [
         "BT09-038"
       ],
-      "abilities": [
-        {
-          "keyword": "เตะไข่",
-          "trigger": {
-            "on": "nutKickActivated"
-          },
-          "actions": [
-            {
-              "op": "nutKickTarget"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "grantKeywordIfLandNameIncludes": {
         "name": "ป่าพงไพร เผ่าพงศ์พันธุ์",
         "keyword": "เตะไข่",
         "condition": "oppHasFaceDownLife"
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ได้รับ เตะไข่ ถ้ามี ป่าพงไพร และอีกฝ่ายมี Life คว่ำ"
     },
     {
@@ -3490,24 +3441,12 @@
       "codes": [
         "BT09-036"
       ],
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "grantKeywordIfLandNameIncludes": {
         "name": "ป่าพงไพร เผ่าพงศ์พันธุ์",
         "keyword": "โล่มนุษย์"
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ได้รับ โล่มนุษย์ ถ้ามี ป่าพงไพร"
     },
     {
@@ -3615,14 +3554,84 @@
           },
           "actions": [
             {
-              "op": "draw",
-              "count": 1,
-              "player": "owner"
+              "op": "deckPick",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "เครื่องใช้ไฟฟ้า"
+                ]
+              },
+              "dest": "magic",
+              "shuffleAfter": true
+            }
+          ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "cond": {
+            "ownHand": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "เครื่องใช้ไฟฟ้า"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"เครื่องใช้ไฟฟ้า\" บนมือ",
+          "actions": [
+            {
+              "op": "pick",
+              "from": "hand",
+              "required": true,
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "เครื่องใช้ไฟฟ้า"
+                ]
+              },
+              "dest": "magic",
+              "then": [
+                {
+                  "op": "chooseMode",
+                  "options": [
+                    {
+                      "label": "จั่วการ์ด 1 ใบ",
+                      "actions": [
+                        {
+                          "op": "draw",
+                          "count": 1
+                        }
+                      ]
+                    },
+                    {
+                      "label": "ไม่จั่ว",
+                      "actions": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "keyword": "คำสั่งเสีย",
+          "trigger": {
+            "on": "destroyed"
+          },
+          "ifDestroyedByOpp": true,
+          "actions": [
+            {
+              "op": "moveSelfToMagicZone"
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "มยุราซัง  ไอดอลยุค 80",
@@ -3838,16 +3847,14 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "battleStart",
-            "if": "self.inBattle"
+            "on": "onFight"
           },
           "oncePerTurn": true,
           "actions": [
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "endOfCombat",
-              "layer": 4,
+              "duration": "combat",
               "target": {
                 "select": "self"
               }
@@ -3857,17 +3864,31 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "ownEndPhase",
-            "if": "noOtherOwnAvatarMatching:color=green,symbol=ต่างชาติ,nameIncludes=ขุนพล"
+            "on": "ownTurnEnd"
+          },
+          "cond": {
+            "not": {
+              "ownAvatar": {
+                "filter": {
+                  "nameIncludes": [
+                    "ขุนพล"
+                  ],
+                  "color": "เขียว",
+                  "symbol": "ต่างชาติ"
+                },
+                "excludeSelf": true
+              }
+            }
           },
           "actions": [
             {
-              "op": "returnSelfToHand"
+              "op": "returnToHand",
+              "target": "self"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อต่อสู้ POWER +2 / End Phase ถ้าไม่มี ขุนพล สีเขียว ต่างชาติ ใบอื่น กลับขึ้นมือ"
     },
     {
@@ -3986,25 +4007,11 @@
       "codes": [
         "BT06-038"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "cannotAttack"
-            },
-            {
-              "op": "blockModification"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "cannotAttack": true,
-      "parseStatus": "auto",
-      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้"
+      "parseStatus": "verified",
+      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้",
+      "cannotBeAttached": true
     },
     {
       "name": "แมรี่ พนักงานต้อนรับ",
@@ -4016,7 +4023,7 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "ownEndPhase"
+            "on": "ownTurnEnd"
           },
           "oncePerTurn": true,
           "actions": [
@@ -4024,15 +4031,12 @@
               "op": "diceRollScout",
               "filter": {
                 "type": "Avatar"
-              },
-              "dest": "hand",
-              "pickCount": 1,
-              "restTo": "bottom"
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "End Phase : ทอยเต๋าสอดแนมตามแต้ม เอา Avatar ขึ้นมือ 1 ใบ"
     },
     {
@@ -4072,42 +4076,70 @@
         {
           "keyword": "จุติ",
           "trigger": {
-            "on": "chooseMode"
+            "on": "summoned",
+            "if": "paidCost"
           },
-          "options": [
+          "actions": [
             {
-              "label": "อัญเชิญ แมวมัทฉะ จากนรก",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "hellPick",
-                  "filter": {
-                    "nameIncludes": [
-                      "แมวมัทฉะ"
-                    ]
-                  },
-                  "dest": "avatar"
-                }
-              ]
-            },
-            {
-              "label": "นำ คาเฟ่หมาแมว จาก Deck ขึ้นมือ (ต้องมีหมา/แมว 2+ ใบ)",
-              "actions": [
+                  "label": "อัญเชิญ แมวมัทฉะ จากนรก",
+                  "actions": [
+                    {
+                      "op": "hellPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "แมวมัทฉะ"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": false
+                    }
+                  ]
+                },
                 {
-                  "op": "deckPickIfOtherDogCat2",
-                  "filter": {
-                    "nameIncludes": [
-                      "คาเฟ่หมาแมว"
-                    ]
+                  "label": "นำ คาเฟ่หมาแมว จาก Deck ขึ้นมือ (ต้องมีหมา/แมวใบอื่น 2 ใบ)",
+                  "cond": {
+                    "ownAvatar": {
+                      "filter": {
+                        "anyOf": [
+                          {
+                            "nameIncludes": [
+                              "หมา"
+                            ]
+                          },
+                          {
+                            "nameIncludes": [
+                              "แมว"
+                            ]
+                          }
+                        ]
+                      },
+                      "excludeSelf": true,
+                      "min": 2
+                    }
                   },
-                  "dest": "hand",
-                  "shuffleAfter": true
+                  "actions": [
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "nameIncludes": [
+                          "คาเฟ่หมาแมว"
+                        ]
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เลือก อัญเชิญแมวมัทฉะ หรือ (ถ้ามีหมาแมว 2+) หยิบคาเฟ่หมาแมวขึ้นมือ"
     },
     {
@@ -4187,28 +4219,16 @@
         "BT08-043",
         "CC03-040"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "attachedCount<2"
-          },
-          "actions": [
-            {
-              "op": "cannotAttack"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
         "nameIncludes": [
           "Tank Ranger"
         ]
       },
       "hostAttachNameIncludes": "Tank Ranger",
-      "parseStatus": "auto",
-      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้"
+      "parseStatus": "verified",
+      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
+      "cannotAttackUnlessAttachedMin": 2
     },
     {
       "name": "รถถัง A003",
@@ -4226,23 +4246,11 @@
         "BT02-029",
         "CC02-037"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "cannotAttackWithoutHost"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "uniqueAttachedNames": true,
-      "hostCannotAttack": true,
-      "parseStatus": "auto",
-      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ"
+      "parseStatus": "verified",
+      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
+      "cannotAttackUnlessAttached": true
     },
     {
       "name": "รถถัง \"Tank Ranger\"",
@@ -4264,56 +4272,66 @@
         {
           "keyword": "จุติ",
           "trigger": {
-            "on": "chooseMode"
+            "on": "summoned",
+            "if": "paidCost"
           },
-          "options": [
+          "actions": [
             {
-              "label": "นำ บัลลังก์ตั๊กแตนศตวรรษ จากนรก มาสวมใส่",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "hellPickAndAttachSelf",
-                  "filter": {
-                    "nameIncludes": [
-                      "บัลลังก์ตั๊กแตนศตวรรษ"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "label": "หงาย LIFE 1 + นำ บัลลังก์ตั๊กแตนศตวรรษ จาก Deck ขึ้นมือ",
-              "actions": [
-                {
-                  "op": "revealOwnLife",
-                  "count": 1
+                  "label": "นำ บัลลังก์ตั๊กแตนศตวรรษ จากนรกมาสวมใส่",
+                  "actions": [
+                    {
+                      "op": "hellPick",
+                      "filter": {
+                        "nameIncludes": [
+                          "บัลลังก์ตั๊กแตนศตวรรษ"
+                        ]
+                      },
+                      "dest": "attachSelf"
+                    }
+                  ]
                 },
                 {
-                  "op": "deckPick",
-                  "filter": {
-                    "nameIncludes": [
-                      "บัลลังก์ตั๊กแตนศตวรรษ"
-                    ]
-                  },
-                  "dest": "hand",
-                  "shuffleAfter": true
+                  "label": "หงาย LIFE 1 ใบ + บัลลังก์ตั๊กแตนศตวรรษ จาก Deck ขึ้นมือ",
+                  "actions": [
+                    {
+                      "op": "revealOwnLife",
+                      "count": 1
+                    },
+                    {
+                      "op": "deckPick",
+                      "filter": {
+                        "nameIncludes": [
+                          "บัลลังก์ตั๊กแตนศตวรรษ"
+                        ]
+                      },
+                      "dest": "hand",
+                      "shuffleAfter": true
+                    }
+                  ]
                 }
               ]
             }
           ]
         },
         {
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "ownMainPhaseStart",
-            "if": "self.attachedName:บัลลังก์ตั๊กแตนศตวรรษ"
+            "on": "ownMainPhaseStart"
+          },
+          "cond": {
+            "selfAttached": "บัลลังก์ตั๊กแตนศตวรรษ"
           },
           "actions": [
             {
-              "op": "triggerRevealedLifeEffectNow"
+              "op": "useRevealedLifeEffect"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : สวม บัลลังก์ตั๊กแตนศตวรรษ หรือ เอาขึ้นมือ / เมื่อสวม ใช้ผล LIFE หงายตอนเริ่ม Main Phase"
     },
     {
@@ -4376,8 +4394,7 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
+              "duration": "permanent",
               "target": {
                 "select": "self"
               }
@@ -4401,17 +4418,16 @@
                   "ทหาร",
                   "รด."
                 ],
-                "exceptSelfName": true
+                "nameNotEquals": "ราชา รด."
               },
               "dest": "avatar",
-              "pickCount": 1,
               "restTo": "deck",
               "shuffle": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทหาร/รด. เข้ามา POWER +1 / สอดแนม 2 อัญเชิญ ทหาร/รด."
     },
     {
@@ -4664,23 +4680,11 @@
       "codes": [
         "BT05-040"
       ],
-      "abilities": [
-        {
-          "keyword": "ลูกฮึด",
-          "trigger": {
-            "on": "fireInTheBellyActivated"
-          },
-          "actions": [
-            {
-              "op": "fireInTheBellyWin"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "keywords": [
         "ลูกฮึด"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ลูกฮึด"
     },
     {
@@ -4732,7 +4736,23 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,ownAvatarNameIncludes:ตั๊กแตน,ownRevealedLifeMin:2"
+            "if": "paidCost"
+          },
+          "cond": {
+            "allOf": [
+              {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ตั๊กแตน"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownRevealedLifeMin": 2
+              }
+            ]
           },
           "actions": [
             {
@@ -4747,7 +4767,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (มีตั๊กแตน + LIFE หงาย >= 2) : เอา ตั๊กแตน จากนรกขึ้นมือ"
     },
     {
@@ -4937,14 +4957,14 @@
               "op": "destroyEnemyWithCostLowerThanChosenAlly",
               "allyFilter": {
                 "nameIncludes": [
-                  "ราชาอาณาจักรของแพง  พระเจ้านิโคไล"
+                  "นิโคไล"
                 ]
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เลือก พระเจ้านิโคไล -> ทำลายศัตรูที่ Cost ต่ำกว่า"
     },
     {
@@ -4954,6 +4974,44 @@
       ],
       "abilities": [
         {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activatedFromHand"
+          },
+          "cond": {
+            "allOf": [
+              {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ซินแส"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "เสามงคล"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "condLabel": "ต้องมี \"ซินแส\" และ \"เสามงคล\" บน Avatar Zone",
+          "actions": [
+            {
+              "op": "sendNamesEachThenSummonSelf",
+              "names": [
+                "ซินแส",
+                "เสามงคล"
+              ]
+            }
+          ]
+        },
+        {
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
@@ -4961,43 +5019,23 @@
           },
           "actions": [
             {
-              "op": "hellPickToMagic",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "เสามงคล"
                 ]
               },
-              "max": 3
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "aboutToLeaveField"
-          },
-          "actions": [
-            {
-              "op": "protectReplace",
-              "replaceTarget": {
-                "nameIncludes": [
-                  "เสามงคล"
-                ],
-                "exceptSelf": true
-              }
+              "dest": "magic",
+              "multiMax": 3
             }
           ]
         }
       ],
-      "sacrificeSummon": {
-        "names": [
-          "ซินแส",
-          "เสามงคล"
-        ]
-      },
       "abilitiesFromMagicZone": "เสามงคล",
-      "parseStatus": "auto",
-      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้"
+      "parseStatus": "verified",
+      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้",
+      "leaveReplaceByOtherNameIncludes": "เสามงคล"
     },
     {
       "name": "เสามงคล",
@@ -5076,31 +5114,47 @@
       ],
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
+            "on": "activated"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
-              "target": {
-                "select": "all",
+              "op": "handSummon",
+              "filter": {
                 "type": "Avatar",
-                "side": "own",
-                "zone": "avatarZone",
                 "nameIncludes": [
                   "ผู้เจริญ"
                 ]
-              }
+              },
+              "paidCost": false,
+              "then": [
+                {
+                  "op": "modifyPower",
+                  "amount": 1,
+                  "duration": "endOfTurn",
+                  "target": {
+                    "select": "summoned"
+                  }
+                },
+                {
+                  "op": "schedule",
+                  "when": "ownEndPhase",
+                  "src": "summoned",
+                  "actions": [
+                    {
+                      "op": "sendSelfToHell"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "cannotAttack": true
     },
     {
       "name": "เสามงคล ทรงโรมัน",
@@ -5255,7 +5309,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : โยนการ์ดจาก Deck ลงนรก แล้วเอาขึ้นมือตอน Draw Phase ที่ 2"
     },
     {
@@ -5264,26 +5318,12 @@
         "BT05-037",
         "RM01-034"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:Super Air"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordSelf",
-              "keyword": "เตะไข่"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "grantKeywordIfAllyNameIncludes": {
-        "name": "Super Air",
+        "nameIncludes": "เครื่องบิน Super Air",
         "keyword": "เตะไข่"
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ได้รับ เตะไข่ ถ้ามี Super Air บนสนาม"
     },
     {
@@ -5419,36 +5459,22 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "declareAttack",
-            "if": "source==self"
+            "on": "declareAttack"
           },
           "actions": [
             {
               "op": "modifyPower",
               "amount": 1,
               "duration": "endOfTurn",
-              "layer": 4,
               "target": {
                 "select": "self"
               }
             }
           ]
-        },
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyDeclareAttack"
-          },
-          "oncePerTurn": true,
-          "actions": [
-            {
-              "op": "redirectAttackToSelf"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "อัตโนมัติ เมื่อโจมตี POWER +1 / ย้ายเป้าโจมตีมาที่ตัวเอง"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: ย้ายเป้าการโจมตีมาที่ตัวเองเมื่อฝ่ายตรงข้ามประกาศโจมตี"
     },
     {
       "name": "อามาเทราสึและสึคุโยมิ",

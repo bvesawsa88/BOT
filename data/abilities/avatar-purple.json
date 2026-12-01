@@ -51,28 +51,10 @@
       "codes": [
         "BT08-027"
       ],
-      "abilities": [
-        {
-          "keyword": "จุติ",
-          "trigger": {
-            "on": "summoned",
-            "if": "paidCost"
-          },
-          "actions": [
-            {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ",
+      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์"
     },
     {
       "name": "กุ่ย พาลาดิน",
@@ -112,27 +94,10 @@
       "codes": [
         "BT10-035"
       ],
-      "abilities": [
-        {
-          "keyword": "คำสั่งเสีย",
-          "trigger": {
-            "on": "destroyed"
-          },
-          "actions": [
-            {
-              "op": "freezeTargetUntilNextTurnEnd",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ",
+      "drawPhaseDrawTwoIfHandMin": 3
     },
     {
       "name": "ขุนศึกแบงค์ แซ่อู๋",
@@ -350,6 +315,35 @@
           ]
         },
         {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "declareAttack",
+            "if": "source==self"
+          },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "สมาชม"
+                ]
+              },
+              "min": 2
+            }
+          },
+          "actions": [
+            {
+              "op": "modifyPower",
+              "amountPer": "ownHellAvatarPerN",
+              "perN": 2,
+              "per": 1,
+              "duration": "combat",
+              "target": {
+                "select": "self"
+              }
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -374,7 +368,7 @@
         "สมาชม"
       ],
       "uniqueOnField": true,
-      "parseStatus": "partial"
+      "parseStatus": "verified"
     },
     {
       "name": "งี่เง่ากับงอแง",
@@ -514,16 +508,16 @@
                 ]
               },
               "dest": "hand",
-              "shuffleAfter": true
+              "shuffleAfterIfFromDeck": true
             }
           ]
         },
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "magicActivated",
-            "if": "magicNameIncludes:คาถา"
+            "on": "ownPlayMagic"
           },
+          "requireMagicNameIncludes": "คาถา",
           "oncePerTurn": true,
           "actions": [
             {
@@ -534,7 +528,7 @@
         }
       ],
       "oncePerTurnCard": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้ง 1 เอา คาถา ขึ้นมือ / เมื่อใช้ คาถา จั่ว 1"
     },
     {
@@ -563,8 +557,13 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]"
+      "parseStatus": "verified",
+      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]",
+      "protectReplaceForNameIncludes": "จอมเวทย์",
+      "protectReplaceRequireOpp": true,
+      "linkOnlyKeys": [
+        "protectReplaceForNameIncludes"
+      ]
     },
     {
       "name": "จอมเวทย์ดำ",
@@ -673,7 +672,17 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,otherOwnAvatarNameIncludes:จอมเวทย์"
+            "if": "paidCost"
+          },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              },
+              "excludeSelf": true
+            }
           },
           "actions": [
             {
@@ -690,7 +699,7 @@
         }
       ],
       "oncePerTurnCard": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (มีจอมเวทย์อื่น) : เลือก คาถา จากนรกสั่งใช้ผล"
     },
     {
@@ -708,18 +717,17 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "allowExtraNormalMagicFilter",
-              "filter": {
-                "nameIncludes": [
-                  "คาถา"
-                ]
-              }
+              "op": "allowExtraMagic",
+              "types": [
+                "Normal"
+              ],
+              "nameIncludes": "คาถา"
             }
           ]
         }
       ],
       "oncePerTurnCard": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ : ใช้ Normal Magic คาถา เพิ่มได้อีก 1 ใบ"
     },
     {
@@ -852,44 +860,33 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activatedFromHand",
-            "if": "enemyAvatarCountMin:4"
+            "on": "activatedFromHand"
           },
-          "cost": [
-            {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+          "cond": {
+            "oppAvatar": {
+              "min": 4
             }
-          ],
+          },
+          "condLabel": "ฝ่ายตรงข้ามต้องมี Avatar บน Avatar Zone ตั้งแต่ 4 ใบ",
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": false
+              "op": "sendEnemyAvatarToHellThenSummonSelf"
             }
           ]
         },
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "ownEndPhase"
+            "on": "ownTurnEnd"
           },
           "actions": [
             {
-              "op": "halveBasePower",
-              "layer": 1,
-              "target": {
-                "select": "self"
-              }
+              "op": "halveBasePower"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้จากมือ (ศัตรูมี Avatar >= 4) : ส่งศัตรู 1 ใบลงนรก แล้วอัญเชิญใบนี้ / End Phase ลด POWER ครึ่งหนึ่ง"
     },
     {
@@ -1190,6 +1187,28 @@
       ],
       "abilities": [
         {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "ownTurnEnd"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "deckPick",
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "ผีเสื้อ"
+                ],
+                "symbol": "สัตว์วิเศษ"
+              },
+              "dest": "avatar",
+              "paidCost": false,
+              "shuffleAfter": true
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -1199,8 +1218,6 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
               "target": {
                 "select": "all",
                 "type": "Avatar",
@@ -1208,13 +1225,21 @@
                 "zone": "avatarZone",
                 "nameIncludes": [
                   "ผีเสื้อ"
-                ]
+                ],
+                "symbol": "สัตว์วิเศษ"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "grantKeywordAura": {
+        "keyword": "โล่มนุษย์",
+        "nameIncludes": [
+          "ผีเสื้อ"
+        ],
+        "side": "own"
+      }
     },
     {
       "name": "แดรกคูลา",
@@ -1739,22 +1764,16 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "destroyedInBattleBySelf"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "destroyByPowerDiff",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+              "op": "destroyByPowerDiff"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อัตโนมัติ หลังจากทำลาย Avatar จากการต่อสู้สำเร็จ: ทำลาย Avatar 1 ใบของอีกฝ่ายที่มี POWER เท่ากับผลต่าง"
     },
     {
@@ -1821,24 +1840,6 @@
       ],
       "abilities": [
         {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemyDeclareAttack"
-          },
-          "fromHand": true,
-          "payCostSummon": true,
-          "noJuti": true,
-          "actions": [
-            {
-              "op": "summonSelfFromHandPaying",
-              "paidCost": false
-            },
-            {
-              "op": "redirectPendingAttackToSelf"
-            }
-          ]
-        },
-        {
           "keyword": "คำสั่งเสีย",
           "trigger": {
             "on": "destroyed"
@@ -1851,7 +1852,8 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
     },
     {
       "name": "นางตานีด่าง",
@@ -1911,10 +1913,23 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarCountNameIncludes:สมาชม>=2"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "สมาชม"
+                ]
+              },
+              "min": 2
+            },
+            "oppAvatar": {
+              "min": 1
+            }
+          },
+          "condLabel": "ต้องมี \"สมาชม\" 2 ใบขึ้นไป และฝ่ายตรงข้ามมี Avatar",
           "actions": [
             {
               "op": "toggleAvatarStateAllyAndEnemy"
@@ -1926,7 +1941,7 @@
         "สมาชม"
       ],
       "uniqueOnField": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ (มี สมาชม >= 2) : สลับสภาพอวตารฝ่ายเราและศัตรูอย่างละ 1 ใบ"
     },
     {
@@ -2017,28 +2032,26 @@
             "if": "source==self"
           },
           "oncePerTurn": true,
-          "cost": [
+          "requireLinked": true,
+          "actions": [
             {
               "op": "millSelf",
               "count": 1
-            }
-          ],
-          "actions": [
+            },
             {
-              "op": "modifyPowerPerHellSymbolCount",
+              "op": "modifyPower",
+              "amountPer": "ownAvatarSymbolCount",
               "symbol": "นรก",
               "per": 1,
               "duration": "endOfTurn",
-              "layer": 4,
               "target": {
                 "select": "self"
               }
             }
-          ],
-          "requireLinked": true
+          ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "นายนิรยบาล แบงค์",
@@ -2223,36 +2236,39 @@
       ],
       "abilities": [
         {
-          "keyword": "จุติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
-          "options": [
+          "oncePerTurn": true,
+          "actions": [
             {
-              "label": "นำ Modification Magic 1 ใบ จากนรกขึ้นมือ",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "hellPick",
-                  "filter": {
-                    "type": "Magic",
-                    "subtype": "Modification"
-                  },
-                  "dest": "hand"
-                }
-              ]
-            },
-            {
-              "label": "จั่ว 1 ทุกครั้งที่ใช้ Modification Magic",
-              "actions": [
+                  "label": "จนจบเทิร์นถัดไปของฝ่ายตรงข้าม ทุกครั้งที่ใช้ Land จั่ว 1",
+                  "actions": [
+                    {
+                      "op": "drawOnMagicUseUntilOppTurnEnd",
+                      "kind": "Land"
+                    }
+                  ]
+                },
                 {
-                  "op": "drawOnModActivatedUntilNextTurnEnd"
+                  "label": "จนจบเทิร์นถัดไปของฝ่ายตรงข้าม ทุกครั้งที่ใช้ Modification จั่ว 1",
+                  "actions": [
+                    {
+                      "op": "drawOnMagicUseUntilOppTurnEnd",
+                      "kind": "Modification"
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เลือก 1) เอา Mod จากนรกขึ้นมือ 2) จั่ว 1 เมื่อใช้ Mod"
     },
     {
@@ -2265,7 +2281,23 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,ownRevealedLifeMin:3,ownAvatarNameIncludes:มยุราซัง"
+            "if": "paidCost"
+          },
+          "cond": {
+            "anyOf": [
+              {
+                "ownAvatar": {
+                  "filter": {
+                    "nameIncludes": [
+                      "มยุราซัง"
+                    ]
+                  }
+                }
+              },
+              {
+                "ownRevealedLifeMin": 3
+              }
+            ]
           },
           "actions": [
             {
@@ -2281,31 +2313,9 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "สั่งใช้",
-          "trigger": {
-            "on": "activated"
-          },
-          "maxPerTurn": 1,
-          "maxPerTurnIfOwnAvatar": {
-            "name": "ทัตดนัยซัง",
-            "max": 2
-          },
-          "cost": [
-            {
-              "op": "destroyAttachedOta",
-              "count": 2
-            }
-          ],
-          "actions": [
-            {
-              "op": "stealEnemyAvatarAsOtaAttachment"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "partial",
       "note": "จุติ : อัญเชิญ ทัตดนัยซัง / สั่งใช้ : ขโมยศัตรูมาเป็น โอตะ สวมใส่"
     },
     {
@@ -2403,25 +2413,9 @@
         "BT03-024",
         "PRMO-025"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "selfDestroying"
-          },
-          "condition": {
-            "oncePerTurn": true
-          },
-          "actions": [
-            {
-              "op": "millInsteadDestroy",
-              "count": 9
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "millInsteadDestroy": 9,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เทิร์นละครั้ง ธรณีสูบ 9 ใบ แทนถูกทำลาย"
     },
     {
@@ -2448,23 +2442,80 @@
           "actions": [
             {
               "op": "modifyPower",
+              "amountPer": "hellDistinctNamesMin",
+              "nameIncludes": [
+                "แบงค์"
+              ],
+              "min": 5,
               "amount": 2,
-              "duration": "whileOnField",
-              "layer": 3,
               "target": {
-                "select": "all",
+                "select": "self"
+              }
+            }
+          ]
+        },
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "battleDestroy"
+          },
+          "cond": {
+            "ownHellDistinctNames": {
+              "filter": {
                 "type": "Avatar",
-                "side": "own",
-                "zone": "avatarZone",
                 "nameIncludes": [
                   "แบงค์"
                 ]
-              }
+              },
+              "min": 7
+            }
+          },
+          "actions": [
+            {
+              "op": "damageOppLife",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "declareAttack"
+          },
+          "cond": {
+            "ownHellDistinctNames": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "แบงค์"
+                ]
+              },
+              "min": 10
+            }
+          },
+          "actions": [
+            {
+              "op": "blockReactUntilCombatEnd"
+            }
+          ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activatedFromHell"
+          },
+          "actions": [
+            {
+              "op": "sendNamedThenSummonSelfFromHell",
+              "nameIncludes": [
+                "แบงค์"
+              ],
+              "count": 4
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "แบงค์ ผู้รู้ความจริง",
@@ -2669,30 +2720,40 @@
           "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "declareAttack",
-            "if": "source==self,distinctHellAvatarsMin:4"
+            "if": "source==self"
           },
-          "actions": [
-            {
-              "op": "banishEnemyDeckTop",
-              "count": 2
+          "cond": {
+            "ownHellDistinctNames": {
+              "filter": {
+                "type": "Avatar",
+                "nameIncludes": [
+                  "แบงค์"
+                ]
+              },
+              "min": 4
             }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone,distinctHellAvatarsMin:8"
           },
           "actions": [
             {
-              "op": "immuneMagicAll"
+              "op": "exileOppDeckTop",
+              "count": 2
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic"
+      "parseStatus": "verified",
+      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic",
+      "immuneOppMagicIf": {
+        "ownHellDistinctNames": {
+          "filter": {
+            "type": "Avatar",
+            "nameIncludes": [
+              "แบงค์"
+            ]
+          },
+          "min": 8
+        }
+      }
     },
     {
       "name": "ผู้งมงาย",
@@ -2903,9 +2964,12 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,isFirstTurnOfGame"
+            "if": "paidCost"
           },
           "oncePerGame": true,
+          "cond": {
+            "ownFirstTurn": true
+          },
           "cost": [
             {
               "op": "discard",
@@ -2917,13 +2981,12 @@
             {
               "op": "deckPickDistinctSymbolsToAvatar",
               "costMax": 1,
-              "count": 3,
-              "shuffleAfter": true
+              "count": 3
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ (เทิร์นแรกสุดของเกม) ทิ้ง 2 : อัญเชิญ Cost <= 1 Symbol ไม่ซ้ำกัน 3 ใบ จาก Deck"
     },
     {
@@ -3008,6 +3071,12 @@
             "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "oppAvatar": {
+              "min": 1
+            }
+          },
+          "condLabel": "ฝ่ายตรงข้ามต้องมี Avatar",
           "cost": [
             {
               "op": "discard",
@@ -3017,12 +3086,12 @@
           ],
           "actions": [
             {
-              "op": "dragEnemyAndSelfToMagicZoneUntilNextMain"
+              "op": "dragEnemyAndSelfToMagicZone"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เทิร์นละครั้ง สั่งใช้ ทิ้งมือ 2 ใบ : ลากศัตรูและตัวเองเข้า Magic Zone ถึง Main Phase ถัดไป"
     },
     {
@@ -3111,48 +3180,48 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "chooseMode"
+            "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
+          "actions": [
             {
-              "op": "banishEnemyFromOwnMagic",
-              "count": 1
-            }
-          ],
-          "options": [
-            {
-              "label": "สอดแนม 5 ใบ เอา คุณเก่ง/ทนาย/พี่หน่วง ขึ้นมือ",
-              "actions": [
-                {
-                  "op": "scout",
-                  "count": 5,
-                  "filter": {
-                    "nameIncludes": [
-                      "คุณเก่ง",
-                      "ทนาย",
-                      "พี่หน่วง"
-                    ]
-                  },
-                  "dest": "hand",
-                  "pickCount": 1,
-                  "restTo": "bottom"
-                }
-              ]
+              "op": "exileEnemyOwnedFromOwnMagic"
             },
             {
-              "label": "เอา Avatar จากนรกศัตรูมาไว้ Magic Zone ฝ่ายเรา",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "stealEnemyHellAvatarToMagicZone",
-                  "count": 1
+                  "label": "สอดแนม 5 ใบ เอา คุณเก่ง/ทนาย/พี่หน่วง ขึ้นมือ",
+                  "actions": [
+                    {
+                      "op": "scout",
+                      "count": 5,
+                      "filter": {
+                        "nameIncludes": [
+                          "คุณเก่ง",
+                          "ทนาย",
+                          "พี่หน่วง"
+                        ]
+                      },
+                      "dest": "hand",
+                      "restTo": "bottom"
+                    }
+                  ]
+                },
+                {
+                  "label": "เอา Avatar จากนรกฝ่ายตรงข้ามมาไว้ Magic Zone เรา",
+                  "actions": [
+                    {
+                      "op": "oppHellAvatarToOwnMagic"
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "เฟนริล",
@@ -3559,38 +3628,42 @@
         {
           "keyword": "จุติ",
           "trigger": {
-            "on": "chooseMode"
+            "on": "summoned",
+            "if": "paidCost"
           },
-          "options": [
+          "actions": [
             {
-              "label": "ทำลายการ์ดที่สวมใส่อยู่ 1 ใบ",
-              "actions": [
+              "op": "chooseMode",
+              "options": [
                 {
-                  "op": "destroyAttachedCard",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "label": "สอดแนม 5 ใบ เอา Modification Magic 1 ใบขึ้นมือ",
-              "actions": [
+                  "label": "ทำลายการ์ดที่สวมใส่อยู่ 1 ใบ",
+                  "actions": [
+                    {
+                      "op": "destroyAttachedCard"
+                    }
+                  ]
+                },
                 {
-                  "op": "scout",
-                  "count": 5,
-                  "filter": {
-                    "type": "Magic",
-                    "subtype": "Modification"
-                  },
-                  "dest": "hand",
-                  "pickCount": 1,
-                  "restTo": "bottom"
+                  "label": "สอดแนม 5 ใบ เอา Modification Magic 1 ใบขึ้นมือ",
+                  "actions": [
+                    {
+                      "op": "scout",
+                      "count": 5,
+                      "filter": {
+                        "type": "Magic",
+                        "subtype": "Modification"
+                      },
+                      "dest": "hand",
+                      "restTo": "bottom"
+                    }
+                  ]
                 }
               ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : ทำลายการ์ดสวมใส่ 1 ใบ หรือ สอดแนม 5 ใบ เอา Mod 1 ใบขึ้นมือ"
     },
     {
@@ -3633,25 +3706,21 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "podi"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "selfPaidExact": true
+          },
+          "condLabel": "พอดี: ต้องอัญเชิญแบบจ่าย Cost พอดี",
           "actions": [
             {
-              "op": "suppressEnemyAvatarAbilities",
-              "duration": "untilNextEnemyTurnEnd",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+              "op": "nullifyEnemyPick"
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "ยูนิคอร์นขี้เมา",
@@ -3902,25 +3971,60 @@
       ],
       "abilities": [
         {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activatedFromHand"
+          },
+          "cond": {
+            "anyFieldNameIncludes": "โอตะ"
+          },
+          "condLabel": "ต้องมีการ์ด \"โอตะ\" บนสนาม",
+          "actions": [
+            {
+              "op": "sendOtaThenSummonSelf",
+              "max": 3
+            }
+          ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "cond": {
+            "anyFieldNameIncludes": "โอตะ"
+          },
+          "condLabel": "ต้องมีการ์ด \"โอตะ\" บนสนาม",
+          "actions": [
+            {
+              "op": "sendOtaBuffSelf",
+              "amount": 2
+            }
+          ]
+        },
+        {
           "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "declareAttack",
             "if": "source==self"
           },
+          "oncePerTurn": true,
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 1,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "self"
-              }
+              "op": "hellPick",
+              "filter": {
+                "nameIncludes": [
+                  "โอตะ"
+                ]
+              },
+              "dest": "attachSelf",
+              "optional": true
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "ลูกเขยบิ๊ก",
@@ -4012,21 +4116,10 @@
         "BT06-025",
         "PRMO-083"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "destroyedInBattleBySelf"
-          },
-          "actions": [
-            {
-              "op": "sendVictimToDeckInsteadOfHell"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก"
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก",
+      "battleVictimsToDeck": true
     },
     {
       "name": "เลอร์ติ๊ก สหายอัศวินตลิ่งชัน",
@@ -4129,14 +4222,14 @@
       ],
       "abilities": [
         {
+          "keyword": "สั่งใช้",
           "trigger": {
             "on": "enemySummonCountMinThisTurn",
             "min": 3
           },
           "actions": [
             {
-              "op": "handSummonSelf",
-              "paidCost": false
+              "op": "summonSelfFromHandFree"
             }
           ]
         },
@@ -4153,7 +4246,7 @@
         }
       ],
       "noPaidSummon": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อศัตรูอัญเชิญใบที่ 3 อัญเชิญลงสนาม / เมื่ออัญเชิญ ศัตรูเลือกอวตาร 1 ใบ แล้วกวาดที่เหลือลงนรก"
     },
     {
@@ -4246,23 +4339,10 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTargetIfAllySymbolOnField",
-              "symbol": "ผี"
-            }
-          ]
         }
       ],
       "cannotBeAttackTargetIfOwnSymbolOther": "ผี",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เรียก ผี จาก Deck / ตราบเท่าที่มี ผี อื่น ศัตรูห้ามเลือกเป็นเป้าโจมตี"
     },
     {
@@ -4655,7 +4735,7 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "ownEndPhase"
+            "on": "ownTurnEnd"
           },
           "oncePerTurn": true,
           "actions": [
@@ -4669,15 +4749,14 @@
               }
             },
             {
-              "op": "damageLife",
-              "count": 1,
-              "target": "enemy"
+              "op": "damageOppLife",
+              "count": 1
             }
           ]
         }
       ],
       "cannotAttack": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "โจมตีไม่ได้ / End Phase : ทำลายศัตรู 1 ใบ + ยิง LIFE 1 ใบ"
     },
     {
@@ -5002,10 +5081,20 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarCountNameIncludes:สมาชม>=2"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "สมาชม"
+                ]
+              },
+              "min": 2
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"สมาชม\" 2 ใบขึ้นไป",
           "cost": [
             {
               "op": "discard",
@@ -5027,7 +5116,7 @@
         "สมาชม"
       ],
       "uniqueOnField": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "แทงหลัง / สั่งใช้ (มี สมาชม >= 2) ทิ้งมือ 1 : อัญเชิญอวตารจากนรกศัตรูลงสนามฝ่ายเรา"
     },
     {
@@ -5040,7 +5129,7 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,podi"
+            "if": "paidExact"
           },
           "actions": [
             {
@@ -5060,7 +5149,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "พอดี จุติ : อัญเชิญ จุติ ผี/เปรต/เอเลี่ยน Cost <= 5 จากนรก"
     },
     {
@@ -5228,27 +5317,29 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "afterCombatSelfAttacked"
+            "on": "afterAttackCombat"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "sacrifice",
-              "filter": {
-                "type": "Avatar",
-                "exceptSelf": true
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "untapSelf"
+              "op": "pickDestroyThen",
+              "side": "own",
+              "excludeSelf": true,
+              "optional": true,
+              "filter": {
+                "type": "Avatar"
+              },
+              "then": [
+                {
+                  "op": "untap",
+                  "target": "self"
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ หลังต่อสู้ที่โจมตี : เซ่นไหว้ 1 ใบ เปลี่ยนเป็นตื่น"
     },
     {
@@ -5280,23 +5371,9 @@
       "codes": [
         "BT03-025"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "revealDeckTops",
-              "target": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "revealDeckTops": "both",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "หงายหน้าใบบนสุด Deck ทั้ง 2 ฝ่าย"
     },
     {
@@ -5307,46 +5384,127 @@
       ],
       "abilities": [
         {
-          "trigger": {
-            "on": "milledOrAddedToHandByPurpleGod"
-          },
-          "actions": [
-            {
-              "op": "freeSummonSelfIfLandAsgardAndPurpleGod"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "millSelfChoose",
-              "max": 5
-            }
-          ],
           "actions": [
             {
-              "op": "modifyPowerPerMilled",
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "symbol": "เทพ",
-                "color": "purple",
-                "count": 1
-              }
+              "op": "chooseMode",
+              "options": [
+                {
+                  "label": "ธรณีสูบ 1 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 1
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 1,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 2 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 2
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 2,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 3 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 3
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 3,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 4 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 4
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 4,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "label": "ธรณีสูบ 5 ใบ",
+                  "actions": [
+                    {
+                      "op": "mill",
+                      "count": 5
+                    },
+                    {
+                      "op": "modifyPower",
+                      "amount": 5,
+                      "duration": "endOfTurn",
+                      "target": {
+                        "select": "choose",
+                        "side": "own",
+                        "type": "Avatar",
+                        "symbol": "เทพ",
+                        "color": "ม่วง"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "ถูกหยิบ/ธรณีสูบด้วยเทพม่วง + มีแลนด์แอสการ์ด + มีเทพม่วง -> อัญเชิญฟรี / ธรณีสูบ 5 ใบ บัฟ POWER เทพม่วง"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
     },
     {
       "name": "Ecycle",
@@ -5425,6 +5583,7 @@
             {
               "op": "deckPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "สมาชม"
                 ]
@@ -5438,13 +5597,24 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarCountNameIncludes:สมาชม>=2"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "สมาชม"
+                ]
+              },
+              "min": 2
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"สมาชม\" 2 ใบขึ้นไป",
           "actions": [
             {
-              "op": "destroyEnemyWithCostScaledBySamachomAllies"
+              "op": "destroyEnemyWithCostScaledBySamachomAllies",
+              "costMax": 4
             }
           ]
         }
@@ -5453,7 +5623,7 @@
         "สมาชม"
       ],
       "uniqueOnField": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "จุติ : เรียก สมาชม จาก Deck / สั่งใช้ (มี สมาชม >= 2) : ทำลายศัตรู Cost <= 4"
     }
   ]

@@ -109,25 +109,18 @@
     {
       "code": "BT04-005",
       "name": "ยายกบ 1954",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "summoned"
-          },
-          "actions": [
-            {
-              "op": "setPowerFromSacrificed"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "noPaidSummon": true,
       "sacrificeSummon": {
-        "symbol": "กบ",
-        "minBuffs": 3
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "กบ"
+          ],
+          "buffCountMin": 3
+        }
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สังเวยกบที่บัฟ 3+ ครั้งเพื่ออัญเชิญ"
     },
     {
@@ -136,20 +129,8 @@
       "keywords": [
         "สามัคคี"
       ],
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "สามัคคี"
     },
     {
@@ -283,23 +264,9 @@
     {
       "code": "BT04-011",
       "name": "เทอราโนดอน จากต่างแดน",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "modifyScoutCount",
-              "symbol": "กะปอม",
-              "bonus": 1
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "scoutBonusOwnKapom": 1,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สอดแนม Symbol กะปอม ฝ่ายเรา +1 ใบ"
     },
     {
@@ -427,20 +394,8 @@
     },
     {
       "code": "BT04-016",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "immuneOppMagic"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "ริกกี้ คุณตา",
       "immuneOppMagicTarget": true,
       "note": "ไม่รับผลจาก Magic ฝ่ายตรงข้าม"
@@ -482,32 +437,9 @@
       "keywords": [
         "โล่มนุษย์"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "combatDestroying"
-          },
-          "condition": {
-            "oncePerTurn": true
-          },
-          "actions": [
-            {
-              "op": "modifyPower",
-              "amount": -1,
-              "target": {
-                "select": "self"
-              }
-            },
-            {
-              "op": "preventCombatDestroy"
-            }
-          ]
-        }
-      ],
-      "combatSurvivePowerMinus": -1,
-      "parseStatus": "auto",
-      "destroyHostIfPower0": true,
+      "abilities": [],
+      "combatSurvivePowerMinus": 1,
+      "parseStatus": "verified",
       "note": "โล่มนุษย์ / ลด POWER 1 แทนถูกทำลายจากต่อสู้"
     },
     {
@@ -835,25 +767,11 @@
     },
     {
       "code": "BT04-032",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:ราชาอาณาจักรของแพง  พระเจ้านิโคไล"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordSelf",
-              "keyword": "เตะไข่"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "name": "พลปืนอาณาจักรของแพง",
       "grantKeywordIfAllyNameIncludes": {
-        "name": "ราชาอาณาจักรของแพง  พระเจ้านิโคไล",
+        "nameIncludes": "พระเจ้านิโคไล",
         "keyword": "เตะไข่"
       },
       "note": "ได้รับ เตะไข่ หากมี นิโคไล อยู่บนสนาม"
@@ -1288,55 +1206,26 @@
     },
     {
       "code": "BT04-053",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "hostLeavingFieldByOpp"
-          },
-          "condition": {
-            "oncePerTurn": true
-          },
-          "actions": [
-            {
-              "op": "rollDicePreventLeaving",
-              "required": "even"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "partial",
       "name": "อาวุธหุ่นนักรบผู้กล้า \" ไบโพล่า ชิลด์ \"",
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
       "protectLeaveDiceEven": true,
-      "note": "สวมใส่ผู้กล้าหุ่นยนต์ / ทอยเต๋าเลขคู่ กันออกจากสนาม",
+      "note": "ยังไม่รองรับ: ทอยเต๋ากันโฮสต์ออกจากสนาม",
       "hostAttachNameIncludes": "ผู้กล้า"
     },
     {
       "code": "BT04-054",
       "name": "ของขวัญจากโอตะ",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "attached"
-          },
-          "actions": [
-            {
-              "op": "drawCard",
-              "count": 1
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
         "nameIncludes": "ไอดอล"
       },
       "drawOnAttachIfHostNameIncludes": "ไอดอล",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "hostAttachNameIncludes": "ไอดอล",
       "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
       "costOnlyForNameIncludes": [
@@ -1403,21 +1292,9 @@
     {
       "code": "BT04-058",
       "name": "โรงบาลรัฐ",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "blockLifeUnreveal"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "blockLifeUnreveal": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "LIFE Card ทั้งสองฝ่ายห้ามเปลี่ยนเป็นสภาพคว่ำ"
     },
     {

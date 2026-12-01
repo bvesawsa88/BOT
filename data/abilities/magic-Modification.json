@@ -11,12 +11,11 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "moveEnemyHellCardToDeckTop",
-              "count": 1
+              "op": "oppHellToDeckTop"
             }
           ]
         }
@@ -26,7 +25,7 @@
           "ตำรวจ"
         ]
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม ตำรวจ / ทำลายศัตรูจากการต่อสู้ -> นำการ์ดในนรกศัตรู 1 ใบ ไว้บนสุด Deck"
     },
     {
@@ -98,18 +97,17 @@
       "abilities": [
         {
           "trigger": {
-            "on": "static",
-            "if": "self.attached"
+            "on": "selfAttached"
           },
           "actions": [
             {
-              "op": "grantAliasNameToHost",
-              "alias": "Super Air"
+              "op": "addHostName",
+              "name": "Super Air"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "Avatar ที่สวมใส่ ได้รับชื่อ Super Air"
     },
     {
@@ -117,26 +115,15 @@
       "codes": [
         "BT07-062"
       ],
-      "abilities": [
-        {
-          "trigger": {
-            "on": "hostAboutToLeaveFieldByEffect"
-          },
-          "actions": [
-            {
-              "op": "protectReplaceBySelfDestruct"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
-        "nameIncludes": [
-          "ครุฑ"
-        ],
-        "symbol": "สัตว์มหัศจรรย์"
+        "nameIncludes": "ครุฑ",
+        "symbol": "สัตว์วิเศษ"
       },
-      "parseStatus": "auto",
-      "note": "สวม ครุฑ สัตว์มหัศจรรย์ / เมื่อจะถูกนำออกจากสนามด้วยความสามารถ ส่งใบนี้ลงนรกแทน"
+      "parseStatus": "verified",
+      "note": "กันได้เฉพาะการทำลายด้วยความสามารถ (ยังไม่ครอบคลุมการเด้ง/ย้ายออกแบบอื่น)",
+      "protectReplace": true,
+      "protectReplaceEffectOnly": true
     },
     {
       "name": "ขวาน 7 สี",
@@ -260,20 +247,7 @@
         "BT04-054",
         "KD03-019"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "attached"
-          },
-          "actions": [
-            {
-              "op": "drawCard",
-              "count": 1
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
         "nameIncludes": "ไอดอล"
       },
@@ -282,8 +256,9 @@
         "ไอดอล",
         "โปรดิวเซอร์"
       ],
-      "parseStatus": "auto",
-      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์"
+      "parseStatus": "verified",
+      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
+      "drawOnAttachIfHostNameIncludes": "ไอดอล"
     },
     {
       "name": "คทารูปไฟฟ้า",
@@ -379,17 +354,17 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "unrevealTopEnemyLife",
+              "op": "damageOppLife",
               "count": 1
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ Avatar ที่สวมใส่ทำลาย Avatar ด้วยการต่อสู้สำเร็จ : หงาย LIFE ใบบนสุดของอีกฝ่าย"
     },
     {
@@ -503,17 +478,6 @@
       "abilities": [
         {
           "trigger": {
-            "on": "static",
-            "if": "self.attached,host.untapped"
-          },
-          "actions": [
-            {
-              "op": "immuneHostMagicDestroy"
-            }
-          ]
-        },
-        {
-          "trigger": {
             "on": "activatedFromHell",
             "if": "noModUsedThisTurn"
           },
@@ -537,8 +501,9 @@
       ],
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "parseStatus": "auto",
-      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod"
+      "parseStatus": "verified",
+      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod",
+      "hostImmuneMagicDestroyIfUntapped": true
     },
     {
       "name": "ดาบศักดิ์สิทธิ์ คาเรนต์",
@@ -549,23 +514,20 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
           "actions": [
             {
-              "op": "destroyEnemyMagicOnField"
-            }
-          ]
-        },
-        {
-          "trigger": {
-            "on": "static",
-            "if": "self.attachedTo:มอเดรด"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordToHost",
-              "keyword": "เตะไข่"
+              "op": "chooseDestroy",
+              "zones": [
+                "magic",
+                "land"
+              ],
+              "side": "enemy",
+              "filter": {
+                "type": "Magic"
+              },
+              "optional": true
             }
           ]
         },
@@ -594,7 +556,7 @@
       ],
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
     },
     {
@@ -730,8 +692,43 @@
         "ไอ้นัท",
         "เซอร์นัท"
       ],
-      "parseStatus": "auto",
-      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)"
+      "parseStatus": "verified",
+      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)",
+      "grantHostAbilities": {
+        "hostNameIncludes": "ไอ้นัท",
+        "abilities": [
+          {
+            "keyword": "สั่งใช้",
+            "trigger": {
+              "on": "activated"
+            },
+            "cost": [
+              {
+                "op": "discard",
+                "from": "hand",
+                "count": 1
+              }
+            ],
+            "actions": [
+              {
+                "op": "sacrificeSelf"
+              },
+              {
+                "op": "deckPick",
+                "filter": {
+                  "type": "Avatar",
+                  "nameIncludes": [
+                    "เซอร์นัท"
+                  ]
+                },
+                "dest": "avatar",
+                "paidCost": true,
+                "shuffleAfter": true
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "ตรีเพชร",
@@ -944,13 +941,9 @@
           },
           "actions": [
             {
-              "op": "modifyPower",
+              "op": "powerHost",
               "amount": 5,
-              "duration": "endOfCombat",
-              "layer": 4,
-              "target": {
-                "select": "equippedAvatar"
-              }
+              "until": "combat"
             },
             {
               "op": "destroyHostAfterCombat"
@@ -964,7 +957,7 @@
           "รด."
         ]
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม ทหาร/รด. / เมื่อสั่งโจมตี POWER +5 จนจบการต่อสู้ แล้วทำลายตัวเอง"
     },
     {
@@ -1199,25 +1192,11 @@
       "codes": [
         "BT02-055"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "hostCombatDestroy"
-          },
-          "actions": [
-            {
-              "op": "preventCombatDestroy"
-            },
-            {
-              "op": "sendSelfToHell"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "protectReplace": true,
-      "parseStatus": "auto",
-      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก"
+      "parseStatus": "verified",
+      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก",
+      "protectReplaceCombatOnly": true
     },
     {
       "name": "ประกันชั้นผู้น้อย",
@@ -1433,9 +1412,9 @@
           ]
         }
       ],
-      "hostSymbolReplace": "เครื่องจักร",
+      "hostSymbolReplace": "หุ่นยนต์",
       "destroyHostOnLeave": true,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทิ้งมือ 1 แล้วอัญเชิญ Avatar Cost≤3 จากนรก แล้วสวมตัวเอง · โฮสต์เป็นเครื่องจักร · ใบนี้หลุดสนามแล้วโฮสต์ลงนรก"
     },
     {
@@ -1446,23 +1425,22 @@
       "abilities": [
         {
           "trigger": {
-            "on": "static",
-            "if": "self.attached"
+            "on": "ownPlayMagic"
           },
+          "requireMagicNameIncludes": "คาถา",
           "actions": [
             {
-              "op": "modifyPower",
+              "op": "powerHost",
               "amount": 1,
-              "duration": "whileEquipped",
-              "layer": 2,
-              "target": {
-                "select": "equippedAvatar"
-              }
+              "until": "permanent"
             }
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "attachOnly": {
+        "nameIncludes": "จอมเวท"
+      }
     },
     {
       "name": "ไม้เกาหลัง",
@@ -1562,26 +1540,11 @@
         "BT01-044",
         "ODY1-080"
       ],
-      "abilities": [
-        {
-          "keyword": "โล่มนุษย์",
-          "trigger": {
-            "on": "humanShieldActivated"
-          },
-          "actions": [
-            {
-              "op": "humanShieldRedirect"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "keywords": [
         "โล่มนุษย์"
       ],
-      "grantKeywordAura": {
-        "keyword": "โล่มนุษย์"
-      },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "Avatar ที่สวมใส่การ์ดใบนี้ได้รับความสามารถ โล่มนุษย์"
     },
     {
@@ -1600,8 +1563,6 @@
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "whileEquipped",
-              "layer": 2,
               "target": {
                 "select": "equippedAvatar"
               }
@@ -1609,7 +1570,11 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "attachOnly": {
+        "nameIncludes": "นาค",
+        "symbol": "สัตว์วิเศษ"
+      }
     },
     {
       "name": "ศาสตราวุธศักดิ์สิทธิ์ โวลุสปา",
@@ -1623,8 +1588,16 @@
           },
           "actions": [
             {
-              "op": "activateFromHell",
-              "if": "noModUsedThisTurn"
+              "op": "attachFromHellToAvatar",
+              "targetFilter": {
+                "nameIncludes": [
+                  "เทพธิดาแห่งวัลฮัลลา"
+                ]
+              },
+              "optional": true,
+              "ifCond": {
+                "noModUsedThisTurn": true
+              }
             }
           ]
         }
@@ -1635,7 +1608,7 @@
           "เทพธิดาแห่งวัลฮัลลา"
         ]
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม เทพธิดาแห่งวัลฮัลลา / เมื่อจะถูกทำลาย ทำลายการ์ดนี้แทน / ถูกธรณีสูบ ใช้งานจากนรกได้"
     },
     {
@@ -1711,7 +1684,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เมื่อ Avatar ที่สวมโจมตี : ธรณีสูบ 2 ถ้ามี Magic ให้ตื่น (ใช้ได้ 4 ครั้ง/เทิร์น)"
     },
     {
@@ -1752,11 +1725,12 @@
       "abilities": [
         {
           "trigger": {
-            "on": "hostDestroyedEnemyInBattle"
+            "on": "battleDestroy"
           },
+          "requireAttacker": true,
           "actions": [
             {
-              "op": "triggerRevealedLifeEffectNow"
+              "op": "useRevealedLifeEffect"
             }
           ]
         }
@@ -1770,7 +1744,7 @@
           "ตั๊กแตนหยาง"
         ]
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สวม ตั๊กแตนหยิน/หยาง / เมื่อทำลายศัตรูจากการต่อสู้ : สั่งใช้ผล LIFE หงาย 1 ใบ"
     },
     {
@@ -1795,9 +1769,25 @@
               }
             }
           ]
+        },
+        {
+          "trigger": {
+            "on": "milled"
+          },
+          "actions": [
+            {
+              "op": "attachFromHellToAvatar",
+              "targetFilter": {
+                "nameIncludes": [
+                  "เทพธิดาแห่งวัลฮัลลา"
+                ]
+              },
+              "optional": true
+            }
+          ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "name": "หอกแหลมแทงทุกวัน",
@@ -2176,30 +2166,14 @@
       "codes": [
         "BT04-053"
       ],
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "hostLeavingFieldByOpp"
-          },
-          "condition": {
-            "oncePerTurn": true
-          },
-          "actions": [
-            {
-              "op": "rollDicePreventLeaving",
-              "required": "even"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
       "hostAttachNameIncludes": "ผู้กล้า",
-      "parseStatus": "auto",
-      "note": "สวมใส่ผู้กล้าหุ่นยนต์ / ทอยเต๋าเลขคู่ กันออกจากสนาม"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: ทอยเต๋ากันโฮสต์ออกจากสนาม"
     },
     {
       "name": "อาวุธหุ่นนักรบผู้กล้า \"อีโบล่า ซอร์ด\"",
@@ -2237,25 +2211,12 @@
         "BT05-063",
         "KD04-015"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "protectSymbolChange"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "hostAttachNameIncludes": "หุ่นยนต์",
-      "parseStatus": "auto",
-      "note": "สวมใส่หุ่นยนต์ ห้ามถูกเปลี่ยน Symbol"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
     }
   ]
 }

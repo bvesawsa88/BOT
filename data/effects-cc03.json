@@ -1005,39 +1005,8 @@
     {
       "code": "CC03-025",
       "name": "ทริสทัน อัศวินโต๊ะกลมแห่งความแม่นยำ",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "summonedByAvatarNameIncludes",
-            "name": "อัศวินโต๊ะกลม"
-          },
-          "actions": [
-            {
-              "op": "chooseDestroy",
-              "target": {
-                "select": "choose",
-                "side": "enemy",
-                "count": 1
-              }
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasOtherName:อัศวินโต๊ะกลม"
-          },
-          "actions": [
-            {
-              "op": "grantKeywordToHost",
-              "keyword": "สามัคคี"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "grantKeywordIfAllyNameIncludes": {
         "name": "อัศวินโต๊ะกลม",
         "keyword": "สามัคคี"
@@ -1110,19 +1079,20 @@
           "actions": [
             {
               "op": "scout",
-              "count": 3,
+              "count": 5,
               "filter": {
-                "type": "Magic",
-                "subtype": "Modification"
+                "type": "Construct",
+                "nameIncludes": [
+                  "เรือรบโบราณ"
+                ]
               },
-              "dest": "hand",
-              "pickCount": 1,
+              "dest": "buildConstructFree",
               "restTo": "bottom"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "nameAliases": [
         "ขุนพล"
       ],
@@ -1197,19 +1167,33 @@
       "name": "จ่ามะนาวแขนเหล็ก",
       "abilities": [
         {
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "allyDestroyed",
-            "if": "nameIncludes:จ่ามะนาว,costMax:3"
+            "on": "ownAvatarDestroyed"
           },
+          "requireDestroyedNameIncludes": "จ่ามะนาว",
           "actions": [
             {
-              "op": "handSummonSelfOnAllyDestroyed",
-              "freeIfSahat": true
+              "op": "summonSelfFromHandFree",
+              "ifCond": {
+                "critical": true
+              }
+            },
+            {
+              "op": "handSummon",
+              "filter": {
+                "exactName": "จ่ามะนาวแขนเหล็ก"
+              },
+              "paidCost": true,
+              "mustPayRemain": true,
+              "ifCond": {
+                "notCritical": true
+              }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "keywords": [
         "โล่มนุษย์",
         "สามัคคี"
@@ -1219,27 +1203,25 @@
     {
       "code": "CC03-031",
       "name": "นายพลทหารหิมะ หลินอัน",
-      "abilities": [
+      "abilities": [],
+      "parseStatus": "verified",
+      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ",
+      "costDeltaIf": [
         {
-          "keyword": "คำสั่งเสีย",
-          "trigger": {
-            "on": "destroyed"
-          },
-          "actions": [
-            {
-              "op": "bounce",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "count": 1
-              }
+          "cond": {
+            "ownHell": {
+              "filter": {
+                "nameIncludes": [
+                  "ทหารหิมะ"
+                ]
+              },
+              "min": 10
             }
-          ]
+          },
+          "amount": -2
         }
       ],
-      "parseStatus": "auto",
-      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ"
+      "invertOppAvatarDebuffForNameIncludes": "หิมะ"
     },
     {
       "code": "CC03-032",
@@ -1251,6 +1233,12 @@
             "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "oppAvatar": {
+              "min": 1
+            }
+          },
+          "condLabel": "ฝ่ายตรงข้ามต้องมี Avatar",
           "cost": [
             {
               "op": "discard",
@@ -1260,12 +1248,12 @@
           ],
           "actions": [
             {
-              "op": "dragEnemyAndSelfToMagicZoneUntilNextMain"
+              "op": "dragEnemyAndSelfToMagicZone"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เทิร์นละครั้ง สั่งใช้ ทิ้งมือ 2 ใบ : ลากศัตรูและตัวเองเข้า Magic Zone ถึง Main Phase ถัดไป"
     },
     {
@@ -1326,16 +1314,16 @@
                 ]
               },
               "dest": "hand",
-              "shuffleAfter": true
+              "shuffleAfterIfFromDeck": true
             }
           ]
         },
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "magicActivated",
-            "if": "magicNameIncludes:คาถา"
+            "on": "ownPlayMagic"
           },
+          "requireMagicNameIncludes": "คาถา",
           "oncePerTurn": true,
           "actions": [
             {
@@ -1345,7 +1333,7 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "oncePerTurnCard": true,
       "note": "ทิ้ง 1 เอา คาถา ขึ้นมือ / เมื่อใช้ คาถา จั่ว 1"
     },
@@ -1361,17 +1349,16 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "allowExtraNormalMagicFilter",
-              "filter": {
-                "nameIncludes": [
-                  "คาถา"
-                ]
-              }
+              "op": "allowExtraMagic",
+              "types": [
+                "Normal"
+              ],
+              "nameIncludes": "คาถา"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "oncePerTurnCard": true,
       "note": "สั่งใช้ : ใช้ Normal Magic คาถา เพิ่มได้อีก 1 ใบ"
     },
@@ -1491,8 +1478,7 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "whileOnField",
-              "layer": 3,
+              "duration": "permanent",
               "target": {
                 "select": "self"
               }
@@ -1516,44 +1502,31 @@
                   "ทหาร",
                   "รด."
                 ],
-                "exceptSelfName": true
+                "nameNotEquals": "ราชา รด."
               },
               "dest": "avatar",
-              "pickCount": 1,
               "restTo": "deck",
               "shuffle": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ทหาร/รด. เข้ามา POWER +1 / สอดแนม 2 อัญเชิญ ทหาร/รด."
     },
     {
       "code": "CC03-040",
       "name": "รถถังเฟืองเหล็ก",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "attachedCount<2"
-          },
-          "actions": [
-            {
-              "op": "cannotAttack"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "attachOnly": {
         "nameIncludes": [
           "Tank Ranger"
         ]
       },
       "hostAttachNameIncludes": "Tank Ranger",
-      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้"
+      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
+      "cannotAttackUnlessAttachedMin": 2
     },
     {
       "code": "CC03-041",
@@ -2030,7 +2003,10 @@
           "trigger": {
             "on": "activated"
           },
-          "requireSummonedOnlySuperAirOrNone": true,
+          "cond": {
+            "summonedOnlyNameIncludesOrNone": "Super Air"
+          },
+          "condLabel": "ในเทิร์นนี้ต้องยังไม่อัญเชิญ Avatar หรืออัญเชิญแค่ \"Super Air\"",
           "actions": [
             {
               "op": "becomeAvatar",
@@ -2043,7 +2019,7 @@
           ]
         }
       ],
-      "parseStatus": "auto"
+      "parseStatus": "verified"
     },
     {
       "code": "CC03-055",
@@ -2051,26 +2027,34 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "ownAvatarNameIncludes:จอมเวท"
+            "on": "activated"
           },
+          "cond": {
+            "ownAvatar": {
+              "filter": {
+                "nameIncludes": [
+                  "จอมเวทย์"
+                ]
+              }
+            }
+          },
+          "condLabel": "ต้องมี Avatar \"จอมเวทย์\"",
           "actions": [
             {
-              "op": "modifyPowerAndDestroyIfZero",
+              "op": "modifyPower",
               "amount": -3,
-              "duration": "endOfTurn",
-              "layer": 4,
+              "duration": "permanent",
+              "destroyIfZero": true,
               "target": {
                 "select": "choose",
                 "type": "Avatar",
-                "side": "enemy",
-                "count": 1
+                "side": "enemy"
               }
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เมื่อมี จอมเวท : ลด POWER ศัตรู 3 (เหลือ 0 ทำลาย)"
     },
     {
@@ -2079,21 +2063,25 @@
       "abilities": [
         {
           "trigger": {
-            "on": "activated",
-            "if": "sahat"
+            "on": "activated"
           },
+          "cond": {
+            "critical": true
+          },
+          "condLabel": "ใช้ได้เมื่ออยู่ในสถานะสาหัสเท่านั้น",
           "actions": [
             {
               "op": "draw",
               "count": 4
             },
             {
-              "op": "allowExtraNormalMagic"
+              "op": "allowExtraMagic",
+              "exceptName": "เฮือกสุดท้าย"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ใช้ได้เฉพาะตอนสาหัส : จั่ว 4 ใบ + ใช้ Normal Magic ได้อีก 1 ใบ"
     },
     {
@@ -2209,8 +2197,8 @@
           ]
         }
       ],
-      "parseStatus": "auto",
-      "hostSymbolReplace": "เครื่องจักร",
+      "parseStatus": "verified",
+      "hostSymbolReplace": "หุ่นยนต์",
       "destroyHostOnLeave": true,
       "note": "ทิ้งมือ 1 แล้วอัญเชิญ Avatar Cost≤3 จากนรก แล้วสวมตัวเอง · โฮสต์เป็นเครื่องจักร · ใบนี้หลุดสนามแล้วโฮสต์ลงนรก"
     },

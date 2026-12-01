@@ -15,6 +15,14 @@
             "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "oppAvatar": {
+              "filter": {
+                "powerMin": 8
+              }
+            }
+          },
+          "condLabel": "ฝ่ายตรงข้ามต้องมี Avatar POWER 8 ขึ้นไป",
           "cost": [
             {
               "op": "discard",
@@ -24,19 +32,12 @@
           ],
           "actions": [
             {
-              "op": "moveAvatarToMagicZone",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "enemy",
-                "powerMin": 8,
-                "count": 1
-              }
+              "op": "krakenMove"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สั่งใช้ ทิ้งมือ 1 : ย้าย Avatar ศัตรู Power >= 8 ไป Magic Zone"
     },
     {
@@ -224,17 +225,24 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost,podi"
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "scoutAndSummonGodOrMill",
-              "count": 1
+              "op": "scout",
+              "count": 1,
+              "filter": {
+                "type": "Avatar",
+                "symbol": "เทพ"
+              },
+              "dest": "avatar",
+              "paidCost": true,
+              "restTo": "hell"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "พอดี จุติ : สอดแนม 1 ใบ ถ้าเป็น เทพ อัญเชิญ จุติ ถ้าไม่ใช่ ลงนรก"
     },
     {
@@ -381,19 +389,21 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "activated",
-            "if": "podi"
+            "on": "activated"
           },
           "oncePerTurn": true,
+          "cond": {
+            "selfPaidExact": true
+          },
+          "condLabel": "พอดี: ต้องอัญเชิญแบบจ่าย Cost พอดี",
           "actions": [
             {
-              "op": "copyEnemyAvatarStats",
-              "duration": "endOfTurn"
+              "op": "copyEnemyAvatarStats"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "พอดี สั่งใช้ : ก๊อปปี้ stats ศัตรู 1 ใบจนจบเทิร์น"
     },
     {
@@ -401,26 +411,14 @@
       "codes": [
         "BT09-029"
       ],
-      "abilities": [
-        {
-          "keyword": "สามัคคี",
-          "trigger": {
-            "on": "unityActivated"
-          },
-          "actions": [
-            {
-              "op": "unityBoost"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "keywords": [
         "สามัคคี"
       ],
       "cannotBeAttackTargetIf": {
         "oppColor": "เขียว"
       },
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "สามัคคี / Avatar สีเขียวอีกฝ่ายห้ามเลือกเป็นเป้าโจมตี"
     }
   ]

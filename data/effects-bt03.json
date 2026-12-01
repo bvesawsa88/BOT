@@ -165,26 +165,10 @@
     {
       "code": "BT03-007",
       "name": "อากาศยานผู้กล้า : แอร์ซิด รีฟลักซ์",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "allyDestroying",
-            "filter": {
-              "nameIncludes": "หุ่นนักรบผู้กล้า : ไม้ท์เกรน"
-            }
-          },
-          "actions": [
-            {
-              "op": "destroySelfInstead"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "protectReplaceForNameIncludes": "ไมเกรน",
-      "parseStatus": "auto",
-      "note": "ทำลายใบนี้แทนเมื่อไม้ท์เกรนจะถูกทำลาย",
-      "protectReplaceIfHostNameIncludes": "หุ่นนักรบผู้กล้า : ไม้ท์เกรน"
+      "parseStatus": "verified",
+      "note": "ทำลายใบนี้แทนเมื่อไม้ท์เกรนจะถูกทำลาย"
     },
     {
       "code": "BT03-008",
@@ -594,47 +578,17 @@
     {
       "code": "BT03-024",
       "name": "บัลเดอร์ เทพแสง แห่งแอสการ์ด",
-      "abilities": [
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "selfDestroying"
-          },
-          "condition": {
-            "oncePerTurn": true
-          },
-          "actions": [
-            {
-              "op": "millInsteadDestroy",
-              "count": 9
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "millInsteadDestroy": 9,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "เทิร์นละครั้ง ธรณีสูบ 9 ใบ แทนถูกทำลาย"
     },
     {
       "code": "BT03-025",
       "name": "ฮามดัล เทพผู้รู้เห็น แห่งแอสการ์ด",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "revealDeckTops",
-              "target": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "revealDeckTops": "both",
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "หงายหน้าใบบนสุด Deck ทั้ง 2 ฝ่าย"
     },
     {
@@ -694,40 +648,14 @@
     {
       "code": "BT03-029",
       "name": "ทหารอาณาจักรของแพง",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "modifyEnemyCost",
-              "amount": -1
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "ownFieldHasName:ราชาอาณาจักรของแพง  พระเจ้านิโคไล"
-          },
-          "actions": [
-            {
-              "op": "setBasePower",
-              "value": 2
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "enemyCostAura": -1,
       "setPowerIfAllyNameIncludes": {
         "name": "ราชาอาณาจักรของแพง  พระเจ้านิโคไล",
         "power": 2
       },
       "setPowerTo": 2,
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "อีกฝ่าย Cost -1 / มีนิโคไล POWER เป็น 2"
     },
     {

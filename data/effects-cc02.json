@@ -638,22 +638,9 @@
     {
       "code": "CC02-056",
       "name": "เหน็บกินมือ",
-      "abilities": [
-        {
-          "keyword": "React",
-          "trigger": {
-            "on": "enemySearchDeckToHand"
-          },
-          "react": true,
-          "actions": [
-            {
-              "op": "cancelSearchDeck"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
-      "note": "เมื่อฝ่ายตรงข้ามจะนำการ์ดจาก Deck ขึ้นมือด้วยความสามารถ : ยกเลิกผลความสามารถนั้น"
+      "abilities": [],
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
     },
     {
       "code": "CC02-054",
@@ -709,25 +696,16 @@
           },
           "actions": [
             {
-              "op": "unrevealAllOwnLife"
+              "op": "revealAllOwnLife"
             },
             {
-              "op": "grantKeywordAndImmuneToSummoned",
-              "filter": {
-                "symbol": "เปรต"
-              },
-              "keywords": [
-                "เตะไข่"
-              ],
-              "immuneAll": true,
-              "ignoreHumanShield": true,
-              "duration": "endOfTurn"
+              "op": "saveWorldBuff"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "note": "หงาย LIFE ทั้งหมด: เปรตที่อัญเชิญเทิร์นนี้ไม่รับผลความสามารถ + เตะไข่ + ทะลุโล่มนุษย์"
+      "parseStatus": "partial",
+      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
     },
     {
       "code": "CC02-044",
@@ -1039,21 +1017,8 @@
     {
       "code": "CC02-060",
       "name": "มวยทะเลลลลลล",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "setGlobalAttackLimit",
-              "count": 1
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "โจมตีได้แค่ 1 ตัวต่อเทิร์น อยู่บนสนาม 4 เทิร์น",
       "destroyAfterGlobalEndPhases": 4,
       "attackLimitPerTurn": 1
@@ -1638,22 +1603,9 @@
               "shuffleAfter": true
             }
           ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "cannotBeAttackTargetIfAllySymbolOnField",
-              "symbol": "ผี"
-            }
-          ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "cannotBeAttackTargetIfOwnSymbolOther": "ผี",
       "note": "จุติ : เรียก ผี จาก Deck / ตราบเท่าที่มี ผี อื่น ศัตรูห้ามเลือกเป็นเป้าโจมตี"
     },
@@ -1918,23 +1870,11 @@
     {
       "code": "CC02-037",
       "name": "รถถัง B66 - เอ็กซ์เซลเซอร์",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static"
-          },
-          "actions": [
-            {
-              "op": "cannotAttackWithoutHost"
-            }
-          ]
-        }
-      ],
-      "parseStatus": "auto",
+      "abilities": [],
+      "parseStatus": "verified",
       "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
       "uniqueAttachedNames": true,
-      "hostCannotAttack": true
+      "cannotAttackUnlessAttached": true
     },
     {
       "code": "CC02-019",
