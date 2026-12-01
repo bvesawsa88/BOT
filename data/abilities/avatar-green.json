@@ -209,8 +209,29 @@
       ],
       "abilities": [],
       "oncePerTurnCard": true,
-      "parseStatus": "partial",
-      "note": "มี เล่าปี่ + ขุนพล ศัตรูใช้ Magic ทิ้งมือ 1 ยกเลิก"
+      "parseStatus": "verified",
+      "fieldNegateMagic": {
+        "cost": "discard",
+        "oncePerTurnCard": true,
+        "cond": {
+          "ownAvatar": {
+            "filter": {
+              "nameIncludes": [
+                "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก"
+              ]
+            }
+          }
+        },
+        "leaderName": "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก",
+        "allOthersFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "เขียว",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "name": "ขวัญตา เรื่องราว ครุฑเจ้าเวหา",
@@ -1094,8 +1115,15 @@
         "BT08-040"
       ],
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "Avatar คน สีเขียว ได้รับชื่อ ทหาร"
+      "parseStatus": "verified",
+      "grantNameToOwn": {
+        "name": "ทหาร",
+        "filter": {
+          "type": "Avatar",
+          "symbol": "คน",
+          "color": "เขียว"
+        }
+      }
     },
     {
       "name": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก",
@@ -5473,8 +5501,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ย้ายเป้าการโจมตีมาที่ตัวเองเมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "redirectAttackToSelfOncePerTurn": true
     },
     {
       "name": "อามาเทราสึและสึคุโยมิ",

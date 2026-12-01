@@ -18,6 +18,8 @@ const COLOR_SLUG = {
 const COLOR_TH = { red: 'แดง', blue: 'ฟ้า', purple: 'ม่วง', green: 'เขียว', colorless: 'ไร้สี' };
 
 const META_KEYS = [
+  'grantNameToOwn', 'grantHostKeywordIfNameIncludes', 'waiveDiscardCostForTextIncludes', 'apologyOnLifeHit', 'onOwnLifeRevealedScoutSummon', 'cancelAttackOnAllyByRevealLife', 'forceOppAttackIf', 'handSaveAllyFromLeave', 'fieldNegateMagic', 'onMagicNamePlaceHellFacedown', 'hellUseOnLinkNames',
+  'protectHostSymbol', 'diceKeepHostOnOppLeave', 'summonFromHandOnEnemyAttack', 'redirectAttackToSelfOncePerTurn', 'summonWhenDrawnIfLandNameIncludes', 'freeSummonIfMovedByPurpleGod',
   'oppChoosesAttackTarget', 'cannotAttackUnlessAttached',
   'drawOnAttachIfHostNameIncludes', 'combatSurvivePowerMinus',
   'surviveByDiscardIfExact', 'blockHellSummon', 'destroyPowerZero',

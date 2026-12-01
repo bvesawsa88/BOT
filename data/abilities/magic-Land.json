@@ -141,9 +141,21 @@
       "codes": [
         "BT06-060"
       ],
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: สั่งใช้ช่วง End Phase จาก Land"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "ownTurnEnd"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "cafeSwap"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "โคกอีสานนูน",
@@ -1177,9 +1189,22 @@
       "codes": [
         "BT08-064"
       ],
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "เมื่อใช้ คาถา วาง Magic จากนรกแบบคว่ำ / สั่งใช้ : อัญเชิญ จอมเวทย์ โดยใช้ Magic คว่ำเป็น Gem"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "schoolSummon"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
+      "onMagicNamePlaceHellFacedown": "คาถา"
     },
     {
       "name": "โลกระหว่างความเป็นและความตาย",

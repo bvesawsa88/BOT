@@ -475,7 +475,11 @@
       "parseStatus": "verified",
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
+      "grantHostKeywordIfNameIncludes": {
+        "nameIncludes": "มอเดรด",
+        "keyword": "เตะไข่"
+      }
     },
     {
       "code": "RM01-051",
@@ -1445,8 +1449,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "summonFromHandOnEnemyAttack": true
     },
     {
       "code": "RM01-027",
@@ -1664,8 +1668,10 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
+      "parseStatus": "verified",
+      "freeSummonIfMovedByPurpleGod": {
+        "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
+      }
     },
     {
       "code": "RM01-025",

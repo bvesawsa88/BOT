@@ -49,6 +49,7 @@
     function botSimPromptAct(sim, pr) {
       const chooser = pr.chooser;
       if (chooser !== me) {
+        if (pr.kind === 'react' && pr.reactTrigger === 'lethalPenguin') return { type: 'reactYes', k: (pr.options || [])[0], by: chooser };
         if (pr.kind === 'react') return { type: 'reactNo', by: chooser };
         if (pr.optional !== false) return { type: 'skipPrompt', by: chooser };
         const cands = (E.promptCandidates(sim, pr)) || [];
@@ -975,6 +976,8 @@
         return;
       }
       if (pr.kind === 'react') {
+        // เพนกวิ้น ฮัท: โดนท่าปิดเกม — ใช้เสมอ
+        if (pr.reactTrigger === 'lethalPenguin') { botSend({ type: 'reactYes', k: (pr.options || [])[0], by: me }); return; }
         if (pr.mode === 'negateMagic' || pr.magicNegate) {
           const opts = (pr.options || []).slice();
           if (!opts.length) { botSend({ type: 'reactNo', by: me }); return; }

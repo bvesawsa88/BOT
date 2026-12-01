@@ -24,7 +24,14 @@
         }
       ],
       "parseStatus": "verified",
-      "name": "พระพิฆเนศ"
+      "name": "พระพิฆเนศ",
+      "fieldNegateMagic": {
+        "cost": "sacrifice",
+        "sacFilter": {
+          "type": "Avatar",
+          "symbol": "เทพ"
+        }
+      }
     },
     {
       "code": "BT10-002",

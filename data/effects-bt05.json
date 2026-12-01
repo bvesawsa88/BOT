@@ -634,9 +634,9 @@
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "นักรบ ฮอล",
-      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "summonFromHandOnEnemyAttack": true
     },
     {
       "code": "BT05-024",
@@ -821,7 +821,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "เฮล่า เทพแอสการ์ดแห่งความตาย",
       "freeSummonWhen": {
         "drawnOrMilledBy": {
@@ -836,7 +836,9 @@
           "color": "ม่วง"
         }
       },
-      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
+      "freeSummonIfMovedByPurpleGod": {
+        "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
+      }
     },
     {
       "code": "BT05-027",
@@ -1368,9 +1370,9 @@
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "อาจารย์หลี ปรมาจารย์มวยจีน",
-      "note": "ยังไม่รองรับ: ย้ายเป้าการโจมตีมาที่ตัวเองเมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "redirectAttackToSelfOncePerTurn": true
     },
     {
       "code": "BT05-045",
@@ -1720,10 +1722,22 @@
     },
     {
       "code": "BT05-060",
-      "abilities": [],
-      "parseStatus": "partial",
-      "name": "เหน็บกินมือ",
-      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemySearchDeckToHand"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelSearchDeck"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
+      "name": "เหน็บกินมือ"
     },
     {
       "code": "BT05-061",
@@ -1786,13 +1800,13 @@
     {
       "code": "BT05-063",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
       "hostCannotChangeSymbol": true,
-      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
+      "protectHostSymbol": true
     },
     {
       "code": "BT05-064",

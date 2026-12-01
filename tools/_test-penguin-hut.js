@@ -53,8 +53,13 @@ function seedDeck(st, side, n) {
   const hat = put(st, 'B.hand', 'BT11-024');
   const fx = BoT.applyAction(st, { type: 'declareAttack', atk, life, by: 'A', seed: 1 });
   if (fx.deny) fail('declareAttack deny: ' + fx.deny);
-  ok(!st.pendingLethal, 'auto penguin: no plead window');
-  ok(BoT.zoneOf(st, hat) === 'B.dark', 'hat auto-exiled to dark');
+  const pr = st.prompts[0];
+  ok(pr && pr.kind === 'react' && pr.reactTrigger === 'lethalPenguin' && pr.chooser === 'B' && pr.options[0] === hat, 'penguin pops up like a React');
+  ok(BoT.zoneOf(st, hat) === 'B.hand' && !st.over, 'nothing happens until B chooses');
+  const fy = BoT.applyAction(st, { type: 'reactYes', k: hat, by: 'B', seed: 1 });
+  if (fy.deny) fail('reactYes deny: ' + fy.deny);
+  ok(!st.pendingLethal, 'penguin used: lethal cancelled');
+  ok(BoT.zoneOf(st, hat) === 'B.dark', 'hat exiled to dark');
   ok(st.active === 'B' && st.phase === 'Main', 'attacker turn ended immediately');
   ok(st.oncePerGame && st.oncePerGame['B:BT11-024'], 'once per game marked');
 }
@@ -80,6 +85,8 @@ function seedDeck(st, side, n) {
   for (let i = 0; i < 5; i++) put(st, 'A.hand', 'SD01-011');
   const fx = BoT.applyAction(st, { type: 'declareAttack', atk, life, by: 'A', seed: 3 });
   if (fx.deny) fail('auto penguin leftover prompt deny: ' + fx.deny);
+  const fy = BoT.applyAction(st, { type: 'reactYes', k: hat, by: 'B', seed: 3 });
+  if (fy.deny) fail('reactYes deny (leftover prompt): ' + fy.deny);
   ok(!st.pendingLethal, 'auto lethal cancelled despite leftover prompt');
   ok(st.active === 'B', 'forced end turn despite leftover prompt + attacker hand size');
   ok(BoT.zoneOf(st, hat) === 'B.dark', 'hat auto-exiled');
@@ -113,8 +120,22 @@ function seedDeck(st, side, n) {
   const hat = put(st, 'B.hand', 'BT11-024');
   const fx = BoT.applyAction(st, { type: 'declareAttack', atk, life, by: 'A', seed: 6 });
   if (fx.deny) fail('bot lethal penguin deny: ' + fx.deny);
+  BoT.applyAction(st, { type: 'reactYes', k: hat, by: 'B', seed: 6 });
   ok(!st.over, 'penguin still auto-saves against bot skipLethalPlead');
-  ok(BoT.zoneOf(st, hat) === 'B.dark' && st.active === 'B', 'hat auto-fired vs bot');
+  ok(BoT.zoneOf(st, hat) === 'B.dark' && st.active === 'B', 'hat used vs bot');
+}
+
+{
+  const st = emptyState();
+  seedDeck(st, 'A', 8); seedDeck(st, 'B', 8);
+  const atk = put(st, 'A.avatar', 'SD01-002');
+  const life = put(st, 'B.life', 'KD01-021', { type: 'Life', faceUp: true });
+  const hat = put(st, 'B.hand', 'BT11-024');
+  BoT.applyAction(st, { type: 'declareAttack', atk, life, by: 'A', seed: 7 });
+  const fn = BoT.applyAction(st, { type: 'reactNo', by: 'B', seed: 7 });
+  if (fn.deny) fail('reactNo deny: ' + fn.deny);
+  ok(st.over && st.over.winner === 'A', 'not using penguin → lethal goes through');
+  ok(BoT.zoneOf(st, hat) === 'B.hand', 'hat stays in hand when declined');
 }
 
 console.log('all penguin hut tests passed');

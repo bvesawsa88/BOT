@@ -374,12 +374,12 @@
       "code": "KD04-015",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์",
+      "parseStatus": "verified",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "hostSymbolLock": true
+      "hostSymbolLock": true,
+      "protectHostSymbol": true
     },
     {
       "code": "KD04-016",

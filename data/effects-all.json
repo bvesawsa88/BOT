@@ -2434,8 +2434,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
+      "parseStatus": "verified"
     },
     {
       "code": "BT02-042",
@@ -5526,13 +5525,13 @@
       "code": "BT04-053",
       "name": "อาวุธหุ่นนักรบผู้กล้า \" ไบโพล่า ชิลด์ \"",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
       "hostAttachNameIncludes": "ผู้กล้า",
-      "note": "ยังไม่รองรับ: ทอยเต๋ากันโฮสต์ออกจากสนาม"
+      "diceKeepHostOnOppLeave": true
     },
     {
       "code": "BT04-054",
@@ -6281,8 +6280,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "summonFromHandOnEnemyAttack": true
     },
     {
       "code": "BT05-024",
@@ -6468,8 +6467,10 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
+      "parseStatus": "verified",
+      "freeSummonIfMovedByPurpleGod": {
+        "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
+      }
     },
     {
       "code": "BT05-027",
@@ -6988,8 +6989,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ย้ายเป้าการโจมตีมาที่ตัวเองเมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "redirectAttackToSelfOncePerTurn": true
     },
     {
       "code": "BT05-045",
@@ -7340,9 +7341,21 @@
     {
       "code": "BT05-060",
       "name": "เหน็บกินมือ",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemySearchDeckToHand"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelSearchDeck"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "code": "BT05-061",
@@ -7406,11 +7419,11 @@
       "code": "BT05-063",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
+      "protectHostSymbol": true
     },
     {
       "code": "BT05-064",
@@ -8119,8 +8132,8 @@
       "code": "BT06-013",
       "name": "บึงทมิฬ  People  - คุณบลูลอบสเตอร์",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญตัวเองเมื่อจั่วใน Draw Phase พร้อมบึงทมิฬ"
+      "parseStatus": "verified",
+      "summonWhenDrawnIfLandNameIncludes": "บึงทมิฬ"
     },
     {
       "code": "BT06-014",
@@ -9557,9 +9570,21 @@
     {
       "code": "BT06-060",
       "name": "คาเฟ่หมาแมว",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: สั่งใช้ช่วง End Phase จาก Land"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "ownTurnEnd"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "cafeSwap"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "code": "BT06-061",
@@ -11627,8 +11652,7 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "Avatar ที่สวมใส่ ได้รับชื่อ Super Air"
+      "parseStatus": "verified"
     },
     {
       "code": "BT07-065",
@@ -12010,7 +12034,8 @@
       "code": "BT08-002",
       "name": "ไอ้ชิด อโยธยา Express",
       "abilities": [],
-      "parseStatus": "partial"
+      "parseStatus": "verified",
+      "waiveDiscardCostForTextIncludes": "ค่ายบางระจัน"
     },
     {
       "code": "BT08-003",
@@ -12185,8 +12210,18 @@
       "code": "BT08-007",
       "name": "จิวท่าย ขุนพลคนเหล็กแห่งง่อก๊ก",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "คำสั่งเสีย : ธรณีสูบ 3 ใบ"
+      "parseStatus": "verified",
+      "handSaveAllyFromLeave": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "แดง",
+          "symbol": "ต่างชาติ"
+        },
+        "drawIfName": "ซุนกวน"
+      }
     },
     {
       "code": "BT08-008",
@@ -12611,18 +12646,40 @@
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "nameAliases": [
         "ขุนพล"
       ],
-      "note": "จุติ : ยิง LIFE ศัตรู 1 ใบ"
+      "cancelAttackOnAllyByRevealLife": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      },
+      "onOwnLifeRevealedScoutSummon": {
+        "nameIncludes": "วุยก๊ก"
+      }
     },
     {
       "code": "BT08-019",
       "name": "สุมาอี้ กุนซือเจ้าเล่ห์แห่งวุยก๊ก",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "คำสั่งเสีย : อัญเชิญ Avatar สัตว์ Cost <= 3 จาก Deck 1 ใบ"
+      "parseStatus": "verified",
+      "forceOppAttackIf": {
+        "leaderName": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
+        "allyFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "code": "BT08-020",
@@ -12959,10 +13016,20 @@
               "shuffleAfter": true
             }
           ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "otaStealOnce"
+            }
+          ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "จุติ : อัญเชิญ ทัตดนัยซัง / สั่งใช้ : ขโมยศัตรูมาเป็น โอตะ สวมใส่"
+      "parseStatus": "verified"
     },
     {
       "code": "BT08-030",
@@ -13151,9 +13218,30 @@
       "code": "BT08-036",
       "name": "ขงเบ้ง กุนซือซ่อนกายแห่งจ๊กก๊ก",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "oncePerTurnCard": true,
-      "note": "มี เล่าปี่ + ขุนพล ศัตรูใช้ Magic ทิ้งมือ 1 ยกเลิก"
+      "fieldNegateMagic": {
+        "cost": "discard",
+        "oncePerTurnCard": true,
+        "cond": {
+          "ownAvatar": {
+            "filter": {
+              "nameIncludes": [
+                "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก"
+              ]
+            }
+          }
+        },
+        "leaderName": "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก",
+        "allOthersFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "เขียว",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "code": "BT08-037",
@@ -13318,8 +13406,15 @@
       "code": "BT08-040",
       "name": "จ่าอเวจี ทหารครูฝึก",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "Avatar คน สีเขียว ได้รับชื่อ ทหาร"
+      "parseStatus": "verified",
+      "grantNameToOwn": {
+        "name": "ทหาร",
+        "filter": {
+          "type": "Avatar",
+          "symbol": "คน",
+          "color": "เขียว"
+        }
+      }
     },
     {
       "code": "BT08-041",
@@ -13644,9 +13739,21 @@
     {
       "code": "BT08-055",
       "name": "แผนการ : ตอกฝาโลง",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "เมื่ออีกฝ่ายใช้ คำสั่งเสีย : ยกเลิกความสามารถนั้น"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemyLastWill"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelLastWill"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "code": "BT08-056",
@@ -13780,7 +13887,11 @@
       "parseStatus": "verified",
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
+      "grantHostKeywordIfNameIncludes": {
+        "nameIncludes": "มอเดรด",
+        "keyword": "เตะไข่"
+      }
     },
     {
       "code": "BT08-060",
@@ -13966,9 +14077,22 @@
     {
       "code": "BT08-064",
       "name": "โรงเรียนเวทย์มนต์",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "เมื่อใช้ คาถา วาง Magic จากนรกแบบคว่ำ / สั่งใช้ : อัญเชิญ จอมเวทย์ โดยใช้ Magic คว่ำเป็น Gem"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "schoolSummon"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
+      "onMagicNamePlaceHellFacedown": "คาถา"
     },
     {
       "code": "BT08-065",
@@ -14396,8 +14520,9 @@
       "code": "BT09-004",
       "name": "DJ ปีโป้",
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "ต้องมีกลไกขอโทษ/ยกโทษระหว่างผู้เล่น — ยังไม่ทำ (ลบออโต้ผิดที่เป็นของการ์ดอื่นออก)"
+      "parseStatus": "verified",
+      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม",
+      "apologyOnLifeHit": true
     },
     {
       "code": "BT09-005",
@@ -15489,12 +15614,13 @@
                 "type": "Magic",
                 "excludeOnly": true
               },
-              "dest": "exileMagicFromHellAndCast"
+              "dest": "exileMagicFromHellAndCast",
+              "countsAsMagic": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "nameAliases": [
         "จอมเวทย์"
       ],
@@ -15986,12 +16112,22 @@
     {
       "code": "BT09-049",
       "name": "ขอโทษสังคม",
-      "abilities": [],
-      "parseStatus": "partial",
+      "abilities": [
+        {
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "forgiveApologiesThisTurn"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
       "costOnlyForNameIncludes": [
         "DJ ปีโป้"
-      ],
-      "note": "การขอโทษจาก DJ ปีโป้ ได้รับการยกโทษเสมอ"
+      ]
     },
     {
       "code": "BT09-050",
@@ -16472,8 +16608,15 @@
           ]
         }
       ],
-      "parseStatus": "auto",
-      "oncePerTurnCard": true
+      "parseStatus": "verified",
+      "oncePerTurnCard": true,
+      "hellUseOnLinkNames": [
+        "ธอร์",
+        "โลกิ"
+      ],
+      "attachOnly": {
+        "nameIncludes": "ธอร์"
+      }
     },
     {
       "code": "BT09-065",
@@ -16753,7 +16896,14 @@
           "actions": []
         }
       ],
-      "parseStatus": "verified"
+      "parseStatus": "verified",
+      "fieldNegateMagic": {
+        "cost": "sacrifice",
+        "sacFilter": {
+          "type": "Avatar",
+          "symbol": "เทพ"
+        }
+      }
     },
     {
       "code": "BT10-002",
@@ -20769,7 +20919,7 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "สาหัส+ท่าปิดเกม: ถ้าอยู่ในมือจะทำงานเองทันที — เนรเทศ ยกเลิกโจมตี จบเทิร์นฝ่ายโจมตี (ไม่ถามอีกฝ่าย) · เกมละ 1 ครั้ง"
+      "note": "สาหัส+ท่าปิดเกม: ขึ้นหน้าต่างแบบ React ให้เลือกใช้จากมือ — ใช้ = เนรเทศ ยกเลิกโจมตี จบเทิร์นฝ่ายโจมตี · ไม่ใช้ = จบเกม · เกมละ 1 ครั้ง"
     },
     {
       "code": "BT11-025",
@@ -29750,8 +29900,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
+      "parseStatus": "verified"
     },
     {
       "code": "CC02-052",
@@ -29848,9 +29997,21 @@
     {
       "code": "CC02-056",
       "name": "เหน็บกินมือ",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemySearchDeckToHand"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelSearchDeck"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "code": "CC02-057",
@@ -34942,11 +35103,11 @@
       "code": "KD04-015",
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
+      "protectHostSymbol": true
     },
     {
       "code": "KD04-016",
@@ -37233,8 +37394,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
+      "parseStatus": "verified"
     },
     {
       "code": "PRMO-011",
@@ -41996,8 +42156,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "summonFromHandOnEnemyAttack": true
     },
     {
       "code": "RM01-024",
@@ -42123,8 +42283,10 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
+      "parseStatus": "verified",
+      "freeSummonIfMovedByPurpleGod": {
+        "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
+      }
     },
     {
       "code": "RM01-025",
@@ -43108,7 +43270,11 @@
       "parseStatus": "verified",
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
+      "grantHostKeywordIfNameIncludes": {
+        "nameIncludes": "มอเดรด",
+        "keyword": "เตะไข่"
+      }
     },
     {
       "code": "RM01-058",

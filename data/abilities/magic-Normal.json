@@ -449,12 +449,22 @@
       "codes": [
         "BT09-049"
       ],
-      "abilities": [],
+      "abilities": [
+        {
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "forgiveApologiesThisTurn"
+            }
+          ]
+        }
+      ],
       "costOnlyForNameIncludes": [
         "DJ ปีโป้"
       ],
-      "parseStatus": "partial",
-      "note": "การขอโทษจาก DJ ปีโป้ ได้รับการยกโทษเสมอ"
+      "parseStatus": "verified"
     },
     {
       "name": "ขอมือเธอหน่อย~",
@@ -1234,8 +1244,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
+      "parseStatus": "verified"
     },
     {
       "name": "ชะตาไม่มีวันจบลง",

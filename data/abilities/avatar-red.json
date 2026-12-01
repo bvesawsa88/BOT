@@ -781,8 +781,18 @@
         "BT08-007"
       ],
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "คำสั่งเสีย : ธรณีสูบ 3 ใบ"
+      "parseStatus": "verified",
+      "handSaveAllyFromLeave": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "แดง",
+          "symbol": "ต่างชาติ"
+        },
+        "drawIfName": "ซุนกวน"
+      }
     },
     {
       "name": "จิวยี่ กุนซือสำอางแห่งง่อก๊ก",
@@ -3300,7 +3310,14 @@
           "actions": []
         }
       ],
-      "parseStatus": "verified"
+      "parseStatus": "verified",
+      "fieldNegateMagic": {
+        "cost": "sacrifice",
+        "sacFilter": {
+          "type": "Avatar",
+          "symbol": "เทพ"
+        }
+      }
     },
     {
       "name": "พระแม่อุมาเทวี",
@@ -6437,7 +6454,8 @@
         "BT08-002"
       ],
       "abilities": [],
-      "parseStatus": "partial"
+      "parseStatus": "verified",
+      "waiveDiscardCostForTextIncludes": "ค่ายบางระจัน"
     },
     {
       "name": "ไอ้นัท คนข้ามเวลา",
@@ -6651,8 +6669,9 @@
         "BT09-004"
       ],
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "ต้องมีกลไกขอโทษ/ยกโทษระหว่างผู้เล่น — ยังไม่ทำ (ลบออโต้ผิดที่เป็นของการ์ดอื่นออก)"
+      "parseStatus": "verified",
+      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม",
+      "apologyOnLifeHit": true
     },
     {
       "name": "K-BO ยอดหุ่นยนต์",

@@ -389,9 +389,9 @@
     {
       "code": "BT06-013",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "บึงทมิฬ  People  - คุณบลูลอบสเตอร์",
-      "note": "ยังไม่รองรับ: อัญเชิญตัวเองเมื่อจั่วใน Draw Phase พร้อมบึงทมิฬ"
+      "summonWhenDrawnIfLandNameIncludes": "บึงทมิฬ"
     },
     {
       "code": "BT06-014",
@@ -1829,10 +1829,22 @@
     },
     {
       "code": "BT06-060",
-      "abilities": [],
-      "parseStatus": "partial",
-      "name": "คาเฟ่หมาแมว",
-      "note": "ยังไม่รองรับ: สั่งใช้ช่วง End Phase จาก Land"
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "ownTurnEnd"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "cafeSwap"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
+      "name": "คาเฟ่หมาแมว"
     },
     {
       "code": "BT06-061",

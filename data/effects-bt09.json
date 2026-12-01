@@ -142,9 +142,10 @@
     {
       "code": "BT09-004",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "DJ ปีโป้",
-      "note": "ต้องมีกลไกขอโทษ/ยกโทษระหว่างผู้เล่น — ยังไม่ทำ (ลบออโต้ผิดที่เป็นของการ์ดอื่นออก)"
+      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม",
+      "apologyOnLifeHit": true
     },
     {
       "code": "BT09-005",
@@ -1237,12 +1238,13 @@
                 "type": "Magic",
                 "excludeOnly": true
               },
-              "dest": "exileMagicFromHellAndCast"
+              "dest": "exileMagicFromHellAndCast",
+              "countsAsMagic": true
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ลูเซเน่ โพลีกอน",
       "nameAliases": [
         "จอมเวทย์"
@@ -1735,10 +1737,20 @@
     },
     {
       "code": "BT09-049",
-      "abilities": [],
-      "parseStatus": "partial",
+      "abilities": [
+        {
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "forgiveApologiesThisTurn"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
       "name": "ขอโทษสังคม",
-      "note": "การขอโทษจาก DJ ปีโป้ ได้รับการยกโทษเสมอ",
       "costOnlyForNameIncludes": [
         "DJ ปีโป้"
       ]
@@ -2221,9 +2233,16 @@
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "ค้อนโยเนียร์",
-      "oncePerTurnCard": true
+      "oncePerTurnCard": true,
+      "hellUseOnLinkNames": [
+        "ธอร์",
+        "โลกิ"
+      ],
+      "attachOnly": {
+        "nameIncludes": "ธอร์"
+      }
     },
     {
       "code": "BT09-065",

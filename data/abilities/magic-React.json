@@ -946,9 +946,21 @@
       "codes": [
         "BT08-055"
       ],
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "เมื่ออีกฝ่ายใช้ คำสั่งเสีย : ยกเลิกความสามารถนั้น"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemyLastWill"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelLastWill"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "แผนการ : เพดานถล่ม",
@@ -1762,9 +1774,21 @@
         "BT05-060",
         "CC02-056"
       ],
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemySearchDeckToHand"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelSearchDeck"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "แหม่อ้ายก็~~~",

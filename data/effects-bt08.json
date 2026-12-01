@@ -45,9 +45,10 @@
     {
       "code": "BT08-002",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "ไอ้ชิด อโยธยา Express",
-      "ignoreDiscardCostForBangrajanCards": true
+      "ignoreDiscardCostForBangrajanCards": true,
+      "waiveDiscardCostForTextIncludes": "ค่ายบางระจัน"
     },
     {
       "code": "BT08-003",
@@ -221,9 +222,19 @@
     {
       "code": "BT08-007",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "จิวท่าย ขุนพลคนเหล็กแห่งง่อก๊ก",
-      "note": "คำสั่งเสีย : ธรณีสูบ 3 ใบ"
+      "handSaveAllyFromLeave": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "แดง",
+          "symbol": "ต่างชาติ"
+        },
+        "drawIfName": "ซุนกวน"
+      }
     },
     {
       "code": "BT08-008",
@@ -647,19 +658,41 @@
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
-      "note": "จุติ : ยิง LIFE ศัตรู 1 ใบ",
       "nameAliases": [
         "ขุนพล"
-      ]
+      ],
+      "cancelAttackOnAllyByRevealLife": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      },
+      "onOwnLifeRevealedScoutSummon": {
+        "nameIncludes": "วุยก๊ก"
+      }
     },
     {
       "code": "BT08-019",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "สุมาอี้ กุนซือเจ้าเล่ห์แห่งวุยก๊ก",
-      "note": "คำสั่งเสีย : อัญเชิญ Avatar สัตว์ Cost <= 3 จาก Deck 1 ใบ"
+      "forceOppAttackIf": {
+        "leaderName": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
+        "allyFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "code": "BT08-020",
@@ -995,11 +1028,21 @@
               "shuffleAfter": true
             }
           ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "otaStealOnce"
+            }
+          ]
         }
       ],
-      "parseStatus": "partial",
-      "name": "เนียจัง ไอดอลอินฟลูเอนเซอร์",
-      "note": "จุติ : อัญเชิญ ทัตดนัยซัง / สั่งใช้ : ขโมยศัตรูมาเป็น โอตะ สวมใส่"
+      "parseStatus": "verified",
+      "name": "เนียจัง ไอดอลอินฟลูเอนเซอร์"
     },
     {
       "code": "BT08-030",
@@ -1187,10 +1230,31 @@
     {
       "code": "BT08-036",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "ขงเบ้ง กุนซือซ่อนกายแห่งจ๊กก๊ก",
-      "note": "มี เล่าปี่ + ขุนพล ศัตรูใช้ Magic ทิ้งมือ 1 ยกเลิก",
-      "oncePerTurnCard": true
+      "oncePerTurnCard": true,
+      "fieldNegateMagic": {
+        "cost": "discard",
+        "oncePerTurnCard": true,
+        "cond": {
+          "ownAvatar": {
+            "filter": {
+              "nameIncludes": [
+                "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก"
+              ]
+            }
+          }
+        },
+        "leaderName": "เล่าปี่ ผู้นำคุณธรรมแห่งจ๊กก๊ก",
+        "allOthersFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "เขียว",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "code": "BT08-037",
@@ -1354,13 +1418,20 @@
     {
       "code": "BT08-040",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "จ่าอเวจี ทหารครูฝึก",
-      "note": "Avatar คน สีเขียว ได้รับชื่อ ทหาร",
       "grantNameIncludesAura": {
         "symbol": "คน",
         "color": "green",
         "name": "ทหาร"
+      },
+      "grantNameToOwn": {
+        "name": "ทหาร",
+        "filter": {
+          "type": "Avatar",
+          "symbol": "คน",
+          "color": "เขียว"
+        }
       }
     },
     {
@@ -1686,10 +1757,22 @@
     },
     {
       "code": "BT08-055",
-      "abilities": [],
-      "parseStatus": "partial",
-      "name": "แผนการ : ตอกฝาโลง",
-      "note": "เมื่ออีกฝ่ายใช้ คำสั่งเสีย : ยกเลิกความสามารถนั้น"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemyLastWill"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelLastWill"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
+      "name": "แผนการ : ตอกฝาโลง"
     },
     {
       "code": "BT08-056",
@@ -1823,7 +1906,11 @@
       "name": "ดาบศักดิ์สิทธิ์ คาเรนต์",
       "attachOnly": "Avatar",
       "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
-      "hostAttachNameIncludes": "อัศวินโต๊ะกลม"
+      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
+      "grantHostKeywordIfNameIncludes": {
+        "nameIncludes": "มอเดรด",
+        "keyword": "เตะไข่"
+      }
     },
     {
       "code": "BT08-060",
@@ -2008,10 +2095,23 @@
     },
     {
       "code": "BT08-064",
-      "abilities": [],
-      "parseStatus": "partial",
+      "abilities": [
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "oncePerTurn": true,
+          "actions": [
+            {
+              "op": "schoolSummon"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified",
       "name": "โรงเรียนเวทย์มนต์",
-      "note": "เมื่อใช้ คาถา วาง Magic จากนรกแบบคว่ำ / สั่งใช้ : อัญเชิญ จอมเวทย์ โดยใช้ Magic คว่ำเป็น Gem"
+      "onMagicNamePlaceHellFacedown": "คาถา"
     },
     {
       "code": "BT08-065",

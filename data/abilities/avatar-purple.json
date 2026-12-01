@@ -1852,8 +1852,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญจากมือ (จ่าย Cost) เมื่อฝ่ายตรงข้ามประกาศโจมตี"
+      "parseStatus": "verified",
+      "summonFromHandOnEnemyAttack": true
     },
     {
       "name": "นางตานีด่าง",
@@ -2313,10 +2313,20 @@
               "shuffleAfter": true
             }
           ]
+        },
+        {
+          "keyword": "สั่งใช้",
+          "trigger": {
+            "on": "activated"
+          },
+          "actions": [
+            {
+              "op": "otaStealOnce"
+            }
+          ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "จุติ : อัญเชิญ ทัตดนัยซัง / สั่งใช้ : ขโมยศัตรูมาเป็น โอตะ สวมใส่"
+      "parseStatus": "verified"
     },
     {
       "name": "บรุนฮิลด์  เทพธิดาแห่งวัลฮัลลา",
@@ -4099,7 +4109,8 @@
                 "type": "Magic",
                 "excludeOnly": true
               },
-              "dest": "exileMagicFromHellAndCast"
+              "dest": "exileMagicFromHellAndCast",
+              "countsAsMagic": true
             }
           ]
         }
@@ -4107,7 +4118,7 @@
       "nameAliases": [
         "จอมเวทย์"
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "note": "ต่อเนื่อง ตัวเอง POWER+2 ถ้ามีโพลิกอนอื่น หรือ +1 ถ้ามีจอมเวทย์อื่น · สั่งใช้ ทิ้งมือ 1 : เนรเทศ Magic ในนรก 1 ใบ (ไม่ใช่ only) แล้วใช้ความสามารถ · นับเป็นชื่อจอมเวทย์"
     },
     {
@@ -5503,8 +5514,10 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญฟรีเมื่อถูกนำขึ้นมือ/ธรณีสูบด้วยเทพม่วง"
+      "parseStatus": "verified",
+      "freeSummonIfMovedByPurpleGod": {
+        "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
+      }
     },
     {
       "name": "Ecycle",

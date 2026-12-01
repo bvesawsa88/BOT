@@ -1207,15 +1207,15 @@
     {
       "code": "BT04-053",
       "abilities": [],
-      "parseStatus": "partial",
+      "parseStatus": "verified",
       "name": "อาวุธหุ่นนักรบผู้กล้า \" ไบโพล่า ชิลด์ \"",
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
       "protectLeaveDiceEven": true,
-      "note": "ยังไม่รองรับ: ทอยเต๋ากันโฮสต์ออกจากสนาม",
-      "hostAttachNameIncludes": "ผู้กล้า"
+      "hostAttachNameIncludes": "ผู้กล้า",
+      "diceKeepHostOnOppLeave": true
     },
     {
       "code": "BT04-054",

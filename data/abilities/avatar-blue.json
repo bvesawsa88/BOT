@@ -851,8 +851,20 @@
       "nameAliases": [
         "ขุนพล"
       ],
-      "parseStatus": "partial",
-      "note": "จุติ : ยิง LIFE ศัตรู 1 ใบ"
+      "parseStatus": "verified",
+      "cancelAttackOnAllyByRevealLife": {
+        "filter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      },
+      "onOwnLifeRevealedScoutSummon": {
+        "nameIncludes": "วุยก๊ก"
+      }
     },
     {
       "name": "โจผี ขุนพลผู้สืบทอดแห่งวุยก๊ก",
@@ -2293,8 +2305,8 @@
         "BT06-013"
       ],
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: อัญเชิญตัวเองเมื่อจั่วใน Draw Phase พร้อมบึงทมิฬ"
+      "parseStatus": "verified",
+      "summonWhenDrawnIfLandNameIncludes": "บึงทมิฬ"
     },
     {
       "name": "บึงทมิฬ People - คุณบ๊วบ",
@@ -3066,7 +3078,7 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "สาหัส+ท่าปิดเกม: ถ้าอยู่ในมือจะทำงานเองทันที — เนรเทศ ยกเลิกโจมตี จบเทิร์นฝ่ายโจมตี (ไม่ถามอีกฝ่าย) · เกมละ 1 ครั้ง"
+      "note": "สาหัส+ท่าปิดเกม: ขึ้นหน้าต่างแบบ React ให้เลือกใช้จากมือ — ใช้ = เนรเทศ ยกเลิกโจมตี จบเทิร์นฝ่ายโจมตี · ไม่ใช้ = จบเกม · เกมละ 1 ครั้ง"
     },
     {
       "name": "ไพรมอล รัททาทุย",
@@ -5306,8 +5318,18 @@
         "BT08-019"
       ],
       "abilities": [],
-      "parseStatus": "partial",
-      "note": "คำสั่งเสีย : อัญเชิญ Avatar สัตว์ Cost <= 3 จาก Deck 1 ใบ"
+      "parseStatus": "verified",
+      "forceOppAttackIf": {
+        "leaderName": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
+        "allyFilter": {
+          "type": "Avatar",
+          "nameIncludes": [
+            "ขุนพล"
+          ],
+          "color": "ฟ้า",
+          "symbol": "ต่างชาติ"
+        }
+      }
     },
     {
       "name": "หมานมเย็น",

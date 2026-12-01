@@ -638,9 +638,21 @@
     {
       "code": "CC02-056",
       "name": "เหน็บกินมือ",
-      "abilities": [],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ยกเลิกการนำการ์ดจาก Deck ขึ้นมือของฝ่ายตรงข้าม"
+      "abilities": [
+        {
+          "keyword": "React",
+          "trigger": {
+            "on": "enemySearchDeckToHand"
+          },
+          "react": true,
+          "actions": [
+            {
+              "op": "cancelSearchDeck"
+            }
+          ]
+        }
+      ],
+      "parseStatus": "verified"
     },
     {
       "code": "CC02-054",
@@ -704,8 +716,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: บล็อกโล่มนุษย์ของฝ่ายตรงข้าม / ไม่รับผลการ์ดฝ่ายเรา"
+      "parseStatus": "verified"
     },
     {
       "code": "CC02-044",

@@ -107,8 +107,7 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "Avatar ที่สวมใส่ ได้รับชื่อ Super Air"
+      "parseStatus": "verified"
     },
     {
       "name": "ขนมณี แฟลร์",
@@ -311,7 +310,14 @@
         }
       ],
       "oncePerTurnCard": true,
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "hellUseOnLinkNames": [
+        "ธอร์",
+        "โลกิ"
+      ],
+      "attachOnly": {
+        "nameIncludes": "ธอร์"
+      }
     },
     {
       "name": "ง้าวมังกรเขียว",
@@ -557,7 +563,11 @@
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
       "parseStatus": "verified",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
+      "grantHostKeywordIfNameIncludes": {
+        "nameIncludes": "มอเดรด",
+        "keyword": "เตะไข่"
+      }
     },
     {
       "name": "ดาบศักดิ์สิทธิ์ อาลอนไดร์ท",
@@ -2172,8 +2182,8 @@
         "symbol": "เครื่องจักร"
       },
       "hostAttachNameIncludes": "ผู้กล้า",
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: ทอยเต๋ากันโฮสต์ออกจากสนาม"
+      "parseStatus": "verified",
+      "diceKeepHostOnOppLeave": true
     },
     {
       "name": "อาวุธหุ่นนักรบผู้กล้า \"อีโบล่า ซอร์ด\"",
@@ -2215,8 +2225,8 @@
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "parseStatus": "partial",
-      "note": "ยังไม่รองรับ: กันการเปลี่ยน Symbol ของโฮสต์"
+      "parseStatus": "verified",
+      "protectHostSymbol": true
     }
   ]
 }
