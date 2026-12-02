@@ -12,13 +12,13 @@
       "keywords": [
         "สามัคคี"
       ],
-      "parseStatus": "verified",
-      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี",
       "grantKeywordAura": {
         "keyword": "สามัคคี",
         "costMax": 2,
         "side": "own"
-      }
+      },
+      "parseStatus": "verified",
+      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี"
     },
     {
       "name": "โต๊ะกลมของเหล่าอัศวิน",

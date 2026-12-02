@@ -9,9 +9,9 @@
         "BT02-023"
       ],
       "abilities": [],
+      "oppChoosesAttackTarget": true,
       "parseStatus": "verified",
-      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน",
-      "oppChoosesAttackTarget": true
+      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน"
     },
     {
       "name": "กระเป๋าเครื่องบิน Super Air",
@@ -208,8 +208,6 @@
         "BT08-036"
       ],
       "abilities": [],
-      "oncePerTurnCard": true,
-      "parseStatus": "verified",
       "fieldNegateMagic": {
         "cost": "discard",
         "oncePerTurnCard": true,
@@ -231,7 +229,9 @@
           "color": "เขียว",
           "symbol": "ต่างชาติ"
         }
-      }
+      },
+      "oncePerTurnCard": true,
+      "parseStatus": "verified"
     },
     {
       "name": "ขวัญตา เรื่องราว ครุฑเจ้าเวหา",
@@ -1115,7 +1115,6 @@
         "BT08-040"
       ],
       "abilities": [],
-      "parseStatus": "verified",
       "grantNameToOwn": {
         "name": "ทหาร",
         "filter": {
@@ -1123,7 +1122,8 @@
           "symbol": "คน",
           "color": "เขียว"
         }
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "จูล่ง ขุนพลสุภาพบุรุษแห่งจ๊กก๊ก",
@@ -1668,18 +1668,18 @@
           ]
         }
       ],
-      "attachOnly": {
-        "symbol": "แมลง"
-      },
-      "parseStatus": "verified",
-      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง",
       "grantKeywordsIfCritical": {
         "keywords": [
           "ลูกฮึด",
           "โล่มนุษย์"
         ],
         "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน"
-      }
+      },
+      "attachOnly": {
+        "symbol": "แมลง"
+      },
+      "parseStatus": "verified",
+      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง"
     },
     {
       "name": "ตั๊กแตนหยิน",
@@ -2406,11 +2406,11 @@
           ]
         }
       ],
+      "reducePowerByFoeAfterCombat": true,
       "uniqueOnField": true,
       "cannotBeAttached": true,
       "parseStatus": "verified",
-      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1",
-      "reducePowerByFoeAfterCombat": true
+      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1"
     },
     {
       "name": "เนอมัส มังกรแห่งป่าไร้เงา",
@@ -4037,9 +4037,9 @@
       ],
       "abilities": [],
       "cannotAttack": true,
+      "cannotBeAttached": true,
       "parseStatus": "verified",
-      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้",
-      "cannotBeAttached": true
+      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้"
     },
     {
       "name": "แมรี่ พนักงานต้อนรับ",
@@ -4248,6 +4248,7 @@
         "CC03-040"
       ],
       "abilities": [],
+      "cannotAttackUnlessAttachedMin": 2,
       "attachOnly": {
         "nameIncludes": [
           "Tank Ranger"
@@ -4255,8 +4256,7 @@
       },
       "hostAttachNameIncludes": "Tank Ranger",
       "parseStatus": "verified",
-      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
-      "cannotAttackUnlessAttachedMin": 2
+      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้"
     },
     {
       "name": "รถถัง A003",
@@ -4275,10 +4275,10 @@
         "CC02-037"
       ],
       "abilities": [],
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
       "parseStatus": "verified",
-      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
-      "cannotAttackUnlessAttached": true
+      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ"
     },
     {
       "name": "รถถัง \"Tank Ranger\"",
@@ -4287,6 +4287,7 @@
         "SD04-004"
       ],
       "abilities": [],
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
       "parseStatus": "auto",
       "note": "ต่อเนื่อง ถ้าไม่มี Avatar สวมใส่ Avatar ใบนี้ จะไม่สามารถโจมตีได้ และไม่สามารถใช้ Avatar ชื่อซ้ำกันในการสวมใส่การ์ดใบนี้"
@@ -5060,10 +5061,10 @@
           ]
         }
       ],
+      "leaveReplaceByOtherNameIncludes": "เสามงคล",
       "abilitiesFromMagicZone": "เสามงคล",
       "parseStatus": "verified",
-      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้",
-      "leaveReplaceByOtherNameIncludes": "เสามงคล"
+      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้"
     },
     {
       "name": "เสามงคล",
@@ -5181,8 +5182,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "cannotAttack": true
+      "cannotAttack": true,
+      "parseStatus": "verified"
     },
     {
       "name": "เสามงคล ทรงโรมัน",
@@ -5501,8 +5502,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "redirectAttackToSelfOncePerTurn": true
+      "redirectAttackToSelfOncePerTurn": true,
+      "parseStatus": "verified"
     },
     {
       "name": "อามาเทราสึและสึคุโยมิ",

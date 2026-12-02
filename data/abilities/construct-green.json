@@ -92,11 +92,11 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี",
       "cannotBeAttackTargetIf": {
         "ownRevealedLifeMoreThanEnemy": true
-      }
+      },
+      "parseStatus": "verified",
+      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี"
     },
     {
       "name": "หุบเขา 3 พลเอก",
@@ -104,9 +104,9 @@
         "BT06-069"
       ],
       "abilities": [],
+      "unlimitedMagicNameIncludes": "ใบดำใบแดง",
       "parseStatus": "verified",
-      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้",
-      "unlimitedMagicNameIncludes": "ใบดำใบแดง"
+      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้"
     }
   ]
 }

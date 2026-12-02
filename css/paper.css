@@ -292,3 +292,10 @@ html body #lanHall::-webkit-scrollbar,html body #lobby::-webkit-scrollbar,html b
 html body #lanHall::before,html body #lobby::before,html body #room::before{position:fixed}
 html body #lanHall>*,html body #lobby>*,html body #room>*{flex-shrink:0}
 html body #lanHall,html body #lobby,html body #room{padding-top:calc(66px + env(safe-area-inset-top,0px));padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+
+/* ── จอจบเกม (พื้นมืด): ตัวหนังสือผลด่านผจญภัย/ปุ่มรองต้องสว่าง — เดิมสืบสีหมึกเข้มของธีมกระดาษจนกลืนพื้น ── */
+html body #endOv .end-sub{color:#d9cdb8}
+html body #endOv .cp-result,html body #endOv .cp-res-line{color:#fbf7ec}
+html body #endOv .cp-res-line b{color:var(--px-gold)}
+html body #endOv .cp-res-actions .cp-btn-ghost{color:#fbf7ec!important;border:2px solid #fbf7ec!important;background:rgba(255,255,255,.08)!important;box-shadow:none!important}
+html body #endOv .cp-res-actions .cp-btn-ghost:hover{background:rgba(255,255,255,.18)!important}

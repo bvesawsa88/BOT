@@ -124,12 +124,12 @@
           "actions": []
         }
       ],
-      "parseStatus": "verified",
       "grantKeywordAura": {
         "keyword": "โล่มนุษย์",
         "side": "own",
         "textIncludes": "ค่ายบางระจัน"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "ตู้เก็บอาหารฉุกเฉิน M.R.E",
@@ -244,14 +244,14 @@
         "BT06-065"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ",
       "drawPhaseScoutReplace": {
         "count": 2,
         "filter": {
           "symbol": "เทพ"
         }
-      }
+      },
+      "parseStatus": "verified",
+      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ"
     },
     {
       "name": "เรือรบโบราณ",

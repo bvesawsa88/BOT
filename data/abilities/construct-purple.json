@@ -129,9 +129,9 @@
         "BT06-068"
       ],
       "abilities": [],
+      "blockOppLifeAttack": true,
       "parseStatus": "verified",
-      "note": "ตราบเท่าที่อยู่ใน Construct Zone ฝ่ายตรงข้ามไม่สามารถโจมตี LIFE Card ได้",
-      "blockOppLifeAttack": true
+      "note": "ตราบเท่าที่อยู่ใน Construct Zone ฝ่ายตรงข้ามไม่สามารถโจมตี LIFE Card ได้"
     },
     {
       "name": "ยานรายการ เถียงทันหน่วง",

@@ -4557,6 +4557,10 @@
         title = `✨ เลือกการ์ดจากนรก`;
       else if (pp.from === 'deckAll')
         title = `✨ ค้นเด็คด้วยเอฟเฟกต์ — แตะการ์ดที่กะพริบเพื่อเลือก`;
+      else if (pp.dest === 'bgnRevealAck')
+        title = iAmChooser
+          ? `👁 ${pp.src && st.inst[pp.src] ? st.inst[pp.src].name : 'พี่วัฒน์ BGN'}: มือของผู้เล่น ${pp.revealOwner} (${disp.length} ใบ) — ดูแล้วกด "ตกลง"`
+          : `👁 แสดงมือของผู้เล่น ${pp.revealOwner} ให้อีกฝ่ายดู — รออีกฝ่ายกดตกลง`;
       else if (pp.dest === 'scoutOppHell')
         title = iAmChooser
           ? `👁 สอดแนมเด็คศัตรู ${disp.length} ใบ — แตะ 1 ใบทิ้งนรก ที่เหลือกลับบนสุด`
@@ -4636,6 +4640,9 @@
       } else if (pp.dest === 'preventLeavePick') {
         skipBtn.classList.remove('hidden');
         skipBtn.textContent = 'ไม่ใช้ — ออกสนาม';
+      } else if (pp.dest === 'bgnRevealAck') {
+        skipBtn.classList.remove('hidden');
+        skipBtn.textContent = 'ตกลง';
       } else if (pp.dest === 'scoutAllHandThenExile') {
         skipBtn.classList.remove('hidden');
         skipBtn.textContent = 'รับขึ้นมือทั้งหมด → เลือกเนรเทศ';

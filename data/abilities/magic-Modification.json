@@ -115,14 +115,14 @@
         "BT07-062"
       ],
       "abilities": [],
+      "protectReplaceEffectOnly": true,
+      "protectReplace": true,
       "attachOnly": {
         "nameIncludes": "ครุฑ",
         "symbol": "สัตว์วิเศษ"
       },
       "parseStatus": "verified",
-      "note": "กันได้เฉพาะการทำลายด้วยความสามารถ (ยังไม่ครอบคลุมการเด้ง/ย้ายออกแบบอื่น)",
-      "protectReplace": true,
-      "protectReplaceEffectOnly": true
+      "note": "กันได้เฉพาะการทำลายด้วยความสามารถ (ยังไม่ครอบคลุมการเด้ง/ย้ายออกแบบอื่น)"
     },
     {
       "name": "ขวาน 7 สี",
@@ -247,6 +247,7 @@
         "KD03-019"
       ],
       "abilities": [],
+      "drawOnAttachIfHostNameIncludes": "ไอดอล",
       "attachOnly": {
         "nameIncludes": "ไอดอล"
       },
@@ -256,8 +257,7 @@
         "โปรดิวเซอร์"
       ],
       "parseStatus": "verified",
-      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
-      "drawOnAttachIfHostNameIncludes": "ไอดอล"
+      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์"
     },
     {
       "name": "คทารูปไฟฟ้า",
@@ -309,15 +309,15 @@
           ]
         }
       ],
-      "oncePerTurnCard": true,
-      "parseStatus": "verified",
       "hellUseOnLinkNames": [
         "ธอร์",
         "โลกิ"
       ],
+      "oncePerTurnCard": true,
       "attachOnly": {
         "nameIncludes": "ธอร์"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "ง้าวมังกรเขียว",
@@ -505,11 +505,11 @@
           ]
         }
       ],
+      "hostImmuneMagicDestroyIfUntapped": true,
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
       "parseStatus": "verified",
-      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod",
-      "hostImmuneMagicDestroyIfUntapped": true
+      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod"
     },
     {
       "name": "ดาบศักดิ์สิทธิ์ คาเรนต์",
@@ -560,14 +560,14 @@
           ]
         }
       ],
-      "attachOnly": "Avatar",
-      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "parseStatus": "verified",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
       "grantHostKeywordIfNameIncludes": {
         "nameIncludes": "มอเดรด",
         "keyword": "เตะไข่"
-      }
+      },
+      "attachOnly": "Avatar",
+      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
+      "parseStatus": "verified",
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
     },
     {
       "name": "ดาบศักดิ์สิทธิ์ อาลอนไดร์ท",
@@ -697,13 +697,6 @@
           ]
         }
       ],
-      "attachOnly": "Avatar",
-      "hostAttachNameIncludes": [
-        "ไอ้นัท",
-        "เซอร์นัท"
-      ],
-      "parseStatus": "verified",
-      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)",
       "grantHostAbilities": {
         "hostNameIncludes": "ไอ้นัท",
         "abilities": [
@@ -738,7 +731,14 @@
             ]
           }
         ]
-      }
+      },
+      "attachOnly": "Avatar",
+      "hostAttachNameIncludes": [
+        "ไอ้นัท",
+        "เซอร์นัท"
+      ],
+      "parseStatus": "verified",
+      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)"
     },
     {
       "name": "ตรีเพชร",
@@ -1203,10 +1203,10 @@
         "BT02-055"
       ],
       "abilities": [],
+      "protectReplaceCombatOnly": true,
       "protectReplace": true,
       "parseStatus": "verified",
-      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก",
-      "protectReplaceCombatOnly": true
+      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก"
     },
     {
       "name": "ประกันชั้นผู้น้อย",
@@ -1447,10 +1447,10 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "attachOnly": {
         "nameIncludes": "จอมเวท"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "ไม้เกาหลัง",
@@ -1580,11 +1580,11 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "attachOnly": {
         "nameIncludes": "นาค",
         "symbol": "สัตว์วิเศษ"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "ศาสตราวุธศักดิ์สิทธิ์ โวลุสปา",
@@ -2177,13 +2177,13 @@
         "BT04-053"
       ],
       "abilities": [],
+      "diceKeepHostOnOppLeave": true,
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
       "hostAttachNameIncludes": "ผู้กล้า",
-      "parseStatus": "verified",
-      "diceKeepHostOnOppLeave": true
+      "parseStatus": "verified"
     },
     {
       "name": "อาวุธหุ่นนักรบผู้กล้า \"อีโบล่า ซอร์ด\"",
@@ -2222,11 +2222,11 @@
         "KD04-015"
       ],
       "abilities": [],
+      "protectHostSymbol": true,
       "attachOnly": {
         "symbol": "หุ่นยนต์"
       },
-      "parseStatus": "verified",
-      "protectHostSymbol": true
+      "parseStatus": "verified"
     }
   ]
 }

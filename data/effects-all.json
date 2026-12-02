@@ -2219,8 +2219,8 @@
       "name": "40ดีกรีแมน",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน",
-      "oppChoosesAttackTarget": true
+      "oppChoosesAttackTarget": true,
+      "note": "อัตโนมัติ เมื่อโจมตี : อีกฝ่ายเลือกเป้าหมายการโจมตีแทน"
     },
     {
       "code": "BT02-024",
@@ -2346,9 +2346,9 @@
       "name": "รถถัง B66 - เอ็กซ์เซลเซอร์",
       "abilities": [],
       "parseStatus": "verified",
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
-      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
-      "cannotAttackUnlessAttached": true
+      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ"
     },
     {
       "code": "BT02-030",
@@ -2825,9 +2825,9 @@
       "name": "ประกันชั้นต่ำ",
       "abilities": [],
       "parseStatus": "verified",
+      "protectReplaceCombatOnly": true,
       "protectReplace": true,
-      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก",
-      "protectReplaceCombatOnly": true
+      "note": "กันถูกทำลายจากการต่อสู้ 1 ครั้ง แล้วส่งลงนรก"
     },
     {
       "code": "BT02-056",
@@ -4759,8 +4759,8 @@
       "keywords": [
         "โล่มนุษย์"
       ],
-      "note": "โล่มนุษย์ / ลด POWER 1 แทนถูกทำลายจากต่อสู้",
-      "combatSurvivePowerMinus": 1
+      "combatSurvivePowerMinus": 1,
+      "note": "โล่มนุษย์ / ลด POWER 1 แทนถูกทำลายจากต่อสู้"
     },
     {
       "code": "BT04-019",
@@ -5526,18 +5526,19 @@
       "name": "อาวุธหุ่นนักรบผู้กล้า \" ไบโพล่า ชิลด์ \"",
       "abilities": [],
       "parseStatus": "verified",
+      "diceKeepHostOnOppLeave": true,
       "attachOnly": {
         "nameIncludes": "ผู้กล้า",
         "symbol": "เครื่องจักร"
       },
-      "hostAttachNameIncludes": "ผู้กล้า",
-      "diceKeepHostOnOppLeave": true
+      "hostAttachNameIncludes": "ผู้กล้า"
     },
     {
       "code": "BT04-054",
       "name": "ของขวัญจากโอตะ",
       "abilities": [],
       "parseStatus": "verified",
+      "drawOnAttachIfHostNameIncludes": "ไอดอล",
       "attachOnly": {
         "nameIncludes": "ไอดอล"
       },
@@ -5546,8 +5547,7 @@
         "ไอดอล",
         "โปรดิวเซอร์"
       ],
-      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
-      "drawOnAttachIfHostNameIncludes": "ไอดอล"
+      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์"
     },
     {
       "code": "BT04-055",
@@ -5674,9 +5674,9 @@
       "name": "กุ่ย นักเอาตัวรอด",
       "abilities": [],
       "parseStatus": "verified",
+      "surviveByDiscardIfExact": true,
       "exactGemPay": true,
-      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย",
-      "surviveByDiscardIfExact": true
+      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย"
     },
     {
       "code": "BT05-002",
@@ -5738,14 +5738,14 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "Cost บนมือลดตามแมลงปอนรก / POWER เพิ่มตามแมลงปอนอกจากตัวเอง / เซ่นแมลงปอ 1 ใบ อัญเชิญแมลงปอชื่อไม่ซ้ำจากนรก",
       "handCostPerHellNameIncludes": {
         "nameIncludes": [
           "แมลงปอ"
         ],
         "type": "Avatar",
         "per": -1
-      }
+      },
+      "note": "Cost บนมือลดตามแมลงปอนรก / POWER เพิ่มตามแมลงปอนอกจากตัวเอง / เซ่นแมลงปอ 1 ใบ อัญเชิญแมลงปอชื่อไม่ซ้ำจากนรก"
     },
     {
       "code": "BT05-003",
@@ -5987,8 +5987,8 @@
       "name": "เจนนี่ อย่าบู้บี้เลขา",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้",
-      "blockHellSummon": true
+      "blockHellSummon": true,
+      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้"
     },
     {
       "code": "BT05-013",
@@ -7420,10 +7420,10 @@
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "abilities": [],
       "parseStatus": "verified",
+      "protectHostSymbol": true,
       "attachOnly": {
         "symbol": "หุ่นยนต์"
-      },
-      "protectHostSymbol": true
+      }
     },
     {
       "code": "BT05-064",
@@ -7566,8 +7566,8 @@
       "name": "ทรายดูด",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย",
-      "destroyPowerZero": true
+      "destroyPowerZero": true,
+      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย"
     },
     {
       "code": "BT05-069",
@@ -8324,8 +8324,8 @@
       "name": "ฮิฟีสตัส เทพโอลิมปัสแห่งการช่าง",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "เมื่อใช้เป็น Cost สร้าง Construct ถือว่ามี GEM 5",
-      "gemForConstruct": 5
+      "gemForConstruct": 5,
+      "note": "เมื่อใช้เป็น Cost สร้าง Construct ถือว่ามี GEM 5"
     },
     {
       "code": "BT06-022",
@@ -8491,8 +8491,8 @@
       "name": "เลอติ๊ก เด็กไม่ชอบแดรคคูลา",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก",
-      "battleVictimsToDeck": true
+      "battleVictimsToDeck": true,
+      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก"
     },
     {
       "code": "BT06-026",
@@ -8791,9 +8791,9 @@
         }
       ],
       "parseStatus": "verified",
+      "leaveReplaceByOtherNameIncludes": "เสามงคล",
       "abilitiesFromMagicZone": "เสามงคล",
-      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้",
-      "leaveReplaceByOtherNameIncludes": "เสามงคล"
+      "note": "เซ่น ซินแส+เสามงคล อัญเชิญ / จุติ: เอา เสามงคล 3 ใบจากนรกไป Magic Zone / เสามงคลใช้ความสามารถจาก Magic ได้ / สละเสามงคลแทนได้"
     },
     {
       "code": "BT06-034",
@@ -8925,8 +8925,8 @@
       "abilities": [],
       "parseStatus": "verified",
       "cannotAttack": true,
-      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้",
-      "cannotBeAttached": true
+      "cannotBeAttached": true,
+      "note": "โจมตีไม่ได้ และสวมใส่ Modification ไม่ได้"
     },
     {
       "code": "BT06-039",
@@ -9542,10 +9542,10 @@
         }
       ],
       "parseStatus": "verified",
+      "hostImmuneMagicDestroyIfUntapped": true,
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod",
-      "hostImmuneMagicDestroyIfUntapped": true
+      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod"
     },
     {
       "code": "BT06-059",
@@ -9564,8 +9564,8 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ",
-      "avatarZoneLimit": 3
+      "avatarZoneLimit": 3,
+      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ"
     },
     {
       "code": "BT06-060",
@@ -9591,7 +9591,7 @@
       "name": "สภาแบงค์",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี",
+      "handGemColorlessForNameIncludes": "แบงค์",
       "landHandCostAura": {
         "filter": {
           "type": "Avatar",
@@ -9601,7 +9601,7 @@
         },
         "amount": -1
       },
-      "handGemColorlessForNameIncludes": "แบงค์"
+      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี"
     },
     {
       "code": "BT06-062",
@@ -9701,13 +9701,13 @@
       "name": "รูปปั้นพระอิศวร",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ",
       "drawPhaseScoutReplace": {
         "count": 2,
         "filter": {
           "symbol": "เทพ"
         }
-      }
+      },
+      "note": "Draw Phase : สอดแนม 2 ใบ เอา เทพ 1 ใบขึ้นมือ แทนการจั่วปกติ"
     },
     {
       "code": "BT06-066",
@@ -9741,28 +9741,28 @@
       "keywords": [
         "สามัคคี"
       ],
-      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี",
       "grantKeywordAura": {
         "keyword": "สามัคคี",
         "costMax": 2,
         "side": "own"
-      }
+      },
+      "note": "Avatar Cost <= 2 ทุกใบฝ่ายเราได้รับ สามัคคี"
     },
     {
       "code": "BT06-068",
       "name": "ป้อมยาม",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "ตราบเท่าที่อยู่ใน Construct Zone ฝ่ายตรงข้ามไม่สามารถโจมตี LIFE Card ได้",
-      "blockOppLifeAttack": true
+      "blockOppLifeAttack": true,
+      "note": "ตราบเท่าที่อยู่ใน Construct Zone ฝ่ายตรงข้ามไม่สามารถโจมตี LIFE Card ได้"
     },
     {
       "code": "BT06-069",
       "name": "หุบเขา 3 พลเอก",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้",
-      "unlimitedMagicNameIncludes": "ใบดำใบแดง"
+      "unlimitedMagicNameIncludes": "ใบดำใบแดง",
+      "note": "เปลี่ยนผล ใบดำใบแดง เป็น สอดแนม 3 ใบ และใช้ได้กี่ใบก็ได้"
     },
     {
       "code": "BT06-070",
@@ -9982,12 +9982,12 @@
       "name": "สัตว์ทดลอง #1",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "ถ้าในนรกมี 10+ ชื่อ ถือเป็น Gem 8 ไร้สี",
       "gemIfDistinctHellAvatarsMin": {
         "min": 10,
         "gem": 8,
         "color": "ขาว"
-      }
+      },
+      "note": "ถ้าในนรกมี 10+ ชื่อ ถือเป็น Gem 8 ไร้สี"
     },
     {
       "code": "BT07-008",
@@ -10311,14 +10311,14 @@
       "name": "ราชาหิมะ บิง",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ",
       "handCostPerHellNameIncludes": {
         "nameIncludes": [
           "ทหารหิมะ"
         ],
         "type": "Avatar",
         "per": -1
-      }
+      },
+      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ"
     },
     {
       "code": "BT07-019",
@@ -10423,9 +10423,9 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "จุติ : ธรณีสูบ 3 ใบ",
       "cannotAttack": true,
-      "hostAttachNameIncludes": "โอตะ"
+      "hostAttachNameIncludes": "โอตะ",
+      "note": "จุติ : ธรณีสูบ 3 ใบ"
     },
     {
       "code": "BT07-023",
@@ -10588,26 +10588,18 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost"
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 2,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "count": 1,
-                "side": "any"
-              }
+              "op": "bgnHandFive"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
-      "oncePerTurnCard": true
+      "parseStatus": "verified",
+      "oncePerTurnCard": true,
+      "note": "พอดี จุติ: ทุกคนจั่ว/ทิ้งจนมือ 5 ใบ → เปิดมือให้อีกฝ่ายดูจนกดตกลง → ฝ่าย GEM บนมือน้อยกว่าเลือก 1) 2 ใบใต้ Deck ขึ้นมือ 2) Avatar ฝ่ายเรา POWER +2 3) ควบคุม Avatar ศัตรูจนจบ Draw Phase ถัดไปของเจ้าของ · จุติทำงานแม้โดนอุบัติเหตุ · ยกเลิกได้ด้วยเชาว์ปัญญาลิง"
     },
     {
       "code": "BT07-028",
@@ -10993,17 +10985,17 @@
         }
       ],
       "parseStatus": "verified",
-      "attachOnly": {
-        "symbol": "แมลง"
-      },
-      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง",
       "grantKeywordsIfCritical": {
         "keywords": [
           "ลูกฮึด",
           "โล่มนุษย์"
         ],
         "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน"
-      }
+      },
+      "attachOnly": {
+        "symbol": "แมลง"
+      },
+      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง"
     },
     {
       "code": "BT07-038",
@@ -11605,13 +11597,13 @@
       "name": "ขนมณี แฟลร์",
       "abilities": [],
       "parseStatus": "verified",
+      "protectReplaceEffectOnly": true,
+      "protectReplace": true,
       "attachOnly": {
         "nameIncludes": "ครุฑ",
         "symbol": "สัตว์วิเศษ"
       },
-      "note": "กันได้เฉพาะการทำลายด้วยความสามารถ (ยังไม่ครอบคลุมการเด้ง/ย้ายออกแบบอื่น)",
-      "protectReplace": true,
-      "protectReplaceEffectOnly": true
+      "note": "กันได้เฉพาะการทำลายด้วยความสามารถ (ยังไม่ครอบคลุมการเด้ง/ย้ายออกแบบอื่น)"
     },
     {
       "code": "BT07-063",
@@ -12377,8 +12369,6 @@
       "name": "ซาบะริว นักกวาดล้างมือเก๋า",
       "abilities": [],
       "parseStatus": "verified",
-      "uniqueOnField": true,
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน",
       "costDeltaIf": [
         {
           "cond": {
@@ -12392,7 +12382,9 @@
           },
           "amount": -99
         }
-      ]
+      ],
+      "uniqueOnField": true,
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน"
     },
     {
       "code": "BT08-012",
@@ -12647,9 +12639,9 @@
         }
       ],
       "parseStatus": "verified",
-      "nameAliases": [
-        "ขุนพล"
-      ],
+      "onOwnLifeRevealedScoutSummon": {
+        "nameIncludes": "วุยก๊ก"
+      },
       "cancelAttackOnAllyByRevealLife": {
         "filter": {
           "type": "Avatar",
@@ -12660,9 +12652,9 @@
           "symbol": "ต่างชาติ"
         }
       },
-      "onOwnLifeRevealedScoutSummon": {
-        "nameIncludes": "วุยก๊ก"
-      }
+      "nameAliases": [
+        "ขุนพล"
+      ]
     },
     {
       "code": "BT08-019",
@@ -12771,7 +12763,6 @@
       "name": "นายพลทหารหิมะ หลินอัน",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ",
       "costDeltaIf": [
         {
           "cond": {
@@ -12787,7 +12778,8 @@
           "amount": -2
         }
       ],
-      "invertOppAvatarDebuffForNameIncludes": "หิมะ"
+      "invertOppAvatarDebuffForNameIncludes": "หิมะ",
+      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ"
     },
     {
       "code": "BT08-023",
@@ -12940,8 +12932,8 @@
       "name": "กัฟแดน ผู้อำนวยการจอมเวทย์",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ",
-      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์"
+      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์",
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ"
     },
     {
       "code": "BT08-028",
@@ -13219,7 +13211,6 @@
       "name": "ขงเบ้ง กุนซือซ่อนกายแห่งจ๊กก๊ก",
       "abilities": [],
       "parseStatus": "verified",
-      "oncePerTurnCard": true,
       "fieldNegateMagic": {
         "cost": "discard",
         "oncePerTurnCard": true,
@@ -13241,7 +13232,8 @@
           "color": "เขียว",
           "symbol": "ต่างชาติ"
         }
-      }
+      },
+      "oncePerTurnCard": true
     },
     {
       "code": "BT08-037",
@@ -13485,14 +13477,14 @@
       "name": "รถถังเฟืองเหล็ก",
       "abilities": [],
       "parseStatus": "verified",
+      "cannotAttackUnlessAttachedMin": 2,
       "attachOnly": {
         "nameIncludes": [
           "Tank Ranger"
         ]
       },
       "hostAttachNameIncludes": "Tank Ranger",
-      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
-      "cannotAttackUnlessAttachedMin": 2
+      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้"
     },
     {
       "code": "BT08-044",
@@ -13885,13 +13877,13 @@
         }
       ],
       "parseStatus": "verified",
-      "attachOnly": "Avatar",
-      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
       "grantHostKeywordIfNameIncludes": {
         "nameIncludes": "มอเดรด",
         "keyword": "เตะไข่"
-      }
+      },
+      "attachOnly": "Avatar",
+      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
     },
     {
       "code": "BT08-060",
@@ -14521,8 +14513,8 @@
       "name": "DJ ปีโป้",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม",
-      "apologyOnLifeHit": true
+      "apologyOnLifeHit": true,
+      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม"
     },
     {
       "code": "BT09-005",
@@ -15068,10 +15060,10 @@
       "extraSymbols": [
         "ต่างชาติ"
       ],
-      "note": "จุติ : อัญเชิญ Avatar Cost <= 2 จากนรก 1 ใบ",
       "gemAsCostForNameIncludes": "ราชินีหิมะ",
       "gemAsCostValue": 4,
-      "gemAsCostColor": "ฟ้า"
+      "gemAsCostColor": "ฟ้า",
+      "note": "จุติ : อัญเชิญ Avatar Cost <= 2 จากนรก 1 ใบ"
     },
     {
       "code": "BT09-016",
@@ -15746,10 +15738,10 @@
         }
       ],
       "parseStatus": "verified",
+      "reducePowerByFoeAfterCombat": true,
       "uniqueOnField": true,
       "cannotBeAttached": true,
-      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1",
-      "reducePowerByFoeAfterCombat": true
+      "note": "คุมใบอื่นไม่ได้ / จบการต่อสู้ Power ลดตามศัตรูที่สู้ / Power 0 ทำลาย / คำสั่งเสีย หงาย LIFE 1"
     },
     {
       "code": "BT09-036",
@@ -16147,8 +16139,8 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม",
-      "stayOnMagic": true
+      "stayOnMagic": true,
+      "note": "วางบน Magic / สั่งใช้ ทอยเต๋า 2 ครั้ง ออกคู่ทั้งคู่ -> เนรเทศ วิญญาณร้าย / เนรเทศครบ 3 ใบ ชนะเกม"
     },
     {
       "code": "BT09-051",
@@ -16609,11 +16601,11 @@
         }
       ],
       "parseStatus": "verified",
-      "oncePerTurnCard": true,
       "hellUseOnLinkNames": [
         "ธอร์",
         "โลกิ"
       ],
+      "oncePerTurnCard": true,
       "attachOnly": {
         "nameIncludes": "ธอร์"
       }
@@ -16718,8 +16710,8 @@
       "name": "ด่านตรวจเข้าเมือง",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น",
-      "limitAvatarSummonsPerTurn": 2
+      "limitAvatarSummonsPerTurn": 2,
+      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น"
     },
     {
       "code": "BT09-070",
@@ -16869,8 +16861,8 @@
       "name": "ห้างโรงเกลือ",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1",
-      "enemyCostAura": -1
+      "enemyCostAura": -1,
+      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1"
     },
     {
       "code": "BT10-001",
@@ -17830,8 +17822,8 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "จุติ : ธรณีสูบ 3 ใบ",
-      "protectAllyNameFromAttackExceptSelf": "วุยก๊ก"
+      "protectAllyNameFromAttackExceptSelf": "วุยก๊ก",
+      "note": "จุติ : ธรณีสูบ 3 ใบ"
     },
     {
       "code": "BT10-021",
@@ -17958,10 +17950,10 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "จุติ : ทำลาย Avatar ศัตรู Cost <= 3",
       "keywords": [
         "สามัคคี"
-      ]
+      ],
+      "note": "จุติ : ทำลาย Avatar ศัตรู Cost <= 3"
     },
     {
       "code": "BT10-024",
@@ -18008,12 +18000,12 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]",
-      "protectReplaceForNameIncludes": "จอมเวทย์",
       "protectReplaceRequireOpp": true,
+      "protectReplaceForNameIncludes": "จอมเวทย์",
       "linkOnlyKeys": [
         "protectReplaceForNameIncludes"
-      ]
+      ],
+      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]"
     },
     {
       "code": "BT10-026",
@@ -18417,8 +18409,8 @@
       "name": "แก๊ง Super Card",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ",
-      "drawPhaseDrawTwoIfHandMin": 3
+      "drawPhaseDrawTwoIfHandMin": 3,
+      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ"
     },
     {
       "code": "BT10-036",
@@ -18524,7 +18516,6 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic",
       "immuneOppMagicIf": {
         "ownHellDistinctNames": {
           "filter": {
@@ -18535,7 +18526,8 @@
           },
           "min": 8
         }
-      }
+      },
+      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic"
     },
     {
       "code": "BT10-039",
@@ -19782,10 +19774,10 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ",
       "cannotBeAttackTargetIf": {
         "allyNameIncludes": "จอมเวทย์"
-      }
+      },
+      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ"
     },
     {
       "code": "BT10-073",
@@ -20012,8 +20004,8 @@
         }
       ],
       "parseStatus": "auto",
-      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม",
-      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท",
+      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม"
     },
     {
       "code": "BT11-004",
@@ -22575,12 +22567,6 @@
         }
       ],
       "parseStatus": "verified",
-      "attachOnly": "Avatar",
-      "hostAttachNameIncludes": [
-        "ไอ้นัท",
-        "เซอร์นัท"
-      ],
-      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)",
       "grantHostAbilities": {
         "hostNameIncludes": "ไอ้นัท",
         "abilities": [
@@ -22615,7 +22601,13 @@
             ]
           }
         ]
-      }
+      },
+      "attachOnly": "Avatar",
+      "hostAttachNameIncludes": [
+        "ไอ้นัท",
+        "เซอร์นัท"
+      ],
+      "note": "สวม ไอ้นัท/เซอร์นัท (ถ้าสวม เซอร์นัท: อัศวินตลิ่งชัน อื่นทุกใบ POWER +1)"
     },
     {
       "code": "BT11-065",
@@ -23017,10 +23009,10 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี",
       "cannotBeAttackTargetIf": {
         "ownRevealedLifeMoreThanEnemy": true
-      }
+      },
+      "note": "สอดแนม 5 ใบ เอา เครื่องใช้ไฟฟ้า ไว้ Magic Zone / LIFE หงายเยอะกว่าศัตรู ไม่ตกเป็นเป้าโจมตี"
     },
     {
       "code": "BT11-075",
@@ -29370,9 +29362,9 @@
       "name": "รถถัง B66 - เอ็กซ์เซลเซอร์",
       "abilities": [],
       "parseStatus": "verified",
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
-      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ",
-      "cannotAttackUnlessAttached": true
+      "note": "ถ้าไม่มี Avatar สวมใส่จะโจมตีไม่ได้ และห้ามสวมใส่ชื่อซ้ำ"
     },
     {
       "code": "CC02-038",
@@ -31308,7 +31300,6 @@
       "name": "นายพลทหารหิมะ หลินอัน",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ",
       "costDeltaIf": [
         {
           "cond": {
@@ -31324,7 +31315,8 @@
           "amount": -2
         }
       ],
-      "invertOppAvatarDebuffForNameIncludes": "หิมะ"
+      "invertOppAvatarDebuffForNameIncludes": "หิมะ",
+      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ"
     },
     {
       "code": "CC03-032",
@@ -31622,14 +31614,14 @@
       "name": "รถถังเฟืองเหล็ก",
       "abilities": [],
       "parseStatus": "verified",
+      "cannotAttackUnlessAttachedMin": 2,
       "attachOnly": {
         "nameIncludes": [
           "Tank Ranger"
         ]
       },
       "hostAttachNameIncludes": "Tank Ranger",
-      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้",
-      "cannotAttackUnlessAttachedMin": 2
+      "note": "ต้องมีสวมใส่ 2+ ใบจึงจะโจมตีได้"
     },
     {
       "code": "CC03-041",
@@ -34549,6 +34541,7 @@
       "name": "ของขวัญจากโอตะ",
       "abilities": [],
       "parseStatus": "verified",
+      "drawOnAttachIfHostNameIncludes": "ไอดอล",
       "attachOnly": {
         "nameIncludes": "ไอดอล"
       },
@@ -34557,8 +34550,7 @@
         "ไอดอล",
         "โปรดิวเซอร์"
       ],
-      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์",
-      "drawOnAttachIfHostNameIncludes": "ไอดอล"
+      "note": "สวมไอดอล จั่ว 1 / เป็น Cost ให้ไอดอลและโปรดิวเซอร์"
     },
     {
       "code": "KD03-020",
@@ -35104,10 +35096,10 @@
       "name": "อาวุธหุ่นนักรบผู้กล้า \"GHD โคลค\"",
       "abilities": [],
       "parseStatus": "verified",
+      "protectHostSymbol": true,
       "attachOnly": {
         "symbol": "หุ่นยนต์"
-      },
-      "protectHostSymbol": true
+      }
     },
     {
       "code": "KD04-016",
@@ -38066,6 +38058,7 @@
       "name": "รถถัง \"Tank Ranger\"",
       "abilities": [],
       "parseStatus": "auto",
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
       "note": "ต่อเนื่อง ถ้าไม่มี Avatar สวมใส่ Avatar ใบนี้ จะไม่สามารถโจมตีได้ และไม่สามารถใช้ Avatar ชื่อซ้ำกันในการสวมใส่การ์ดใบนี้"
     },
@@ -39055,9 +39048,9 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "จุติ : ธรณีสูบ 3 ใบ",
       "cannotAttack": true,
-      "hostAttachNameIncludes": "โอตะ"
+      "hostAttachNameIncludes": "โอตะ",
+      "note": "จุติ : ธรณีสูบ 3 ใบ"
     },
     {
       "code": "PRMO-077",
@@ -39229,8 +39222,8 @@
       "name": "เลอติ๊ก เด็กไม่ชอบแดรคคูลา",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก",
-      "battleVictimsToDeck": true
+      "battleVictimsToDeck": true,
+      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก"
     },
     {
       "code": "PRMO-084",
@@ -40394,22 +40387,20 @@
       "name": "ราชาหิมะ บิง",
       "abilities": [],
       "parseStatus": "verified",
-      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ",
       "handCostPerHellNameIncludes": {
         "nameIncludes": [
           "ทหารหิมะ"
         ],
         "type": "Avatar",
         "per": -1
-      }
+      },
+      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ"
     },
     {
       "code": "PRMO-124",
       "name": "ซาบะริว นักกวาดล้างมือเก๋า",
       "abilities": [],
       "parseStatus": "verified",
-      "uniqueOnField": true,
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน",
       "costDeltaIf": [
         {
           "cond": {
@@ -40423,7 +40414,9 @@
           },
           "amount": -99
         }
-      ]
+      ],
+      "uniqueOnField": true,
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน"
     },
     {
       "code": "PRMO-125",
@@ -40467,10 +40460,10 @@
         }
       ],
       "parseStatus": "verified",
-      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ",
       "cannotBeAttackTargetIf": {
         "allyNameIncludes": "จอมเวทย์"
-      }
+      },
+      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ"
     },
     {
       "code": "PRMO-127",
@@ -41426,9 +41419,9 @@
       "name": "กุ่ย นักเอาตัวรอด",
       "abilities": [],
       "parseStatus": "verified",
+      "surviveByDiscardIfExact": true,
       "exactGemPay": true,
-      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย",
-      "surviveByDiscardIfExact": true
+      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย"
     },
     {
       "code": "RM01-002",
@@ -42714,17 +42707,17 @@
         }
       ],
       "parseStatus": "verified",
-      "attachOnly": {
-        "symbol": "แมลง"
-      },
-      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง",
       "grantKeywordsIfCritical": {
         "keywords": [
           "ลูกฮึด",
           "โล่มนุษย์"
         ],
         "requireOwnOtherNameIncludes": "ตั๊กแตนหยิน"
-      }
+      },
+      "attachOnly": {
+        "symbol": "แมลง"
+      },
+      "note": "มีตั๊กแตนหยิน POWER เพิ่มตาม LIFE หงาย / สาหัส ได้รับ ลูกฮึด + โล่มนุษย์ / สวมใส่ได้แค่แมลง"
     },
     {
       "code": "RM01-040",
@@ -43208,10 +43201,10 @@
         }
       ],
       "parseStatus": "verified",
+      "hostImmuneMagicDestroyIfUntapped": true,
       "attachOnly": "Avatar",
       "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod",
-      "hostImmuneMagicDestroyIfUntapped": true
+      "note": "สวม อัศวินโต๊ะกลม / ไม่ถูกทำลายด้วยผลของ Magic ถ้าตื่นอยู่ / สวมจากนรกได้ถ้ายังไม่ได้ใช้ Mod"
     },
     {
       "code": "RM01-056",
@@ -43268,13 +43261,13 @@
         }
       ],
       "parseStatus": "verified",
-      "attachOnly": "Avatar",
-      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
-      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้",
       "grantHostKeywordIfNameIncludes": {
         "nameIncludes": "มอเดรด",
         "keyword": "เตะไข่"
-      }
+      },
+      "attachOnly": "Avatar",
+      "hostAttachNameIncludes": "อัศวินโต๊ะกลม",
+      "note": "สวม อัศวินโต๊ะกลม / ทำลายศัตรูจากการต่อสู้ -> ทำลาย Magic ศัตรู / สวม มอเดรด ได้ เตะไข่ / สวมจากนรกได้"
     },
     {
       "code": "RM01-058",
@@ -44861,6 +44854,7 @@
       "name": "รถถัง \"Tank Ranger\"",
       "abilities": [],
       "parseStatus": "auto",
+      "cannotAttackUnlessAttached": true,
       "uniqueAttachedNames": true,
       "note": "ต่อเนื่อง ถ้าไม่มี Avatar สวมใส่ Avatar ใบนี้ จะไม่สามารถโจมตีได้ และไม่สามารถใช้ Avatar ชื่อซ้ำกันในการสวมใส่การ์ดใบนี้"
     },

@@ -802,27 +802,19 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost"
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 2,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "count": 1,
-                "side": "any"
-              }
+              "op": "bgnHandFive"
             }
           ]
         }
       ],
-      "parseStatus": "auto",
+      "parseStatus": "verified",
       "name": "พี่วัฒน์ BGN",
-      "oncePerTurnCard": true
+      "oncePerTurnCard": true,
+      "note": "พอดี จุติ: ทุกคนจั่ว/ทิ้งจนมือ 5 ใบ → เปิดมือให้อีกฝ่ายดูจนกดตกลง → ฝ่าย GEM บนมือน้อยกว่าเลือก 1) 2 ใบใต้ Deck ขึ้นมือ 2) Avatar ฝ่ายเรา POWER +2 3) ควบคุม Avatar ศัตรูจนจบ Draw Phase ถัดไปของเจ้าของ · จุติทำงานแม้โดนอุบัติเหตุ · ยกเลิกได้ด้วยเชาว์ปัญญาลิง"
     },
     {
       "code": "BT07-028",

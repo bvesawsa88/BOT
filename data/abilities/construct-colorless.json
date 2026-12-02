@@ -228,11 +228,11 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ",
       "cannotBeAttackTargetIf": {
         "allyNameIncludes": "จอมเวทย์"
-      }
+      },
+      "parseStatus": "verified",
+      "note": "สั่งใช้ : ใช้ คาถา เพิ่มได้อีก 1 ใบ / มี จอมเวทย์ ศัตรูห้ามเลือกเป็นเป้าโจมตี/ความสามารถ"
     },
     {
       "name": "ห้างโรงเกลือ",
@@ -240,9 +240,9 @@
         "BT09-075"
       ],
       "abilities": [],
+      "enemyCostAura": -1,
       "parseStatus": "verified",
-      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1",
-      "enemyCostAura": -1
+      "note": "Avatar ทุกใบบน Avatar Zone ฝ่ายตรงข้าม Cost -1"
     }
   ]
 }

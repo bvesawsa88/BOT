@@ -848,10 +848,9 @@
           ]
         }
       ],
-      "nameAliases": [
-        "ขุนพล"
-      ],
-      "parseStatus": "verified",
+      "onOwnLifeRevealedScoutSummon": {
+        "nameIncludes": "วุยก๊ก"
+      },
       "cancelAttackOnAllyByRevealLife": {
         "filter": {
           "type": "Avatar",
@@ -862,9 +861,10 @@
           "symbol": "ต่างชาติ"
         }
       },
-      "onOwnLifeRevealedScoutSummon": {
-        "nameIncludes": "วุยก๊ก"
-      }
+      "nameAliases": [
+        "ขุนพล"
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "โจผี ขุนพลผู้สืบทอดแห่งวุยก๊ก",
@@ -936,10 +936,10 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "จุติ : ธรณีสูบ 3 ใบ",
       "cannotAttack": true,
-      "hostAttachNameIncludes": "โอตะ"
+      "hostAttachNameIncludes": "โอตะ",
+      "parseStatus": "verified",
+      "note": "จุติ : ธรณีสูบ 3 ใบ"
     },
     {
       "name": "ชาช่า อัศวินตลิ่งชันคนเก่ง",
@@ -1747,9 +1747,9 @@
           ]
         }
       ],
+      "protectAllyNameFromAttackExceptSelf": "วุยก๊ก",
       "parseStatus": "verified",
-      "note": "จุติ : ธรณีสูบ 3 ใบ",
-      "protectAllyNameFromAttackExceptSelf": "วุยก๊ก"
+      "note": "จุติ : ธรณีสูบ 3 ใบ"
     },
     {
       "name": "เตียวเลี้ยว ขุนพลมือปราบแห่งวุยก๊ก",
@@ -1982,8 +1982,6 @@
         "CC03-031"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ",
       "costDeltaIf": [
         {
           "cond": {
@@ -1999,7 +1997,9 @@
           "amount": -2
         }
       ],
-      "invertOppAvatarDebuffForNameIncludes": "หิมะ"
+      "invertOppAvatarDebuffForNameIncludes": "หิมะ",
+      "parseStatus": "verified",
+      "note": "คำสั่งเสีย : เด้ง Avatar ศัตรู 1 ใบกลับขึ้นมือ"
     },
     {
       "name": "นาย หน้าตาดี",
@@ -2305,8 +2305,8 @@
         "BT06-013"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "summonWhenDrawnIfLandNameIncludes": "บึงทมิฬ"
+      "summonWhenDrawnIfLandNameIncludes": "บึงทมิฬ",
+      "parseStatus": "verified"
     },
     {
       "name": "บึงทมิฬ People - คุณบ๊วบ",
@@ -3047,11 +3047,11 @@
       "extraSymbols": [
         "ต่างชาติ"
       ],
-      "parseStatus": "verified",
-      "note": "จุติ : อัญเชิญ Avatar Cost <= 2 จากนรก 1 ใบ",
       "gemAsCostForNameIncludes": "ราชินีหิมะ",
       "gemAsCostValue": 4,
-      "gemAsCostColor": "ฟ้า"
+      "gemAsCostColor": "ฟ้า",
+      "parseStatus": "verified",
+      "note": "จุติ : อัญเชิญ Avatar Cost <= 2 จากนรก 1 ใบ"
     },
     {
       "name": "เพนกวิ้น ฮัท",
@@ -3910,11 +3910,11 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "จุติ : ทำลาย Avatar ศัตรู Cost <= 3",
       "keywords": [
         "สามัคคี"
-      ]
+      ],
+      "parseStatus": "verified",
+      "note": "จุติ : ทำลาย Avatar ศัตรู Cost <= 3"
     },
     {
       "name": "รัททาทุย",
@@ -3952,9 +3952,9 @@
       "keywords": [
         "โล่มนุษย์"
       ],
+      "combatSurvivePowerMinus": 1,
       "parseStatus": "verified",
-      "note": "โล่มนุษย์ / ลด POWER 1 แทนถูกทำลายจากต่อสู้",
-      "combatSurvivePowerMinus": 1
+      "note": "โล่มนุษย์ / ลด POWER 1 แทนถูกทำลายจากต่อสู้"
     },
     {
       "name": "รัททาทุยต่างโลก",
@@ -4243,15 +4243,15 @@
         "PRMO-123"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ",
       "handCostPerHellNameIncludes": {
         "nameIncludes": [
           "ทหารหิมะ"
         ],
         "type": "Avatar",
         "per": -1
-      }
+      },
+      "parseStatus": "verified",
+      "note": "สั่งใช้ : นำ Avatar Cost <= 2 จากนรกขึ้นมือ 1 ใบ"
     },
     {
       "name": "ราชินีหิมะ ชีหลิน",
@@ -4458,8 +4458,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "exileBattleVictims": true
+      "exileBattleVictims": true,
+      "parseStatus": "verified"
     },
     {
       "name": "ริกกี้ เพื่อนรัก",
@@ -5318,7 +5318,6 @@
         "BT08-019"
       ],
       "abilities": [],
-      "parseStatus": "verified",
       "forceOppAttackIf": {
         "leaderName": "โจโฉ ผู้นำเบ็ดเสร็จแห่งวุยก๊ก",
         "allyFilter": {
@@ -5329,7 +5328,8 @@
           "color": "ฟ้า",
           "symbol": "ต่างชาติ"
         }
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "หมานมเย็น",
@@ -6445,9 +6445,9 @@
         "BT06-021"
       ],
       "abilities": [],
+      "gemForConstruct": 5,
       "parseStatus": "verified",
-      "note": "เมื่อใช้เป็น Cost สร้าง Construct ถือว่ามี GEM 5",
-      "gemForConstruct": 5
+      "note": "เมื่อใช้เป็น Cost สร้าง Construct ถือว่ามี GEM 5"
     },
     {
       "name": "ฮิมไลน์ ผู้กล้าแห่งปาร์ตี้ผู้กล้า",

@@ -52,9 +52,9 @@
         "BT08-027"
       ],
       "abilities": [],
+      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์",
       "parseStatus": "verified",
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ",
-      "blockOppLandIfLandNameIncludes": "โรงเรียนเวทย์มนต์"
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบ"
     },
     {
       "name": "กุ่ย พาลาดิน",
@@ -95,9 +95,9 @@
         "BT10-035"
       ],
       "abilities": [],
+      "drawPhaseDrawTwoIfHandMin": 3,
       "parseStatus": "verified",
-      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ",
-      "drawPhaseDrawTwoIfHandMin": 3
+      "note": "คำสั่งเสีย : แช่ Avatar ศัตรู 1 ใบ"
     },
     {
       "name": "ขุนศึกแบงค์ แซ่อู๋",
@@ -557,13 +557,13 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]",
-      "protectReplaceForNameIncludes": "จอมเวทย์",
       "protectReplaceRequireOpp": true,
+      "protectReplaceForNameIncludes": "จอมเวทย์",
       "linkOnlyKeys": [
         "protectReplaceForNameIncludes"
-      ]
+      ],
+      "parseStatus": "verified",
+      "note": "เมื่อเข้า Link: ก่อสร้าง Construct จอมเวทย์ จากเด็คหรือนรก (ถ้าจากเด็คให้สับ) · สั่งใช้เซ่นตัวเองกันจอมเวทย์ใบอื่นออกสนามยังไม่ทำ · [Link เดสสึหวา]"
     },
     {
       "name": "จอมเวทย์ดำ",
@@ -1232,14 +1232,14 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "grantKeywordAura": {
         "keyword": "โล่มนุษย์",
         "nameIncludes": [
           "ผีเสื้อ"
         ],
         "side": "own"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "แดรกคูลา",
@@ -1852,8 +1852,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "summonFromHandOnEnemyAttack": true
+      "summonFromHandOnEnemyAttack": true,
+      "parseStatus": "verified"
     },
     {
       "name": "นางตานีด่าง",
@@ -2751,8 +2751,6 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic",
       "immuneOppMagicIf": {
         "ownHellDistinctNames": {
           "filter": {
@@ -2763,7 +2761,9 @@
           },
           "min": 8
         }
-      }
+      },
+      "parseStatus": "verified",
+      "note": "แบงค์ ในนรก 4 ชื่อ -> โจมตีเนรเทศ 2 บนสุด Deck ศัตรู, 8 ชื่อ -> กัน Magic"
     },
     {
       "name": "ผู้งมงาย",
@@ -3047,26 +3047,18 @@
           "keyword": "จุติ",
           "trigger": {
             "on": "summoned",
-            "if": "paidCost"
+            "if": "paidExact"
           },
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 2,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "count": 1,
-                "side": "any"
-              }
+              "op": "bgnHandFive"
             }
           ]
         }
       ],
       "oncePerTurnCard": true,
-      "parseStatus": "auto"
+      "parseStatus": "verified",
+      "note": "พอดี จุติ: ทุกคนจั่ว/ทิ้งจนมือ 5 ใบ → เปิดมือให้อีกฝ่ายดูจนกดตกลง → ฝ่าย GEM บนมือน้อยกว่าเลือก 1) 2 ใบใต้ Deck ขึ้นมือ 2) Avatar ฝ่ายเรา POWER +2 3) ควบคุม Avatar ศัตรูจนจบ Draw Phase ถัดไปของเจ้าของ · จุติทำงานแม้โดนอุบัติเหตุ · ยกเลิกได้ด้วยเชาว์ปัญญาลิง"
     },
     {
       "name": "พี่หน่วง",
@@ -4128,9 +4120,9 @@
         "PRMO-083"
       ],
       "abilities": [],
+      "battleVictimsToDeck": true,
       "parseStatus": "verified",
-      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก",
-      "battleVictimsToDeck": true
+      "note": "อัตโนมัติ เมื่อทำลายศัตรูจากการต่อสู้ : ส่งศัตรูกลับเข้า Deck แทนลงนรก"
     },
     {
       "name": "เลอร์ติ๊ก สหายอัศวินตลิ่งชัน",
@@ -5514,10 +5506,10 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "freeSummonIfMovedByPurpleGod": {
         "landNameIncludes": "แอสการ์ดคือสถานที่ไม่ใช่ผู้คน"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "Ecycle",

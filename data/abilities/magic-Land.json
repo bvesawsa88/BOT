@@ -295,9 +295,9 @@
         "BT09-069"
       ],
       "abilities": [],
+      "limitAvatarSummonsPerTurn": 2,
       "parseStatus": "verified",
-      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น",
-      "limitAvatarSummonsPerTurn": 2
+      "note": "ผู้เล่นทุกคน อัญเชิญ Avatar ได้เพียง 2 ครั้งต่อเทิร์น"
     },
     {
       "name": "ดินแดนยุติธรรม",
@@ -433,9 +433,9 @@
         "BT05-068"
       ],
       "abilities": [],
+      "destroyPowerZero": true,
       "parseStatus": "verified",
-      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย",
-      "destroyPowerZero": true
+      "note": "Avatar ที่ POWER เท่ากับ 0 จะถูกทำลาย"
     },
     {
       "name": "ทุ่งนาแดนนี้(ไม่มีความหมาย)",
@@ -522,9 +522,9 @@
           ]
         }
       ],
+      "avatarZoneLimit": 3,
       "parseStatus": "verified",
-      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ",
-      "avatarZoneLimit": 3
+      "note": "คุม Avatar ได้แค่ 3 ใบ / เมื่อใช้ ให้ส่งลงนรกจนเหลือ 3 ใบ"
     },
     {
       "name": "บิฟร็อสต์ สะพานสายรุ้ง",
@@ -1203,8 +1203,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "onMagicNamePlaceHellFacedown": "คาถา"
+      "onMagicNamePlaceHellFacedown": "คาถา",
+      "parseStatus": "verified"
     },
     {
       "name": "โลกระหว่างความเป็นและความตาย",
@@ -1362,7 +1362,6 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "grantKeywordAura": [
         {
           "keyword": "สามัคคี",
@@ -1382,7 +1381,8 @@
             "ผี"
           ]
         }
-      ]
+      ],
+      "parseStatus": "verified"
     },
     {
       "name": "สภาแบงค์",
@@ -1390,8 +1390,7 @@
         "BT06-061"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี",
+      "handGemColorlessForNameIncludes": "แบงค์",
       "landHandCostAura": {
         "filter": {
           "type": "Avatar",
@@ -1401,7 +1400,8 @@
         },
         "amount": -1
       },
-      "handGemColorlessForNameIncludes": "แบงค์"
+      "parseStatus": "verified",
+      "note": "Avatar แบงค์ บนมือ Cost -1 และ Gem เป็นไร้สี"
     },
     {
       "name": "สมชาย ห้องเช่าถูกๆ",

@@ -5760,9 +5760,19 @@
     if (magicSubtype(c) === 'React') {
       const act = abilitiesOf(c.code, 'activated', name)[0];
       if (act && (act.actions || []).some(ac => ac.op === 'negate')) return targetIsReact;
-      if (/ยกเลิก/.test(c.effect || '')) return targetIsReact;
+      if (reactTextNegatesMagic(c)) return targetIsReact;
     }
     return false;
+  }
+  /* React ที่ไม่มี JSON ขัดเวทชัดเจน — ดูจากข้อความ แต่ "ยกเลิก" อย่างเดียวไม่พอ:
+     เสียงเรียกแห่งวัลฮัลลา / น้ำวนชักโครก ฯลฯ ยกเลิกได้แค่การประกาศโจมตี (หรือความสามารถเฉพาะทาง)
+     ไม่ใช่ยกเลิกการใช้เวท เช่น ชายจากอนาคต / อย่าให้มีครั้งที่ 2 */
+  function reactTextNegatesMagic(c) {
+    if (!c || magicSubtype(c) !== 'React') return false;
+    const e = fxCard(c);
+    const hasOtherTrigger = !!(e && (e.abilities || []).some(ab => ab && ab.trigger && ab.trigger.on
+      && !['activated', 'enemyPlayMagic', 'enemyPlayReact'].includes(ab.trigger.on)));
+    return !hasOtherTrigger && /ยกเลิก(การใช้|ผลของการ์ด)/.test(c.effect || '');
   }
 
   /* เสนอหน้าต่างขัดเวทเมื่อฝ่ายตรงข้ามใช้ Magic/React — ถามเสมอ (แม้ไม่มีใบขัดในมือ) · รอสูงสุด 10 วิ */
@@ -7806,6 +7816,96 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
 
   /* op ที่เพิ่มใหม่ — คืน true เมื่อเปิด prompt (เวทต้นทางจะลงนรกหลังเลือกเสร็จ) */
   const CARD_OPS = {
+    /* พี่วัฒน์ BGN (BT07-027) — พอดี จุติ: ทุกคนจั่ว/ทิ้งจนมือ = 5 → เปิดมือให้อีกฝ่ายดู (รอกดตกลง)
+       → ผลรวม GEM บนมือ ฝ่ายที่น้อยกว่าเลือกปฏิบัติ 1 อย่าง
+       ac.stage: (ว่าง)=ปรับมือ idx 0/1 · 'ack' idx 0/1 · 'compare' · 'bottom2' · 'powerAll' · 'control'
+       ac.bgnOwner = เจ้าของพี่วัฒน์ (actions ต่อจาก prompt รันด้วย owner = คนที่ตอบ prompt) */
+    'bgnHandFive'(st, fx, ac, ctx) {
+      const bgnOwner = ac.bgnOwner || ctx.owner;
+      const src = ctx.src;
+      const seats = [bgnOwner, other(bgnOwner)];
+      const next = extra => [Object.assign({ op: 'bgnHandFive', bgnOwner }, extra)];
+      const handOf = p => (st.zones[p + '.hand'] || []).filter(id => st.inst[id]);
+      const stage = ac.stage || 'adjust';
+      if (stage === 'adjust') {
+        for (let i = ac.idx || 0; i < seats.length; i++) {
+          const p = seats[i], n = handOf(p).length;
+          if (n < 5) {
+            const got = takeFromDeckToHand(st, p, 5 - n, fx);
+            addLog(st, p, `เอฟเฟกต์ ${nameOf(st, src)}: จั่ว ${got.length} ใบ ให้มือเป็น ${handOf(p).length} ใบ`);
+            if (got.length) fx.snd = 'draw';
+          } else if (n > 5) {
+            const need = n - 5;
+            st.prompts.push({
+              kind: 'chooseDiscard', src, chooser: p, filter: {}, effectDiscard: true, keepSrc: true,
+              discardNeed: need, discardGot: 0, optional: false,
+              actions: next({ stage: 'adjust', idx: i + 1 }),
+              label: `${nameOf(st, src)}: ทิ้งการ์ดบนมือ ${need} ใบ ให้เหลือ 5 ใบ`
+            });
+            addLog(st, p, `เอฟเฟกต์ ${nameOf(st, src)}: มือ ${n} ใบ — เลือกทิ้ง ${need} ใบให้เหลือ 5`);
+            return true;
+          }
+        }
+        return CARD_OPS.bgnHandFive(st, fx, { bgnOwner, stage: 'ack', idx: 0 }, ctx);
+      }
+      if (stage === 'ack') {
+        // เปิดมือฝ่ายหนึ่งให้อีกฝ่ายดู — ค้างไว้จนกว่าคนดูจะกดตกลง (ทีละฝ่าย)
+        for (let i = ac.idx || 0; i < seats.length; i++) {
+          const shower = seats[i], viewer = other(shower);
+          const ids = handOf(shower);
+          if (!ids.length) { addLog(st, 'S', `${nameOf(st, src)}: มือ ${shower} ว่าง — ไม่มีอะไรให้ดู`); continue; }
+          addLog(st, shower, `เอฟเฟกต์ ${nameOf(st, src)}: แสดงมือ ${ids.length} ใบ — ${ids.map(id => nameOf(st, id)).join(' · ')}`);
+          st.prompts.push({
+            kind: 'pick', from: 'ids', ids: ids.slice(), src, chooser: viewer, dest: 'bgnRevealAck',
+            revealAllScout: true, allowAnyZone: true, optional: true, revealOwner: shower,
+            then: next({ stage: 'ack', idx: i + 1 })
+          });
+          fx.snd = 'flip';
+          return true;
+        }
+        return CARD_OPS.bgnHandFive(st, fx, { bgnOwner, stage: 'compare' }, ctx);
+      }
+      if (stage === 'compare') {
+        const gemSum = p => handOf(p).reduce((s, id) => s + (+st.inst[id].gem || 0), 0);
+        const gA = gemSum(seats[0]), gB = gemSum(seats[1]);
+        addLog(st, 'S', `${nameOf(st, src)}: GEM บนมือ ${seats[0]}=${gA} · ${seats[1]}=${gB}`);
+        if (gA === gB) { addLog(st, 'S', `${nameOf(st, src)}: GEM เท่ากัน — ไม่มีใครได้เลือกปฏิบัติ`); return false; }
+        const low = gA < gB ? seats[0] : seats[1];
+        const mk = (label, stg) => ({ label, actions: [{ op: 'bgnHandFive', bgnOwner, stage: stg }] });
+        st.prompts.push({
+          kind: 'chooseMode', src, chooser: low, optional: true, options: [
+            mk('นำการ์ด 2 ใบจากใต้ Deck เราขึ้นมือ', 'bottom2'),
+            mk('Avatar บน Avatar Zone ฝ่ายเราทุกใบ ณ ขณะนั้น POWER +2', 'powerAll'),
+            mk('ควบคุม Avatar ฝ่ายตรงข้าม 1 ใบ จนจบ Draw Phase ถัดไปของเจ้าของ', 'control')
+          ]
+        });
+        addLog(st, low, `${nameOf(st, src)}: ฝ่าย ${low} มี GEM น้อยกว่า — มีสิทธิ์เลือกปฏิบัติ 1 อย่าง`);
+        return true;
+      }
+      // ผลของตัวเลือก — ctx.owner = ฝ่ายที่เลือก (GEM น้อยกว่า)
+      const me = ctx.owner;
+      if (stage === 'bottom2') {
+        const d = st.zones[me + '.deck'] || [];
+        const ids = d.slice(0, Math.min(2, d.length)); // index 0 = ใต้กอง
+        ids.forEach(id => doMove(st, id, me + '.hand', null, fx));
+        addLog(st, me, `เอฟเฟกต์ ${nameOf(st, src)}: นำการ์ด ${ids.length} ใบจากใต้ Deck ขึ้นมือ`);
+        if (ids.length) fx.snd = 'draw';
+        return false;
+      }
+      if (stage === 'powerAll') {
+        const avs = (st.zones[me + '.avatar'] || []).filter(id => st.inst[id]);
+        avs.forEach(id => pushBuff(st, { k: id, amt: 2, until: 'permanent', from: src }));
+        addLog(st, me, `เอฟเฟกต์ ${nameOf(st, src)}: Avatar ฝ่ายเรา ${avs.length} ใบ POWER +2`);
+        return false;
+      }
+      if (stage === 'control') {
+        return pushPick(st, {
+          kind: 'pick', from: 'enemyAvatars', src, chooser: me, receiver: me, filter: { type: 'Avatar' },
+          dest: 'takeControl', optional: false, until: 'ownerNextDrawEnd', keepTapped: false
+        });
+      }
+      return false;
+    },
     /* ── BT08–BT10 partials ── */
     'cancelLastWill'(st, fx, ac, ctx) {
       const lw = st._lastWillPending; delete st._lastWillPending;
@@ -12331,7 +12431,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
       const act = abilitiesOf(c.code, 'activated')[0];
       if (act && (act.actions || []).some(ac => ac.op === 'negate')) return true;
       // BT01-041 ชายจากอนาคต = React เมื่อใช้ Magic — เก็บเป็น activated/react flag ใน JSON ภายหลัง
-      if (c.subtype === 'React' && /ยกเลิก/.test(c.effect || '')) return true;
+      if (reactTextNegatesMagic(c)) return true;
       return false;
     });
   }
@@ -13150,6 +13250,12 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             } else if (s.op === 'draw') {
               const got = takeFromDeckToHand(st, s.player, s.count || 1, fx).length;
               addLog(st, s.player, `เอฟเฟกต์ที่ค้างไว้: จั่ว ${got} ใบ`);
+            } else if (s.op === 'returnControl') {
+              if (!st.inst[s.k] || !(zoneOf(st, s.k) || '').endsWith('.avatar') || ownerOf(st, s.k) === s.toOwner) return;
+              const qd = quotaDeny(st, s.toOwner + '.avatar', st.inst[s.k]);
+              if (qd) { addLog(st, 'S', `คืนการควบคุม ${nameOf(st, s.k)} ไม่ได้ (${qd})`); return; }
+              doMove(st, s.k, s.toOwner + '.avatar', null, fx);
+              addLog(st, 'S', `จบ Draw Phase: คืนการควบคุม ${nameOf(st, s.k)} กลับฝ่าย ${s.toOwner}`);
             }
           });
           // อัตโนมัติ เมื่อเริ่มต้น Main Phase เรา (พาลี, สุครีพ, นินจินแมน ฯลฯ)
@@ -15054,6 +15160,9 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
             addLog(st, p.chooser, `เอฟเฟกต์ ${nameOf(st, p.src)}: วาง ${nameOf(st, a.k)} บนสุดเด็ค ${opp} (ใบล่างที่เหลือเรียงเดิม)`);
             syncHeimdall(st);
             fx.snd = 'place';
+          } else if (p.dest === 'bgnRevealAck') {
+            addLog(st, p.chooser, `ดูมือ ${p.revealOwner || other(p.chooser)} แล้ว — ตกลง`);
+            if (p.then && p.then.length) runActions(st, fx, p.then, { src: p.src, owner: p.chooser, rng });
           } else if (p.dest === 'revealHandCard') {
             if (st.inst[a.k]) { st.inst[a.k].revealed = true; st.inst[a.k].faceUp = true; }
             addLog(st, 'S', `${p.chooser} แสดง "${nameOf(st, a.k)}" จากมือ`);
@@ -15188,6 +15297,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
                 if ((p.until || 'endOfTurn') === 'endOfTurn') {
                   st.scheduled.push({
                     player: st.active, when: 'endPhase', op: 'returnControl',
+                    k: a.k, toOwner: fromOwner
+                  });
+                }
+                // พี่วัฒน์ BGN — จนจบ Draw Phase ถัดไปของเจ้าของเดิม (คืนตอนเริ่ม Main Phase ของเขา)
+                if (p.until === 'ownerNextDrawEnd') {
+                  st.scheduled.push({
+                    player: fromOwner, when: 'nextOwnMainPhase', op: 'returnControl',
                     k: a.k, toOwner: fromOwner
                   });
                 }
@@ -16014,6 +16130,13 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           break;
         }
         if (isPlayer && by !== p.chooser && p.kind !== 'rps') return deny('ไม่ใช่ prompt ของคุณ');
+        if (p.dest === 'bgnRevealAck') {
+          st.prompts.shift();
+          addLog(st, p.chooser, `ดูมือ ${p.revealOwner || other(p.chooser)} แล้ว — ตกลง`);
+          if (p.then && p.then.length) runActions(st, fx, p.then, { src: p.src, owner: p.chooser, rng });
+          fx.snd = 'tap';
+          break;
+        }
         if (p.dest === 'payRemainSummon') {
           st.prompts.shift();
           addLog(st, p.chooser, `ข้ามจ่าย Cost — ไม่ได้อัญเชิญ ${nameOf(st, p.summonK)}`);
@@ -17085,10 +17208,12 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
       case 'chooseMode': {
         const c = st.inst[a.k]; if (!c) break;
         const owner = ownerOf(st, a.k);
-        if (strict && isPlayer && owner !== by && owner !== 'S') return deny('เลือกปฏิบัติได้เฉพาะการ์ดฝั่งตัวเอง');
         const idx = a.opt | 0;
         // ถ้ามี prompt chooseMode ค้าง (เช่น เลือกมันสำหรับพวกจน) → ใช้ options จาก prompt
         const pr0 = (st.prompts || [])[0];
+        // prompt ที่ให้อีกฝ่ายเลือก (พี่วัฒน์ BGN: ฝ่าย GEM น้อยกว่า) — คนเลือกไม่ใช่เจ้าของการ์ด
+        const promptChooser = pr0 && pr0.kind === 'chooseMode' && pr0.src === a.k && pr0.chooser === by;
+        if (strict && isPlayer && owner !== by && owner !== 'S' && !promptChooser) return deny('เลือกปฏิบัติได้เฉพาะการ์ดฝั่งตัวเอง');
         if (pr0 && pr0.kind === 'chooseMode' && pr0.src === a.k) {
           if (isPlayer && by !== pr0.chooser) return deny('ยังไม่ใช่ตาคุณเลือกปฏิบัติ');
           const optP = (pr0.options || [])[idx];

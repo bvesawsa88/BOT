@@ -417,10 +417,10 @@
         "RM01-001"
       ],
       "abilities": [],
+      "surviveByDiscardIfExact": true,
       "exactGemPay": true,
       "parseStatus": "verified",
-      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย",
-      "surviveByDiscardIfExact": true
+      "note": "พอดี : สั่งใช้ เมื่อจะถูกทำลาย ทิ้งการ์ด 1 ใบ ไม่ถูกทำลาย"
     },
     {
       "name": "โกเอมอน นินจาจอมโจร",
@@ -781,7 +781,6 @@
         "BT08-007"
       ],
       "abilities": [],
-      "parseStatus": "verified",
       "handSaveAllyFromLeave": {
         "filter": {
           "type": "Avatar",
@@ -792,7 +791,8 @@
           "symbol": "ต่างชาติ"
         },
         "drawIfName": "ซุนกวน"
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "จิวยี่ กุนซือสำอางแห่งง่อก๊ก",
@@ -845,9 +845,9 @@
         "BT05-012"
       ],
       "abilities": [],
+      "blockHellSummon": true,
       "parseStatus": "verified",
-      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้",
-      "blockHellSummon": true
+      "note": "ตราบเท่าที่อยู่บน Avatar Zone ผู้เล่นทุกคนไม่สามารถอัญเชิญ Avatar จากนรกได้"
     },
     {
       "name": "เจมี่ ขยะสังคม",
@@ -1237,9 +1237,6 @@
         "PRMO-124"
       ],
       "abilities": [],
-      "uniqueOnField": true,
-      "parseStatus": "verified",
-      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน",
       "costDeltaIf": [
         {
           "cond": {
@@ -1253,7 +1250,10 @@
           },
           "amount": -99
         }
-      ]
+      ],
+      "uniqueOnField": true,
+      "parseStatus": "verified",
+      "note": "จุติ : ทำลาย Avatar ศัตรู 1 ใบที่อยู่ในสภาพนอน"
     },
     {
       "name": "ซาร์อึก ผู้ฝึกมังกร",
@@ -1577,8 +1577,8 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท",
+      "parseStatus": "verified"
     },
     {
       "name": "เซอร์นัท ผู้นำแห่งอัศวินตลิ่งชัน",
@@ -1648,9 +1648,9 @@
           ]
         }
       ],
+      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท",
       "parseStatus": "auto",
-      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม",
-      "inheritAttachedAbilitiesNameIncludes": "ไอ้นัท"
+      "note": "จุติ : นำ ไอ้นัท จากนรกมาสวม / ยกเลิกเอฟเฟกต์ศัตรูโดยเนรเทศการ์ดที่สวม 2 ใบ / POWER +1 ตามจำนวนการ์ดที่สวม"
     },
     {
       "name": "เณรคู ศิษย์เอกพระอาจารย์",
@@ -3310,14 +3310,14 @@
           "actions": []
         }
       ],
-      "parseStatus": "verified",
       "fieldNegateMagic": {
         "cost": "sacrifice",
         "sacFilter": {
           "type": "Avatar",
           "symbol": "เทพ"
         }
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "พระแม่อุมาเทวี",
@@ -4728,15 +4728,15 @@
           ]
         }
       ],
-      "parseStatus": "verified",
-      "note": "Cost บนมือลดตามแมลงปอนรก / POWER เพิ่มตามแมลงปอนอกจากตัวเอง / เซ่นแมลงปอ 1 ใบ อัญเชิญแมลงปอชื่อไม่ซ้ำจากนรก",
       "handCostPerHellNameIncludes": {
         "nameIncludes": [
           "แมลงปอ"
         ],
         "type": "Avatar",
         "per": -1
-      }
+      },
+      "parseStatus": "verified",
+      "note": "Cost บนมือลดตามแมลงปอนรก / POWER เพิ่มตามแมลงปอนอกจากตัวเอง / เซ่นแมลงปอ 1 ใบ อัญเชิญแมลงปอชื่อไม่ซ้ำจากนรก"
     },
     {
       "name": "ยอดนักบุญ",
@@ -4762,12 +4762,12 @@
           ]
         }
       ],
-      "parseStatus": "verified",
       "setPowerIfAttachedNameMin": {
         "nameIncludes": "น้ำใจ",
         "min": 4,
         "power": 10
-      }
+      },
+      "parseStatus": "verified"
     },
     {
       "name": "ยักษ์แบกปูน",
@@ -5514,13 +5514,13 @@
         "BT07-007"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "note": "ถ้าในนรกมี 10+ ชื่อ ถือเป็น Gem 8 ไร้สี",
       "gemIfDistinctHellAvatarsMin": {
         "min": 10,
         "gem": 8,
         "color": "ขาว"
-      }
+      },
+      "parseStatus": "verified",
+      "note": "ถ้าในนรกมี 10+ ชื่อ ถือเป็น Gem 8 ไร้สี"
     },
     {
       "name": "หนุ่มผมยาวนักวิ่ง",
@@ -6454,8 +6454,8 @@
         "BT08-002"
       ],
       "abilities": [],
-      "parseStatus": "verified",
-      "waiveDiscardCostForTextIncludes": "ค่ายบางระจัน"
+      "waiveDiscardCostForTextIncludes": "ค่ายบางระจัน",
+      "parseStatus": "verified"
     },
     {
       "name": "ไอ้นัท คนข้ามเวลา",
@@ -6669,9 +6669,9 @@
         "BT09-004"
       ],
       "abilities": [],
+      "apologyOnLifeHit": true,
       "parseStatus": "verified",
-      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม",
-      "apologyOnLifeHit": true
+      "note": "ฝ่ายตรงข้ามไม่ยกโทษ (ค่าเริ่มต้น) ยกเว้นเทิร์นที่ใช้ ขอโทษสังคม"
     },
     {
       "name": "K-BO ยอดหุ่นยนต์",
