@@ -3168,6 +3168,15 @@
     if (L && (L.controller === 'A' || L.controller === 'B')) return L.controller;
     return fallback;
   }
+  /* วีรชนชีวภาพ: "ไม่รับผลจากความสามารถ Magic Card ของฝ่ายตรงข้าม" — รวมผลต่อเนื่อง (Land / Magic Zone) ของอีกฝ่ายด้วย */
+  function oppMagicAuraBlocked(st, srcK, k) {
+    const s = st.inst[srcK], c = st.inst[k];
+    if (!s || !c || s.type !== 'Magic' || !c.immuneOppMagicUntil) return false;
+    const sz = zoneOf(st, srcK) || '';
+    const ctrl = sz === 'land' ? landControllerOf(st, srcK, null) : (sz[0] === 'A' || sz[0] === 'B' ? sz[0] : null);
+    const kOwn = ownerOf(st, k);
+    return !!ctrl && (kOwn === 'A' || kOwn === 'B') && ctrl !== kOwn;
+  }
   /* Land ใช้ร่วม: เงื่อนไข/ผล "ฝ่ายเรา" ยึดผู้รับผลหรือผู้กด — ไม่ใช่คนที่วาง */
   function landSharedUser(beneficiary, fallback) {
     return (beneficiary === 'A' || beneficiary === 'B') ? beneficiary : fallback;
@@ -4019,6 +4028,7 @@
       if (zLock.endsWith('.avatar') && c.faceUp) {
         const hasHalve = (st.zones['land'] || []).some(lk => {
           const s = st.inst[lk]; if (!s || !s.faceUp) return false;
+          if (oppMagicAuraBlocked(st, lk, k)) return false;
           return abil(st, lk, 'static').some(ab => (ab.actions || []).some(ac => ac.op === 'modifyPower' && ac.halveFloor));
         });
         if (hasHalve) printed = Math.floor(printed / 2);
@@ -4080,6 +4090,7 @@
     if (kz0.endsWith('.avatar') && c.type === 'Avatar' && c.faceUp) {
       (st.zones['land'] || []).forEach(lk => {
         const s = st.inst[lk]; if (!s || !s.faceUp) return;
+        if (oppMagicAuraBlocked(st, lk, k)) return;
         abil(st, lk, 'static').forEach(ab => {
           const cond = (ab.trigger && ab.trigger.if) || '';
           if (cond && cond !== 'self.zone==landZone' && cond !== 'self.zone==land') return;
@@ -4190,6 +4201,7 @@
       ];
       sources.forEach(src => {
         const s = st.inst[src]; if (!s || !s.faceUp) return;
+        if (oppMagicAuraBlocked(st, src, k)) return;
         const sz = zoneOf(st, src) || '';
         abil(st, src, 'static').forEach(ab => {
           const cond = (ab.trigger && ab.trigger.if) || '';
@@ -4875,6 +4887,9 @@
         const filt = Object.assign({}, p.filter || {}, p.src ? { _srcK: p.src } : {});
         if (!matchFilterEx(st, k, filt)) return false;
         if (blockedByOppMagicImmune(st, p.chooser, k, p.src)) return false;
+        // จมน้ำ ฯลฯ: Magic ฝ่ายตรงข้ามบังคับให้เราเลือกของตัวเอง — ใบที่ไม่รับผล Magic ศัตรู (วีรชนชีวภาพ) เลือกไม่ได้
+        if (p.src && st.inst[p.src] && st.inst[p.src].type === 'Magic' && ownerOf(st, p.src) !== p.chooser
+          && ownerOf(st, k) === p.chooser && isImmuneOppMagicTarget(st, k)) return false;
         if (immuneToSrcSymbol(st, k, p.src)) return false;
         if (isUntargetableByOppAbility(st, k, p.chooser)) return false;
         if ((p.dest === 'bounceHand' || p.dest === 'hell' || p.dest === 'dark' || p.dest === 'destroy' || p.dest === 'sigurdDestroyEnemy' || p.dest === 'takeControl') && protectedFromOppLeave(st, k, p.chooser)) return false;
@@ -11432,7 +11447,9 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           fx.tool = `A=${rollA} B=${rollB}`;
           const losers = rollA < rollB ? ['A'] : rollB < rollA ? ['B'] : ['A', 'B'];
           losers.forEach(side => {
-            const ids = (st.zones[side + '.avatar'] || []).slice();
+            const fromMagic = st.inst[ctx.src] && st.inst[ctx.src].type === 'Magic';
+            const ids = (st.zones[side + '.avatar'] || []).filter(id =>
+              !(fromMagic && side !== ctx.owner && isImmuneOppMagicTarget(st, id)));
             ids.forEach(id => {
               doMove(st, id, side + '.deck', 'bottom', fx);
             });
