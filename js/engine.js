@@ -13594,6 +13594,9 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         if (strict && isPlayer) {
           if (from !== 'land' && from[0] !== by) return deny('โหมดกติกา: ขยับการ์ดฝั่งตรงข้ามไม่ได้ (จำเป็นจริงๆ ให้สลับเป็นโต๊ะเสรี)');
           if (to !== 'land' && to[0] !== by) return deny('โหมดกติกา: วางการ์ดลงฝั่งตรงข้ามไม่ได้');
+          // LIFE ย้ายด้วยการลากไม่ได้ (กันลาก/รูดพลาดแล้ว LIFE หาย) — หงายได้อย่างเดียว · ย้ายตามความสามารถการ์ดเท่านั้น
+          if (from.endsWith('.life')) return deny('โหมดกติกา: ลากการ์ด LIFE ออกจากกองไม่ได้ — แตะเพื่อหงายเท่านั้น');
+          if (to.endsWith('.life')) return deny('โหมดกติกา: ลากการ์ดเข้ากอง LIFE ไม่ได้');
           if (from.endsWith('.hand') && (to.endsWith('.avatar') || to.endsWith('.construct')) && (+c.cost || 0) > 0)
             return deny(`"${c.name}" มี COST ${c.cost} — แตะเลือกการ์ดในมือให้ GEM รวมพอ แล้วลากลงสนามเพื่ออัญเชิญ`);
           if (!to.endsWith('.construct')) {
