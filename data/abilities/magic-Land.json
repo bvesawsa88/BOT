@@ -587,18 +587,6 @@
       ],
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "allowBothLandPlay"
-            }
-          ]
-        },
-        {
           "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "destroyed"
@@ -1256,25 +1244,22 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "changeStatus",
-              "status": "sleep",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "zone": "avatarZone",
-                "symbol": "ปลา",
-                "count": 1
-              }
-            },
-            {
-              "op": "scout",
-              "count": 3,
+              "op": "tapOwnThen",
               "filter": {
+                "type": "Avatar",
                 "symbol": "ปลา"
               },
-              "pick": 1,
-              "dest": "hand",
-              "restTo": "grave"
+              "then": [
+                {
+                  "op": "scout",
+                  "count": 3,
+                  "filter": {
+                    "symbol": "ปลา"
+                  },
+                  "dest": "hand",
+                  "restTo": "hell"
+                }
+              ]
             }
           ]
         }
@@ -1443,7 +1428,7 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "mainPhase"
+            "on": "activated"
           },
           "oncePerTurn": true,
           "cost": [
@@ -1457,27 +1442,29 @@
             {
               "op": "deckPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "เสามงคล"
                 ]
               },
-              "dest": "avatarZone",
+              "dest": "avatar",
               "paidCost": false,
               "shuffleAfter": true
             }
           ]
         },
         {
-          "keyword": "ต่อเนื่อง",
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "beforeMainPhase"
+            "on": "ownMainPhaseStart"
           },
           "actions": [
             {
               "op": "draw",
-              "countPer": "ownNameOnField",
-              "nameIncludes": "เสามงคล",
-              "player": "owner"
+              "countPer": "ownFieldNameIncludes",
+              "nameIncludes": [
+                "เสามงคล"
+              ]
             }
           ]
         }
@@ -1555,23 +1542,10 @@
       "codes": [
         "PRMO-039"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "forceExactGemPay",
-              "player": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "parseStatus": "auto",
-      "note": "Land: ทุกคนต้องทิ้ง GEM พอดี Cost"
+      "note": "Land: ทุกคนต้องทิ้ง GEM พอดี Cost",
+      "forceExactGemPay": true
     },
     {
       "name": "หมู่บ้านเห็ด",

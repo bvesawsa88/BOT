@@ -12,46 +12,21 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "anyWindow"
+            "on": "activated"
           },
           "reactAnyWindow": true,
-          "condition": {
-            "own": {
-              "avatarZone": {
-                "min": 1
-              }
+          "cond": {
+            "ownAvatar": {
+              "min": 1
             },
-            "opponent": {
-              "avatarZone": {
-                "min": 1
-              }
+            "oppAvatar": {
+              "min": 1
             }
           },
+          "condLabel": "ใช้ได้เมื่อทั้ง 2 ฝ่ายควบคุม Avatar",
           "actions": [
             {
-              "op": "revealDeckBottomBoth",
-              "compareField": "cost",
-              "winnerChooses": [
-                {
-                  "op": "destroy",
-                  "target": {
-                    "select": "choose",
-                    "type": "Avatar",
-                    "side": "opponent",
-                    "count": 1
-                  }
-                },
-                {
-                  "op": "returnToDeck",
-                  "target": {
-                    "select": "choose",
-                    "type": "Avatar",
-                    "side": "any",
-                    "count": 1
-                  },
-                  "shuffleAfter": true
-                }
-              ]
+              "op": "bottomDeckCostDuel"
             }
           ]
         }
@@ -142,24 +117,11 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "duringCombat"
+            "on": "ownAvatarFights"
           },
-          "react": true,
           "actions": [
             {
-              "op": "destroyIfOpponentCombatAvatarIsAwake",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "filter": "inCombat",
-                "count": 1
-              },
-              "then": [
-                {
-                  "op": "destroyCombatOpponent"
-                }
-              ]
+              "op": "destroyAwakeCombatFoe"
             }
           ]
         }
@@ -231,20 +193,12 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "duringCombat"
+            "on": "ownAvatarFights"
           },
-          "react": true,
           "actions": [
             {
-              "op": "setPrintedPower",
-              "amount": 0,
-              "duration": "endOfBattlePhase",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "filter": "inCombat",
-                "count": 1
-              }
+              "op": "setBaseCombatantPick",
+              "value": 0
             }
           ]
         }
@@ -1374,19 +1328,16 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "enemyAttackLife"
+            "on": "enemyDeclareAttack"
           },
-          "react": true,
-          "condition": {
-            "thisOwnTurn": {
-              "ownAvatarDestroyedByCombat": {
-                "min": 1
-              }
-            }
+          "cond": {
+            "pendingLifeAttackOnOwn": true,
+            "ownCombatDestroyedThisTurn": true
           },
+          "condLabel": "ใช้ได้เมื่อถูกโจมตีเข้า LIFE และเทิร์นนี้มี Avatar ฝ่ายเราถูกทำลายจากการต่อสู้",
           "actions": [
             {
-              "op": "preventLifeDamage"
+              "op": "preventPendingLifeDamage"
             }
           ]
         }

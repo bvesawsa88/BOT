@@ -51,7 +51,9 @@ const META_KEYS = [
     'hostPowerIfEffCostMin', 'destroyAnyOnSummonedByAvatarNameIncludes',
     'destroyAnyOnSummonedByAvatarSymbol', 'destroyEnemyAnyOnSummonedByAvatarNameIncludes',
     'drawOnSummonedByAvatarNameIncludes', 'controlImmuneOwnAvatars', 'linkOnlyKeys', 'costOnlyForNameIncludes', 'costOnlyForColor', 'cannotBeAttached', 'costFourIfOwnModMagicMin2', 'hostBlockHumanShield', 'cannotBeAttackTargetIfLinked', 'linkKeywords',
-    'ignoreModAttachConditions', 'protectAllyFilterFromOppAbility', 'destroyToDeckBottomInstead'
+    'ignoreModAttachConditions', 'protectAllyFilterFromOppAbility', 'destroyToDeckBottomInstead',
+    'onLeaveFieldRevealOwnLife', 'grantNameToOwnHell', 'blockControllerDeckToHand', 'combatSurviveByModsToHell', 'limitNonSymbolAvatars', 'blockOppMagicTypesIfDistinctOwnNames', 'forceExactGemPay',
+    'onEggKickDestroyOwn', 'cannotAttackLifeUnlessOwnConstructNameIncludes', 'protectReplaceForTextIncludes', 'protectReplaceRequireOwnConstruct', 'blockOppUnity'
   ];
 
 function loadJson(p) {

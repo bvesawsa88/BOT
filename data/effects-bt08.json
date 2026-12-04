@@ -109,11 +109,37 @@
                 "textIncludes": "ค่ายบางระจัน",
                 "excludeSelf": true
               }
+            },
+            {
+              "op": "modifyPower",
+              "amount": 2,
+              "layer": 3,
+              "target": {
+                "select": "all",
+                "type": "Construct",
+                "side": "own",
+                "nameIncludes": [
+                  "ค่ายบางระจัน"
+                ]
+              }
+            },
+            {
+              "op": "modifyPower",
+              "amountPer": "attachedTextIncludes",
+              "textIncludes": "ค่ายบางระจัน",
+              "per": 1,
+              "layer": 3,
+              "target": {
+                "select": "all",
+                "type": "Avatar",
+                "side": "own",
+                "zone": "avatarZone"
+              }
             }
           ]
         }
       ],
-      "parseStatus": "partial",
+      "parseStatus": "auto",
       "name": "น้าเอี๊ยด นักบรรเลง"
     },
     {
@@ -466,6 +492,51 @@
       "code": "BT08-013",
       "abilities": [
         {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "summoned"
+          },
+          "actions": [
+            {
+              "op": "chooseMode",
+              "optional": true,
+              "options": [
+                {
+                  "label": "เซ่นไหว้ รัททาทุย นางพญา/พ่อพันธุ์ → อัญเชิญรัททาทุยจากนรก",
+                  "cost": [
+                    {
+                      "op": "sacrifice",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "รัททาทุย นางพญา",
+                          "รัททาทุย พ่อพันธุ์"
+                        ]
+                      },
+                      "count": 1
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "op": "hellPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "รัททาทุย",
+                        "nameNotIncludes": [
+                          "รัททาทุย นางพญา",
+                          "รัททาทุย พ่อพันธุ์"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -484,9 +555,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "name": "เปรตรัททาทุย",
-      "note": "คำสั่งเสีย : นำ Avatar ตำรวจ 1 ใบ จากนรกขึ้นมือ"
+      "parseStatus": "auto",
+      "name": "เปรตรัททาทุย"
     },
     {
       "code": "BT08-014",
@@ -1124,8 +1194,35 @@
     },
     {
       "code": "BT08-032",
-      "abilities": [],
-      "parseStatus": "partial",
+      "abilities": [
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "battleDestroy"
+          },
+          "requireVictimKeywordAny": [
+            "ธรณีสูบ",
+            "สอดแนม"
+          ],
+          "actions": [
+            {
+              "op": "modifyPower",
+              "amount": 1,
+              "duration": "permanent",
+              "target": {
+                "select": "all",
+                "type": "Avatar",
+                "side": "own",
+                "zone": "avatarZone",
+                "nameIncludes": [
+                  "Overdose"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "parseStatus": "auto",
       "name": "ชาโค่ล Overdose",
       "overdoseIfOwnFaceUpLifeMin": 3,
       "overdoseSuppressEnemyKeywords": [
@@ -2288,8 +2385,17 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "name": "ยิมทมิฬ"
+      "parseStatus": "auto",
+      "name": "ยิมทมิฬ",
+      "grantKeywordAura": {
+        "keyword": "สามัคคี",
+        "side": "own",
+        "nameIncludes": [
+          "บึงทมิฬ People",
+          "บึงทมิฬ  People"
+        ]
+      },
+      "cannotBeAttackTargetIfOwnNameIncludes": "วอเตอร์แมน"
     },
     {
       "code": "BT08-069",

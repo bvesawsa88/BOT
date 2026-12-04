@@ -459,7 +459,8 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "blockOppUnity": true
     },
     {
       "code": "SD07-021",

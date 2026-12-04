@@ -1803,14 +1803,16 @@
           },
           "actions": [
             {
-              "op": "hellSummonMulti",
+              "op": "hellPick",
               "filter": {
                 "type": "Avatar",
                 "symbol": "ปลา"
               },
-              "totalCostMax": 7,
-              "dest": "avatarZone",
-              "paidCost": false
+              "dest": "avatar",
+              "multiMax": 6,
+              "costSumMax": 7,
+              "paidCost": false,
+              "optional": true
             }
           ]
         },
@@ -2212,33 +2214,30 @@
       ],
       "abilities": [
         {
-          "keyword": "อัตโนมัติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyEnemyAvatarByCombat",
-            "if": "source==self"
+            "on": "battleDestroy"
           },
-          "condition": {
-            "landZone": {
-              "nameIncludes": "บึงทมิฬ"
-            }
-          },
+          "requireLandNameIncludes": "บึงทมิฬ",
           "actions": [
             {
-              "op": "activated",
-              "cost": [
+              "op": "chooseMode",
+              "optional": true,
+              "options": [
                 {
-                  "op": "discard",
-                  "from": "hand",
-                  "count": 1
-                }
-              ],
-              "then": [
-                {
-                  "op": "changeStatus",
-                  "status": "awake",
-                  "target": {
-                    "select": "self"
-                  }
+                  "label": "ทิ้งการ์ดบนมือ 1 ใบ → ใบนี้กลับมาตื่น",
+                  "cost": [
+                    {
+                      "op": "discard",
+                      "count": 1
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "op": "untap",
+                      "target": "self"
+                    }
+                  ]
                 }
               ]
             }
@@ -2358,32 +2357,14 @@
       "codes": [
         "CC02-009"
       ],
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "condition": {
-            "landZone": {
-              "nameIncludes": "บึงทมิฬ"
-            }
-          },
-          "actions": [
-            {
-              "op": "limitAvatarZone",
-              "filter": {
-                "symbolNot": "ปลา"
-              },
-              "maxCount": 1,
-              "player": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง ถ้ามีบึงทมิฬบน Land MZ: ทั้ง 2 ฝ่ายควบคุม Avatar ที่ไม่ใช่ Symbol ปลา ได้สูงสุด 1 ใบ"
+      "note": "ต่อเนื่อง ถ้ามีบึงทมิฬบน Land MZ: ทั้ง 2 ฝ่ายควบคุม Avatar ที่ไม่ใช่ Symbol ปลา ได้สูงสุด 1 ใบ",
+      "limitNonSymbolAvatars": {
+        "symbol": "ปลา",
+        "max": 1,
+        "landNameIncludes": "บึงทมิฬ"
+      }
     },
     {
       "name": "บึงทมิฬ  People - คุณพยาบาล",
@@ -2610,6 +2591,51 @@
       ],
       "abilities": [
         {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "summoned"
+          },
+          "actions": [
+            {
+              "op": "chooseMode",
+              "optional": true,
+              "options": [
+                {
+                  "label": "เซ่นไหว้ รัททาทุย นางพญา/พ่อพันธุ์ → อัญเชิญรัททาทุยจากนรก",
+                  "cost": [
+                    {
+                      "op": "sacrifice",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "รัททาทุย นางพญา",
+                          "รัททาทุย พ่อพันธุ์"
+                        ]
+                      },
+                      "count": 1
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "op": "hellPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "symbol": "รัททาทุย",
+                        "nameNotIncludes": [
+                          "รัททาทุย นางพญา",
+                          "รัททาทุย พ่อพันธุ์"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -2628,8 +2654,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "คำสั่งเสีย : นำ Avatar ตำรวจ 1 ใบ จากนรกขึ้นมือ"
+      "parseStatus": "auto"
     },
     {
       "name": "ผู้เจริญ นาย",
@@ -3727,23 +3752,7 @@
           },
           "actions": [
             {
-              "op": "destroyLand",
-              "target": {
-                "select": "choose",
-                "type": "Magic",
-                "subtype": "Land",
-                "count": 1
-              }
-            },
-            {
-              "op": "deckPick",
-              "filter": {
-                "type": "Magic",
-                "subtype": "Land"
-              },
-              "dest": "landZone",
-              "count": 1,
-              "shuffleAfter": true
+              "op": "replaceLandFromDeck"
             }
           ]
         }
@@ -4861,62 +4870,80 @@
           },
           "actions": [
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "กุ่ย"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             },
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "ฮอล"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             },
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "นาย"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             }
           ]
         },
         {
-          "keyword": "อัตโนมัติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "afterAttackSuccess",
-            "if": "source==self"
-          },
-          "condition": {
-            "selfAttached": {
-              "allNameIncludes": [
-                "กุ่ย",
-                "ฮอล",
-                "นาย"
-              ]
-            }
+            "on": "afterAttackCombat"
           },
           "actions": [
             {
-              "op": "sendSelfToGrave"
-            },
-            {
-              "op": "summonFromHandOrDeck",
-              "filter": {
-                "nameIncludes": [
-                  "วีรบุรุษปากซอย"
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "allOf": [
+                  {
+                    "selfAttached": "กุ่ย"
+                  },
+                  {
+                    "selfAttached": "ฮอล"
+                  },
+                  {
+                    "selfAttached": "นาย"
+                  }
                 ]
               },
-              "paidCost": true,
-              "shuffleAfterIfDeck": true
+              "options": [
+                {
+                  "label": "ส่งใบนี้ลงนรก → อัญเชิญ วีรบุรุษปากซอย จากมือ/Deck",
+                  "actions": [
+                    {
+                      "op": "sendSelfToHell"
+                    },
+                    {
+                      "op": "deckOrHandPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "วีรบุรุษปากซอย"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -5425,22 +5452,21 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "ฟ้า"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "ฟ้า"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีฟ้าจากมือ → สอดแนม 5 อัญเชิญ Avatar Cost ≤ 3",
                   "actions": [
                     {
                       "op": "scout",
@@ -5449,14 +5475,15 @@
                         "type": "Avatar",
                         "costMax": 3
                       },
-                      "dest": "avatarZone",
+                      "dest": "avatar",
                       "paidCost": false,
                       "restTo": "deck",
-                      "shuffleAfter": true
+                      "shuffle": true
                     }
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีฟ้าจากมือ → สอดแนม 5 นำ Avatar ขึ้นมือ",
                   "actions": [
                     {
                       "op": "scout",
@@ -5464,10 +5491,9 @@
                       "filter": {
                         "type": "Avatar"
                       },
-                      "pick": 1,
                       "dest": "hand",
                       "restTo": "deck",
-                      "shuffleAfter": true
+                      "shuffle": true
                     }
                   ]
                 }

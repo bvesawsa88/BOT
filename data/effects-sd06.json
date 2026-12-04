@@ -21,10 +21,47 @@
               }
             }
           ]
+        },
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "destroyed"
+          },
+          "actions": [
+            {
+              "op": "returnSelfToDeck",
+              "shuffle": true,
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ค่ายบางระจัน"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "op": "draw",
+              "count": 1,
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ค่ายบางระจัน"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       ],
-      "parseStatus": "partial",
-      "controlImmune": true
+      "parseStatus": "auto",
+      "controlImmune": true,
+      "keywords": [
+        "ลูกฮึด"
+      ]
     },
     {
       "code": "SD06-002",
@@ -49,7 +86,11 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "keywords": [
+        "เตะไข่"
+      ],
+      "onEggKickDestroyOwn": true
     },
     {
       "code": "SD06-003",
@@ -74,7 +115,8 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "cannotAttackLifeUnlessOwnConstructNameIncludes": "ค่ายบางระจัน"
     },
     {
       "code": "SD06-004",
@@ -133,7 +175,12 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "keywords": [
+        "โล่มนุษย์"
+      ],
+      "protectReplaceForTextIncludes": "ค่ายบางระจัน",
+      "protectReplaceRequireOwnConstruct": "ค่ายบางระจัน"
     },
     {
       "code": "SD06-006",
@@ -442,7 +489,19 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "grantKeywordAura": [
+        {
+          "keyword": "โล่มนุษย์",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        },
+        {
+          "keyword": "สามัคคี",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        }
+      ]
     },
     {
       "code": "SD06-019",

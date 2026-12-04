@@ -266,6 +266,19 @@
       ],
       "abilities": [
         {
+          "keyword": "จุติ",
+          "trigger": {
+            "on": "summoned",
+            "if": "paidCost"
+          },
+          "actions": [
+            {
+              "op": "destroyEnemyInOwnMagicThenPower",
+              "amount": 3
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -284,8 +297,7 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "note": "จุติ : นำ อาคารผู้โดยสารชั้นต่ำ จาก Deck ขึ้นมือ"
+      "parseStatus": "auto"
     },
     {
       "name": "คุณคำดี",
@@ -765,22 +777,24 @@
       ],
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
+          "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "anyEndPhase"
           },
           "actions": [
             {
-              "op": "rollDie",
+              "op": "rollDieBranch",
               "results": {
                 "4": [
                   {
-                    "op": "destroySelf"
+                    "op": "destroySelfNow",
+                    "opts": {
+                      "ignoreSurviveDiscard": true
+                    }
                   },
                   {
-                    "op": "revealTopLife",
-                    "count": 1,
-                    "player": "controller"
+                    "op": "revealOwnLife",
+                    "count": 1
                   }
                 ],
                 "other": [
@@ -2849,23 +2863,6 @@
       ],
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "grantNameInGrave",
-              "filter": {
-                "symbol": "นรก"
-              },
-              "grantName": "นายนิรยบาล",
-              "player": "owner"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
@@ -2873,13 +2870,14 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "hellSummon",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
-                  "นายนิรบาล"
+                  "นายนิรยบาล"
                 ]
               },
-              "dest": "avatarZone",
+              "dest": "avatar",
               "paidCost": false
             }
           ]
@@ -2887,7 +2885,14 @@
       ],
       "only": "สุวาน",
       "parseStatus": "auto",
-      "note": "only สุวาน; ต่อเนื่อง: Symbol นรก ในนรก = นายนิรยบาล; สั่งใช้: อัญเชิญนายนิรบาลจากนรก"
+      "note": "only สุวาน; ต่อเนื่อง: Symbol นรก ในนรก = นายนิรยบาล; สั่งใช้: อัญเชิญนายนิรบาลจากนรก",
+      "grantNameToOwnHell": {
+        "filter": {
+          "type": "Avatar",
+          "symbol": "นรก"
+        },
+        "name": "นายนิรยบาล"
+      }
     },
     {
       "name": "พระอีสาน",
@@ -3439,17 +3444,13 @@
           },
           "actions": [
             {
-              "op": "retrieveFromGrave",
+              "op": "oppHellToBottom",
               "filter": {},
-              "from": "opponentGrave",
-              "count": 1,
-              "dest": "opponentDeckBottom",
               "then": [
                 {
                   "op": "modifyPower",
                   "amount": -2,
-                  "duration": "endOfTurn",
-                  "layer": 4,
+                  "duration": "permanent",
                   "target": {
                     "select": "choose",
                     "type": "Avatar",
@@ -3586,8 +3587,7 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "avatarSummoned",
-            "if": "any"
+            "on": "avatarSummonedToField"
           },
           "oncePerTurn": true,
           "actions": [
@@ -3595,31 +3595,14 @@
               "op": "changeControl",
               "target": {
                 "select": "self"
-              },
-              "toOpponent": true
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "blockDraw",
-              "sources": [
-                "Avatar",
-                "Magic"
-              ],
-              "player": "controller"
+              }
             }
           ]
         }
       ],
       "parseStatus": "auto",
-      "note": "อัตโนมัติ เทิร์นละครั้ง เมื่อมีการอัญเชิญ Avatar: เปลี่ยนการควบคุมไปฝ่ายตรงข้าม; ต่อเนื่อง: ผู้ควบคุมดึงจาก Avatar/Magic ไม่ได้"
+      "note": "อัตโนมัติ เทิร์นละครั้ง เมื่อมีการอัญเชิญ Avatar: เปลี่ยนการควบคุมไปฝ่ายตรงข้าม; ต่อเนื่อง: ผู้ควบคุมดึงจาก Avatar/Magic ไม่ได้",
+      "blockControllerDeckToHand": true
     },
     {
       "name": "ไมค์ตี้ทอยแมน",
@@ -4529,22 +4512,21 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "ม่วง"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "ม่วง"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีม่วงจากมือ · ธรณีสูบ 2 → อัญเชิญ Avatar POWER ≤ 2 จากนรก",
                   "cost": [
                     {
                       "op": "mill",
@@ -4553,18 +4535,19 @@
                   ],
                   "actions": [
                     {
-                      "op": "hellSummon",
+                      "op": "hellPick",
                       "filter": {
                         "type": "Avatar",
                         "powerMax": 2,
-                        "notOnly": true
+                        "noOnly": true
                       },
-                      "dest": "avatarZone",
+                      "dest": "avatar",
                       "paidCost": false
                     }
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีม่วงจากมือ · ธรณีสูบ 2 → การ์ดในนรก 1 ใบกลับใต้ Deck",
                   "cost": [
                     {
                       "op": "mill",
@@ -4573,11 +4556,10 @@
                   ],
                   "actions": [
                     {
-                      "op": "retrieveFromGrave",
+                      "op": "hellPick",
                       "filter": {
-                        "notOnly": true
+                        "noOnly": true
                       },
-                      "count": 1,
                       "dest": "deckBottom"
                     }
                   ]

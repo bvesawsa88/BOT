@@ -78,7 +78,19 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "grantKeywordAura": [
+        {
+          "keyword": "โล่มนุษย์",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        },
+        {
+          "keyword": "สามัคคี",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        }
+      ]
     },
     {
       "name": "ดวงจันทร์วันเพ็ญ",

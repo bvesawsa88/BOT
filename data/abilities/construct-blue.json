@@ -126,7 +126,16 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "grantKeywordAura": {
+        "keyword": "สามัคคี",
+        "side": "own",
+        "nameIncludes": [
+          "บึงทมิฬ People",
+          "บึงทมิฬ  People"
+        ]
+      },
+      "cannotBeAttackTargetIfOwnNameIncludes": "วอเตอร์แมน"
     },
     {
       "name": "รูปประจำบ้าน",

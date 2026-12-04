@@ -1354,40 +1354,34 @@
           "trigger": {
             "on": "activated"
           },
-          "condition": {
-            "opponent": {
-              "avatarZone": {
-                "min": 1
-              }
+          "cond": {
+            "oppAvatar": {
+              "min": 1
             },
-            "own": {
-              "avatarZone": {
-                "count": 0
+            "not": {
+              "ownAvatar": {
+                "min": 1
               }
             }
           },
+          "condLabel": "ใช้ได้เมื่อฝ่ายตรงข้ามมี Avatar และเราไม่มี Avatar",
           "actions": [
             {
-              "op": "hellSummon",
-              "filter": {
+              "op": "hellSummonThenAttach",
+              "summonFilter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "รถถัง"
                 ],
                 "cost": 3
               },
-              "dest": "avatarZone",
-              "paidCost": false
-            },
-            {
-              "op": "attachFromGrave",
-              "filter": {
+              "attachFilter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "Tank Ranger"
                 ],
                 "cost": 3
-              },
-              "attachTo": "lastSummoned",
-              "count": 1
+              }
             }
           ]
         }

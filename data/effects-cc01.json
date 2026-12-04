@@ -170,23 +170,11 @@
               }
             }
           ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "leavesField"
-          },
-          "actions": [
-            {
-              "op": "revealTopLife",
-              "count": 1,
-              "player": "owner"
-            }
-          ]
         }
       ],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง: POWER +1 ต่อ Life คว่ำ; ออกจากสนาม: หงาย Life บนสุด 1"
+      "note": "ต่อเนื่อง: POWER +1 ต่อ Life คว่ำ; ออกจากสนาม: หงาย Life บนสุด 1",
+      "onLeaveFieldRevealOwnLife": 1
     },
     {
       "code": "CC01-002",
@@ -418,46 +406,21 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "anyWindow"
+            "on": "activated"
           },
           "reactAnyWindow": true,
-          "condition": {
-            "own": {
-              "avatarZone": {
-                "min": 1
-              }
+          "cond": {
+            "ownAvatar": {
+              "min": 1
             },
-            "opponent": {
-              "avatarZone": {
-                "min": 1
-              }
+            "oppAvatar": {
+              "min": 1
             }
           },
+          "condLabel": "ใช้ได้เมื่อทั้ง 2 ฝ่ายควบคุม Avatar",
           "actions": [
             {
-              "op": "revealDeckBottomBoth",
-              "compareField": "cost",
-              "winnerChooses": [
-                {
-                  "op": "destroy",
-                  "target": {
-                    "select": "choose",
-                    "type": "Avatar",
-                    "side": "opponent",
-                    "count": 1
-                  }
-                },
-                {
-                  "op": "returnToDeck",
-                  "target": {
-                    "select": "choose",
-                    "type": "Avatar",
-                    "side": "any",
-                    "count": 1
-                  },
-                  "shuffleAfter": true
-                }
-              ]
+              "op": "bottomDeckCostDuel"
             }
           ]
         }
@@ -472,20 +435,12 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "duringCombat"
+            "on": "ownAvatarFights"
           },
-          "react": true,
           "actions": [
             {
-              "op": "setPrintedPower",
-              "amount": 0,
-              "duration": "endOfBattlePhase",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "filter": "inCombat",
-                "count": 1
-              }
+              "op": "setBaseCombatantPick",
+              "value": 0
             }
           ]
         }
@@ -570,40 +525,34 @@
           "trigger": {
             "on": "activated"
           },
-          "condition": {
-            "opponent": {
-              "avatarZone": {
-                "min": 1
-              }
+          "cond": {
+            "oppAvatar": {
+              "min": 1
             },
-            "own": {
-              "avatarZone": {
-                "count": 0
+            "not": {
+              "ownAvatar": {
+                "min": 1
               }
             }
           },
+          "condLabel": "ใช้ได้เมื่อฝ่ายตรงข้ามมี Avatar และเราไม่มี Avatar",
           "actions": [
             {
-              "op": "hellSummon",
-              "filter": {
+              "op": "hellSummonThenAttach",
+              "summonFilter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "รถถัง"
                 ],
                 "cost": 3
               },
-              "dest": "avatarZone",
-              "paidCost": false
-            },
-            {
-              "op": "attachFromGrave",
-              "filter": {
+              "attachFilter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "Tank Ranger"
                 ],
                 "cost": 3
-              },
-              "attachTo": "lastSummoned",
-              "count": 1
+              }
             }
           ]
         }
@@ -806,7 +755,7 @@
         {
           "keyword": "สั่งใช้",
           "trigger": {
-            "on": "mainPhase"
+            "on": "activated"
           },
           "oncePerTurn": true,
           "cost": [
@@ -820,27 +769,29 @@
             {
               "op": "deckPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "เสามงคล"
                 ]
               },
-              "dest": "avatarZone",
+              "dest": "avatar",
               "paidCost": false,
               "shuffleAfter": true
             }
           ]
         },
         {
-          "keyword": "ต่อเนื่อง",
+          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "beforeMainPhase"
+            "on": "ownMainPhaseStart"
           },
           "actions": [
             {
               "op": "draw",
-              "countPer": "ownNameOnField",
-              "nameIncludes": "เสามงคล",
-              "player": "owner"
+              "countPer": "ownFieldNameIncludes",
+              "nameIncludes": [
+                "เสามงคล"
+              ]
             }
           ]
         }
@@ -989,14 +940,16 @@
           },
           "actions": [
             {
-              "op": "hellSummonMulti",
+              "op": "hellPick",
               "filter": {
                 "type": "Avatar",
                 "symbol": "ปลา"
               },
-              "totalCostMax": 7,
-              "dest": "avatarZone",
-              "paidCost": false
+              "dest": "avatar",
+              "multiMax": 6,
+              "costSumMax": 7,
+              "paidCost": false,
+              "optional": true
             }
           ]
         },
@@ -1173,62 +1126,80 @@
           },
           "actions": [
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "กุ่ย"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             },
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "ฮอล"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             },
             {
-              "op": "attachFromGrave",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
                   "นาย"
                 ]
               },
-              "count": 1
+              "dest": "attachSelf"
             }
           ]
         },
         {
-          "keyword": "อัตโนมัติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "afterAttackSuccess",
-            "if": "source==self"
-          },
-          "condition": {
-            "selfAttached": {
-              "allNameIncludes": [
-                "กุ่ย",
-                "ฮอล",
-                "นาย"
-              ]
-            }
+            "on": "afterAttackCombat"
           },
           "actions": [
             {
-              "op": "sendSelfToGrave"
-            },
-            {
-              "op": "summonFromHandOrDeck",
-              "filter": {
-                "nameIncludes": [
-                  "วีรบุรุษปากซอย"
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "allOf": [
+                  {
+                    "selfAttached": "กุ่ย"
+                  },
+                  {
+                    "selfAttached": "ฮอล"
+                  },
+                  {
+                    "selfAttached": "นาย"
+                  }
                 ]
               },
-              "paidCost": true,
-              "shuffleAfterIfDeck": true
+              "options": [
+                {
+                  "label": "ส่งใบนี้ลงนรก → อัญเชิญ วีรบุรุษปากซอย จากมือ/Deck",
+                  "actions": [
+                    {
+                      "op": "sendSelfToHell"
+                    },
+                    {
+                      "op": "deckOrHandPick",
+                      "filter": {
+                        "type": "Avatar",
+                        "nameIncludes": [
+                          "วีรบุรุษปากซอย"
+                        ]
+                      },
+                      "dest": "avatar",
+                      "paidCost": true
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -1253,22 +1224,24 @@
       "name": "เจนนี่",
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
+          "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "anyEndPhase"
           },
           "actions": [
             {
-              "op": "rollDie",
+              "op": "rollDieBranch",
               "results": {
                 "4": [
                   {
-                    "op": "destroySelf"
+                    "op": "destroySelfNow",
+                    "opts": {
+                      "ignoreSurviveDiscard": true
+                    }
                   },
                   {
-                    "op": "revealTopLife",
-                    "count": 1,
-                    "player": "controller"
+                    "op": "revealOwnLife",
+                    "count": 1
                   }
                 ],
                 "other": [
@@ -1389,23 +1362,6 @@
       "name": "พญายม With The Shotgun",
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "grantNameInGrave",
-              "filter": {
-                "symbol": "นรก"
-              },
-              "grantName": "นายนิรยบาล",
-              "player": "owner"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
@@ -1413,13 +1369,14 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "hellSummon",
+              "op": "hellPick",
               "filter": {
+                "type": "Avatar",
                 "nameIncludes": [
-                  "นายนิรบาล"
+                  "นายนิรยบาล"
                 ]
               },
-              "dest": "avatarZone",
+              "dest": "avatar",
               "paidCost": false
             }
           ]
@@ -1427,7 +1384,14 @@
       ],
       "parseStatus": "auto",
       "only": "สุวาน",
-      "note": "only สุวาน; ต่อเนื่อง: Symbol นรก ในนรก = นายนิรยบาล; สั่งใช้: อัญเชิญนายนิรบาลจากนรก"
+      "note": "only สุวาน; ต่อเนื่อง: Symbol นรก ในนรก = นายนิรยบาล; สั่งใช้: อัญเชิญนายนิรบาลจากนรก",
+      "grantNameToOwnHell": {
+        "filter": {
+          "type": "Avatar",
+          "symbol": "นรก"
+        },
+        "name": "นายนิรยบาล"
+      }
     },
     {
       "code": "CC01-012",
@@ -1460,8 +1424,7 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "avatarSummoned",
-            "if": "any"
+            "on": "avatarSummonedToField"
           },
           "oncePerTurn": true,
           "actions": [
@@ -1469,31 +1432,14 @@
               "op": "changeControl",
               "target": {
                 "select": "self"
-              },
-              "toOpponent": true
-            }
-          ]
-        },
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "actions": [
-            {
-              "op": "blockDraw",
-              "sources": [
-                "Avatar",
-                "Magic"
-              ],
-              "player": "controller"
+              }
             }
           ]
         }
       ],
       "parseStatus": "auto",
-      "note": "อัตโนมัติ เทิร์นละครั้ง เมื่อมีการอัญเชิญ Avatar: เปลี่ยนการควบคุมไปฝ่ายตรงข้าม; ต่อเนื่อง: ผู้ควบคุมดึงจาก Avatar/Magic ไม่ได้"
+      "note": "อัตโนมัติ เทิร์นละครั้ง เมื่อมีการอัญเชิญ Avatar: เปลี่ยนการควบคุมไปฝ่ายตรงข้าม; ต่อเนื่อง: ผู้ควบคุมดึงจาก Avatar/Magic ไม่ได้",
+      "blockControllerDeckToHand": true
     },
     {
       "code": "CC01-015",

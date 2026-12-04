@@ -715,6 +715,19 @@
       "code": "BT07-024",
       "abilities": [
         {
+          "keyword": "จุติ",
+          "trigger": {
+            "on": "summoned",
+            "if": "paidCost"
+          },
+          "actions": [
+            {
+              "op": "destroyEnemyInOwnMagicThenPower",
+              "amount": 3
+            }
+          ]
+        },
+        {
           "keyword": "ต่อเนื่อง",
           "trigger": {
             "on": "static",
@@ -733,9 +746,8 @@
           ]
         }
       ],
-      "parseStatus": "partial",
-      "name": "คุณเก่งพลังช้าง",
-      "note": "จุติ : นำ อาคารผู้โดยสารชั้นต่ำ จาก Deck ขึ้นมือ"
+      "parseStatus": "auto",
+      "name": "คุณเก่งพลังช้าง"
     },
     {
       "code": "BT07-025",

@@ -34,7 +34,8 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "blockOppUnity": true
     },
     {
       "name": "บัลลังก์โอดิน",

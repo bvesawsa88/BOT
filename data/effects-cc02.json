@@ -104,20 +104,9 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "rollDie",
-              "results": {
-                "any": [
-                  {
-                    "op": "modifyPower",
-                    "amountFromDie": true,
-                    "duration": "endOfTurn",
-                    "layer": 4,
-                    "target": {
-                      "select": "self"
-                    }
-                  }
-                ]
-              }
+              "op": "rollDieBranch",
+              "powerSelf": true,
+              "results": {}
             }
           ]
         },
@@ -128,11 +117,8 @@
           },
           "actions": [
             {
-              "op": "returnFromGraveToDeck",
-              "target": {
-                "select": "self"
-              },
-              "shuffleAfter": true
+              "op": "returnSelfToDeck",
+              "shuffle": true
             }
           ]
         }
@@ -193,19 +179,19 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "surviveAttack",
-            "if": "target==self"
+            "on": "afterAttackedSurvived"
           },
           "actions": [
             {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "opponent",
-                "zone": "avatarZone",
-                "count": 1
-              }
+              "op": "chooseDestroy",
+              "side": "enemy",
+              "zones": [
+                "avatar"
+              ],
+              "filter": {
+                "type": "Avatar"
+              },
+              "optional": false
             }
           ]
         }
@@ -297,41 +283,16 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "enterCombat",
-            "if": "source==self"
+            "on": "onFight"
           },
           "actions": [
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "endOfCombat",
-              "layer": 4,
+              "duration": "combat",
               "target": {
                 "select": "self"
               }
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "willBeDestroyedByCombat",
-            "if": "target==self"
-          },
-          "actions": [
-            {
-              "op": "discardAttachedAll",
-              "filter": {
-                "subtype": "Modification"
-              },
-              "then": [
-                {
-                  "op": "preventDestroy",
-                  "target": {
-                    "select": "self"
-                  }
-                }
-              ]
             }
           ]
         },
@@ -344,8 +305,7 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "endOfTurn",
-              "layer": 4,
+              "duration": "permanent",
               "target": {
                 "select": "all",
                 "type": "Avatar",
@@ -361,7 +321,8 @@
         "ลูกฮึด",
         "โล่มนุษย์"
       ],
-      "note": "ลูกฮึด โล่มนุษย์; อัตโนมัติ ต่อสู้: POWER+2; จะถูกทำลาย → ทิ้ง Modification ทั้งหมด ป้องกัน; คำสั่งเสีย: ฝ่ายเรา POWER+1"
+      "note": "ลูกฮึด โล่มนุษย์; อัตโนมัติ ต่อสู้: POWER+2; จะถูกทำลาย → ทิ้ง Modification ทั้งหมด ป้องกัน; คำสั่งเสีย: ฝ่ายเรา POWER+1",
+      "combatSurviveByModsToHell": true
     },
     {
       "code": "CC02-005",
@@ -373,28 +334,26 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "แดง"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "แดง"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีแดงจากมือ → Avatar ฝ่ายเรา 1 ใบ POWER +2",
                   "actions": [
                     {
                       "op": "modifyPower",
                       "amount": 2,
-                      "duration": "endOfTurn",
-                      "layer": 4,
+                      "duration": "permanent",
                       "target": {
                         "select": "choose",
                         "type": "Avatar",
@@ -406,15 +365,14 @@
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีแดงจากมือ → จั่ว 2 ใบ ทิ้ง 1 ใบ",
                   "actions": [
                     {
                       "op": "draw",
-                      "count": 2,
-                      "player": "owner"
+                      "count": 2
                     },
                     {
                       "op": "discard",
-                      "from": "hand",
                       "count": 1
                     }
                   ]
@@ -534,24 +492,11 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "duringCombat"
+            "on": "ownAvatarFights"
           },
-          "react": true,
           "actions": [
             {
-              "op": "destroyIfOpponentCombatAvatarIsAwake",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "own",
-                "filter": "inCombat",
-                "count": 1
-              },
-              "then": [
-                {
-                  "op": "destroyCombatOpponent"
-                }
-              ]
+              "op": "destroyAwakeCombatFoe"
             }
           ]
         }
@@ -615,19 +560,16 @@
         {
           "keyword": "React",
           "trigger": {
-            "on": "enemyAttackLife"
+            "on": "enemyDeclareAttack"
           },
-          "react": true,
-          "condition": {
-            "thisOwnTurn": {
-              "ownAvatarDestroyedByCombat": {
-                "min": 1
-              }
-            }
+          "cond": {
+            "pendingLifeAttackOnOwn": true,
+            "ownCombatDestroyedThisTurn": true
           },
+          "condLabel": "ใช้ได้เมื่อถูกโจมตีเข้า LIFE และเทิร์นนี้มี Avatar ฝ่ายเราถูกทำลายจากการต่อสู้",
           "actions": [
             {
-              "op": "preventLifeDamage"
+              "op": "preventPendingLifeDamage"
             }
           ]
         }
@@ -1046,25 +988,22 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "changeStatus",
-              "status": "sleep",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "zone": "avatarZone",
-                "symbol": "ปลา",
-                "count": 1
-              }
-            },
-            {
-              "op": "scout",
-              "count": 3,
+              "op": "tapOwnThen",
               "filter": {
+                "type": "Avatar",
                 "symbol": "ปลา"
               },
-              "pick": 1,
-              "dest": "hand",
-              "restTo": "grave"
+              "then": [
+                {
+                  "op": "scout",
+                  "count": 3,
+                  "filter": {
+                    "symbol": "ปลา"
+                  },
+                  "dest": "hand",
+                  "restTo": "hell"
+                }
+              ]
             }
           ]
         }
@@ -1197,32 +1136,14 @@
     {
       "code": "CC02-009",
       "name": "บึงทมิฬ  People - คุณปลาชด",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "condition": {
-            "landZone": {
-              "nameIncludes": "บึงทมิฬ"
-            }
-          },
-          "actions": [
-            {
-              "op": "limitAvatarZone",
-              "filter": {
-                "symbolNot": "ปลา"
-              },
-              "maxCount": 1,
-              "player": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง ถ้ามีบึงทมิฬบน Land MZ: ทั้ง 2 ฝ่ายควบคุม Avatar ที่ไม่ใช่ Symbol ปลา ได้สูงสุด 1 ใบ"
+      "note": "ต่อเนื่อง ถ้ามีบึงทมิฬบน Land MZ: ทั้ง 2 ฝ่ายควบคุม Avatar ที่ไม่ใช่ Symbol ปลา ได้สูงสุด 1 ใบ",
+      "limitNonSymbolAvatars": {
+        "symbol": "ปลา",
+        "max": 1,
+        "landNameIncludes": "บึงทมิฬ"
+      }
     },
     {
       "code": "CC02-030",
@@ -1299,22 +1220,21 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "ฟ้า"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "ฟ้า"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีฟ้าจากมือ → สอดแนม 5 อัญเชิญ Avatar Cost ≤ 3",
                   "actions": [
                     {
                       "op": "scout",
@@ -1323,14 +1243,15 @@
                         "type": "Avatar",
                         "costMax": 3
                       },
-                      "dest": "avatarZone",
+                      "dest": "avatar",
                       "paidCost": false,
                       "restTo": "deck",
-                      "shuffleAfter": true
+                      "shuffle": true
                     }
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีฟ้าจากมือ → สอดแนม 5 นำ Avatar ขึ้นมือ",
                   "actions": [
                     {
                       "op": "scout",
@@ -1338,10 +1259,9 @@
                       "filter": {
                         "type": "Avatar"
                       },
-                      "pick": 1,
                       "dest": "hand",
                       "restTo": "deck",
-                      "shuffleAfter": true
+                      "shuffle": true
                     }
                   ]
                 }
@@ -1656,22 +1576,21 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "ม่วง"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "ม่วง"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีม่วงจากมือ · ธรณีสูบ 2 → อัญเชิญ Avatar POWER ≤ 2 จากนรก",
                   "cost": [
                     {
                       "op": "mill",
@@ -1680,18 +1599,19 @@
                   ],
                   "actions": [
                     {
-                      "op": "hellSummon",
+                      "op": "hellPick",
                       "filter": {
                         "type": "Avatar",
                         "powerMax": 2,
-                        "notOnly": true
+                        "noOnly": true
                       },
-                      "dest": "avatarZone",
+                      "dest": "avatar",
                       "paidCost": false
                     }
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีม่วงจากมือ · ธรณีสูบ 2 → การ์ดในนรก 1 ใบกลับใต้ Deck",
                   "cost": [
                     {
                       "op": "mill",
@@ -1700,11 +1620,10 @@
                   ],
                   "actions": [
                     {
-                      "op": "retrieveFromGrave",
+                      "op": "hellPick",
                       "filter": {
-                        "notOnly": true
+                        "noOnly": true
                       },
-                      "count": 1,
                       "dest": "deckBottom"
                     }
                   ]
@@ -1815,68 +1734,39 @@
       "name": "มอร์ฟีน Overdose",
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "condition": {
-            "own": {
-              "avatarZone": {
-                "filter": {
-                  "nameIncludes": [
-                    "Overdose"
-                  ]
-                },
-                "distinctNames": {
-                  "min": 4
-                }
-              }
-            }
-          },
-          "actions": [
-            {
-              "op": "blockMagicTypes",
-              "types": [
-                "React",
-                "Normal"
-              ],
-              "player": "opponent"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "revealLife",
-              "count": 1,
-              "player": "owner"
+          "cond": {
+            "not": {
+              "ownRevealedLifeMin": 99
             }
-          ],
+          },
           "actions": [
             {
-              "op": "hellSummonAny",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "from": "anyGrave"
-              },
-              "dest": "ownersAvatarZone",
-              "paidCost": false,
-              "ifOpponentAvatar": {
-                "blockAbilities": true
-              }
+              "op": "revealOwnLife",
+              "count": 1
+            },
+            {
+              "op": "summonAnyHellToOwner"
             }
           ]
         }
       ],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง Overdose≥4 ชื่อไม่ซ้ำ→ ฝ่ายตรงข้ามใช้ Magic ไม่ได้; สั่งใช้ หงาย LIFE: อัญเชิญจากนรกใดก็ได้"
+      "note": "ต่อเนื่อง Overdose≥4 ชื่อไม่ซ้ำ→ ฝ่ายตรงข้ามใช้ Magic ไม่ได้; สั่งใช้ หงาย LIFE: อัญเชิญจากนรกใดก็ได้",
+      "blockOppMagicTypesIfDistinctOwnNames": {
+        "nameIncludes": [
+          "Overdose"
+        ],
+        "min": 4,
+        "types": [
+          "React",
+          "Normal"
+        ]
+      }
     },
     {
       "code": "CC02-037",
@@ -1952,48 +1842,34 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "เขียว"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "เขียว"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีเขียวจากมือ → Avatar 1 ใบไม่ถูกทำลายจากการต่อสู้",
                   "actions": [
                     {
-                      "op": "grantImmunity",
-                      "immunity": "combatDestroy",
-                      "duration": "untilOpponentNextTurnEnd",
-                      "target": {
-                        "select": "choose",
-                        "type": "Avatar",
-                        "side": "any",
-                        "count": 1
-                      }
+                      "op": "grantShieldUntilOppEnd",
+                      "shield": "combat"
                     }
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีเขียวจากมือ → Avatar 1 ใบไม่รับผล Magic ฝ่ายตรงข้าม",
                   "actions": [
                     {
-                      "op": "grantImmunity",
-                      "immunity": "opponentMagic",
-                      "duration": "untilOpponentNextTurnEnd",
-                      "target": {
-                        "select": "choose",
-                        "type": "Avatar",
-                        "side": "any",
-                        "count": 1
-                      }
+                      "op": "grantShieldUntilOppEnd",
+                      "shield": "oppMagic"
                     }
                   ]
                 }

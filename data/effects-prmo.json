@@ -77,7 +77,8 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "cannotAttackLifeUnlessOwnConstructNameIncludes": "ค่ายบางระจัน"
     },
     {
       "code": "PRMO-037",
@@ -153,22 +154,13 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "usedAsCostFor",
-            "filter": {
-              "nameIncludes": [
-                "พระนารายณ์"
-              ]
-            }
+            "on": "paidAsCost",
+            "if": "summonNameIncludes:พระนารายณ์"
           },
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 3,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "triggerSource"
-              }
+              "op": "grantBuffSummoned",
+              "amount": 3
             }
           ]
         }
@@ -476,29 +468,20 @@
                   "อาวุธหุ่นนักรบผู้กล้า"
                 ]
               },
-              "pick": 1,
               "dest": "hand",
-              "restTo": "deckBottom"
+              "restTo": "bottom"
             }
           ]
         },
         {
-          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "magicPlayed",
-            "filter": {
-              "subtype": "Modification",
-              "nameIncludes": [
-                "อาวุธหุ่นนักรบผู้กล้า"
-              ]
-            }
+            "on": "weaponModAttached"
           },
           "oncePerTurn": true,
           "actions": [
             {
               "op": "draw",
-              "count": 1,
-              "player": "owner"
+              "count": 1
             }
           ]
         }
@@ -1502,18 +1485,6 @@
       "name": "แบ่งแยกดินแดน",
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "allowBothLandPlay"
-            }
-          ]
-        },
-        {
           "keyword": "อัตโนมัติ",
           "trigger": {
             "on": "destroyed"
@@ -1615,23 +1586,10 @@
     {
       "code": "PRMO-039",
       "name": "หมู่บ้านพอดี",
-      "abilities": [
-        {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==landZone"
-          },
-          "actions": [
-            {
-              "op": "forceExactGemPay",
-              "player": "both"
-            }
-          ]
-        }
-      ],
+      "abilities": [],
       "parseStatus": "auto",
-      "note": "Land: ทุกคนต้องทิ้ง GEM พอดี Cost"
+      "note": "Land: ทุกคนต้องทิ้ง GEM พอดี Cost",
+      "forceExactGemPay": true
     },
     {
       "code": "PRMO-080",
@@ -1976,33 +1934,30 @@
       "name": "บึงทมิฬ  People - คุณดีไมส์",
       "abilities": [
         {
-          "keyword": "อัตโนมัติ",
+          "keyword": "สั่งใช้",
           "trigger": {
-            "on": "destroyEnemyAvatarByCombat",
-            "if": "source==self"
+            "on": "battleDestroy"
           },
-          "condition": {
-            "landZone": {
-              "nameIncludes": "บึงทมิฬ"
-            }
-          },
+          "requireLandNameIncludes": "บึงทมิฬ",
           "actions": [
             {
-              "op": "activated",
-              "cost": [
+              "op": "chooseMode",
+              "optional": true,
+              "options": [
                 {
-                  "op": "discard",
-                  "from": "hand",
-                  "count": 1
-                }
-              ],
-              "then": [
-                {
-                  "op": "changeStatus",
-                  "status": "awake",
-                  "target": {
-                    "select": "self"
-                  }
+                  "label": "ทิ้งการ์ดบนมือ 1 ใบ → ใบนี้กลับมาตื่น",
+                  "cost": [
+                    {
+                      "op": "discard",
+                      "count": 1
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "op": "untap",
+                      "target": "self"
+                    }
+                  ]
                 }
               ]
             }
@@ -2130,23 +2085,7 @@
           },
           "actions": [
             {
-              "op": "destroyLand",
-              "target": {
-                "select": "choose",
-                "type": "Magic",
-                "subtype": "Land",
-                "count": 1
-              }
-            },
-            {
-              "op": "deckPick",
-              "filter": {
-                "type": "Magic",
-                "subtype": "Land"
-              },
-              "dest": "landZone",
-              "count": 1,
-              "shuffleAfter": true
+              "op": "replaceLandFromDeck"
             }
           ]
         }
@@ -2785,17 +2724,13 @@
           },
           "actions": [
             {
-              "op": "retrieveFromGrave",
+              "op": "oppHellToBottom",
               "filter": {},
-              "from": "opponentGrave",
-              "count": 1,
-              "dest": "opponentDeckBottom",
               "then": [
                 {
                   "op": "modifyPower",
                   "amount": -2,
-                  "duration": "endOfTurn",
-                  "layer": 4,
+                  "duration": "permanent",
                   "target": {
                     "select": "choose",
                     "type": "Avatar",
@@ -3248,8 +3183,35 @@
     {
       "code": "PRMO-094",
       "name": "ชาโค่ล Overdose",
-      "abilities": [],
-      "parseStatus": "partial",
+      "abilities": [
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "battleDestroy"
+          },
+          "requireVictimKeywordAny": [
+            "ธรณีสูบ",
+            "สอดแนม"
+          ],
+          "actions": [
+            {
+              "op": "modifyPower",
+              "amount": 1,
+              "duration": "permanent",
+              "target": {
+                "select": "all",
+                "type": "Avatar",
+                "side": "own",
+                "zone": "avatarZone",
+                "nameIncludes": [
+                  "Overdose"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "parseStatus": "auto",
       "overdoseIfOwnFaceUpLifeMin": 3,
       "overdoseSuppressEnemyKeywords": [
         "ธรณีสูบ",
@@ -3521,7 +3483,19 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "grantKeywordAura": [
+        {
+          "keyword": "โล่มนุษย์",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        },
+        {
+          "keyword": "สามัคคี",
+          "side": "own",
+          "textIncludes": "ค่ายบางระจัน"
+        }
+      ]
     },
     {
       "code": "PRMO-128",
@@ -4106,68 +4080,39 @@
       "name": "มอร์ฟีน Overdose",
       "abilities": [
         {
-          "keyword": "ต่อเนื่อง",
-          "trigger": {
-            "on": "static",
-            "if": "self.zone==avatarZone"
-          },
-          "condition": {
-            "own": {
-              "avatarZone": {
-                "filter": {
-                  "nameIncludes": [
-                    "Overdose"
-                  ]
-                },
-                "distinctNames": {
-                  "min": 4
-                }
-              }
-            }
-          },
-          "actions": [
-            {
-              "op": "blockMagicTypes",
-              "types": [
-                "React",
-                "Normal"
-              ],
-              "player": "opponent"
-            }
-          ]
-        },
-        {
           "keyword": "สั่งใช้",
           "trigger": {
             "on": "activated"
           },
           "oncePerTurn": true,
-          "cost": [
-            {
-              "op": "revealLife",
-              "count": 1,
-              "player": "owner"
+          "cond": {
+            "not": {
+              "ownRevealedLifeMin": 99
             }
-          ],
+          },
           "actions": [
             {
-              "op": "hellSummonAny",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "from": "anyGrave"
-              },
-              "dest": "ownersAvatarZone",
-              "paidCost": false,
-              "ifOpponentAvatar": {
-                "blockAbilities": true
-              }
+              "op": "revealOwnLife",
+              "count": 1
+            },
+            {
+              "op": "summonAnyHellToOwner"
             }
           ]
         }
       ],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง Overdose≥4 ชื่อไม่ซ้ำ→ ฝ่ายตรงข้ามใช้ Magic ไม่ได้; สั่งใช้ หงาย LIFE: อัญเชิญจากนรกใดก็ได้"
+      "note": "ต่อเนื่อง Overdose≥4 ชื่อไม่ซ้ำ→ ฝ่ายตรงข้ามใช้ Magic ไม่ได้; สั่งใช้ หงาย LIFE: อัญเชิญจากนรกใดก็ได้",
+      "blockOppMagicTypesIfDistinctOwnNames": {
+        "nameIncludes": [
+          "Overdose"
+        ],
+        "min": 4,
+        "types": [
+          "React",
+          "Normal"
+        ]
+      }
     },
     {
       "code": "PRMO-151",

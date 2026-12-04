@@ -566,20 +566,9 @@
           "oncePerTurn": true,
           "actions": [
             {
-              "op": "rollDie",
-              "results": {
-                "any": [
-                  {
-                    "op": "modifyPower",
-                    "amountFromDie": true,
-                    "duration": "endOfTurn",
-                    "layer": 4,
-                    "target": {
-                      "select": "self"
-                    }
-                  }
-                ]
-              }
+              "op": "rollDieBranch",
+              "powerSelf": true,
+              "results": {}
             }
           ]
         },
@@ -590,11 +579,8 @@
           },
           "actions": [
             {
-              "op": "returnFromGraveToDeck",
-              "target": {
-                "select": "self"
-              },
-              "shuffleAfter": true
+              "op": "returnSelfToDeck",
+              "shuffle": true
             }
           ]
         }
@@ -770,10 +756,47 @@
               }
             }
           ]
+        },
+        {
+          "keyword": "อัตโนมัติ",
+          "trigger": {
+            "on": "destroyed"
+          },
+          "actions": [
+            {
+              "op": "returnSelfToDeck",
+              "shuffle": true,
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ค่ายบางระจัน"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "op": "draw",
+              "count": 1,
+              "ifCond": {
+                "ownConstruct": {
+                  "filter": {
+                    "nameIncludes": [
+                      "ค่ายบางระจัน"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         }
       ],
       "controlImmune": true,
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "keywords": [
+        "ลูกฮึด"
+      ]
     },
     {
       "name": "จิวท่าย ขุนพลคนเหล็กแห่งง่อก๊ก",
@@ -1946,7 +1969,8 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "cannotAttackLifeUnlessOwnConstructNameIncludes": "ค่ายบางระจัน"
     },
     {
       "name": "ทาโกะซัง สูตรสวรรค์",
@@ -2378,19 +2402,19 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "surviveAttack",
-            "if": "target==self"
+            "on": "afterAttackedSurvived"
           },
           "actions": [
             {
-              "op": "destroy",
-              "target": {
-                "select": "choose",
-                "type": "Avatar",
-                "side": "opponent",
-                "zone": "avatarZone",
-                "count": 1
-              }
+              "op": "chooseDestroy",
+              "side": "enemy",
+              "zones": [
+                "avatar"
+              ],
+              "filter": {
+                "type": "Avatar"
+              },
+              "optional": false
             }
           ]
         }
@@ -2478,22 +2502,13 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "usedAsCostFor",
-            "filter": {
-              "nameIncludes": [
-                "พระนารายณ์"
-              ]
-            }
+            "on": "paidAsCost",
+            "if": "summonNameIncludes:พระนารายณ์"
           },
           "actions": [
             {
-              "op": "modifyPower",
-              "amount": 3,
-              "duration": "endOfTurn",
-              "layer": 4,
-              "target": {
-                "select": "triggerSource"
-              }
+              "op": "grantBuffSummoned",
+              "amount": 3
             }
           ]
         }
@@ -2642,11 +2657,37 @@
                 "textIncludes": "ค่ายบางระจัน",
                 "excludeSelf": true
               }
+            },
+            {
+              "op": "modifyPower",
+              "amount": 2,
+              "layer": 3,
+              "target": {
+                "select": "all",
+                "type": "Construct",
+                "side": "own",
+                "nameIncludes": [
+                  "ค่ายบางระจัน"
+                ]
+              }
+            },
+            {
+              "op": "modifyPower",
+              "amountPer": "attachedTextIncludes",
+              "textIncludes": "ค่ายบางระจัน",
+              "per": 1,
+              "layer": 3,
+              "target": {
+                "select": "all",
+                "type": "Avatar",
+                "side": "own",
+                "zone": "avatarZone"
+              }
             }
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto"
     },
     {
       "name": "นินจาไร้นาม",
@@ -3049,23 +3090,11 @@
               }
             }
           ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "leavesField"
-          },
-          "actions": [
-            {
-              "op": "revealTopLife",
-              "count": 1,
-              "player": "owner"
-            }
-          ]
         }
       ],
       "parseStatus": "auto",
-      "note": "ต่อเนื่อง: POWER +1 ต่อ Life คว่ำ; ออกจากสนาม: หงาย Life บนสุด 1"
+      "note": "ต่อเนื่อง: POWER +1 ต่อ Life คว่ำ; ออกจากสนาม: หงาย Life บนสุด 1",
+      "onLeaveFieldRevealOwnLife": 1
     },
     {
       "name": "ผู้เล่นมั่ว",
@@ -3881,7 +3910,12 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "keywords": [
+        "โล่มนุษย์"
+      ],
+      "protectReplaceForTextIncludes": "ค่ายบางระจัน",
+      "protectReplaceRequireOwnConstruct": "ค่ายบางระจัน"
     },
     {
       "name": "พี่เช 10 ล้อท่าอิฐ",
@@ -4163,41 +4197,16 @@
         {
           "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "enterCombat",
-            "if": "source==self"
+            "on": "onFight"
           },
           "actions": [
             {
               "op": "modifyPower",
               "amount": 2,
-              "duration": "endOfCombat",
-              "layer": 4,
+              "duration": "combat",
               "target": {
                 "select": "self"
               }
-            }
-          ]
-        },
-        {
-          "keyword": "อัตโนมัติ",
-          "trigger": {
-            "on": "willBeDestroyedByCombat",
-            "if": "target==self"
-          },
-          "actions": [
-            {
-              "op": "discardAttachedAll",
-              "filter": {
-                "subtype": "Modification"
-              },
-              "then": [
-                {
-                  "op": "preventDestroy",
-                  "target": {
-                    "select": "self"
-                  }
-                }
-              ]
             }
           ]
         },
@@ -4210,8 +4219,7 @@
             {
               "op": "modifyPower",
               "amount": 1,
-              "duration": "endOfTurn",
-              "layer": 4,
+              "duration": "permanent",
               "target": {
                 "select": "all",
                 "type": "Avatar",
@@ -4227,7 +4235,8 @@
         "โล่มนุษย์"
       ],
       "parseStatus": "auto",
-      "note": "ลูกฮึด โล่มนุษย์; อัตโนมัติ ต่อสู้: POWER+2; จะถูกทำลาย → ทิ้ง Modification ทั้งหมด ป้องกัน; คำสั่งเสีย: ฝ่ายเรา POWER+1"
+      "note": "ลูกฮึด โล่มนุษย์; อัตโนมัติ ต่อสู้: POWER+2; จะถูกทำลาย → ทิ้ง Modification ทั้งหมด ป้องกัน; คำสั่งเสีย: ฝ่ายเรา POWER+1",
+      "combatSurviveByModsToHell": true
     },
     {
       "name": "มิสทรอม่า",
@@ -5659,28 +5668,26 @@
             "on": "summoned",
             "if": "paidCost"
           },
-          "cost": [
-            {
-              "op": "reveal",
-              "from": "hand",
-              "filter": {
-                "type": "Avatar",
-                "color": "แดง"
-              },
-              "count": 1
-            }
-          ],
           "actions": [
             {
-              "op": "choose",
+              "op": "chooseMode",
+              "optional": true,
+              "ifCond": {
+                "ownHand": {
+                  "filter": {
+                    "type": "Avatar",
+                    "color": "แดง"
+                  }
+                }
+              },
               "options": [
                 {
+                  "label": "แสดง Avatar สีแดงจากมือ → Avatar ฝ่ายเรา 1 ใบ POWER +2",
                   "actions": [
                     {
                       "op": "modifyPower",
                       "amount": 2,
-                      "duration": "endOfTurn",
-                      "layer": 4,
+                      "duration": "permanent",
                       "target": {
                         "select": "choose",
                         "type": "Avatar",
@@ -5692,15 +5699,14 @@
                   ]
                 },
                 {
+                  "label": "แสดง Avatar สีแดงจากมือ → จั่ว 2 ใบ ทิ้ง 1 ใบ",
                   "actions": [
                     {
                       "op": "draw",
-                      "count": 2,
-                      "player": "owner"
+                      "count": 2
                     },
                     {
                       "op": "discard",
-                      "from": "hand",
                       "count": 1
                     }
                   ]
@@ -5879,29 +5885,20 @@
                   "อาวุธหุ่นนักรบผู้กล้า"
                 ]
               },
-              "pick": 1,
               "dest": "hand",
-              "restTo": "deckBottom"
+              "restTo": "bottom"
             }
           ]
         },
         {
-          "keyword": "อัตโนมัติ",
           "trigger": {
-            "on": "magicPlayed",
-            "filter": {
-              "subtype": "Modification",
-              "nameIncludes": [
-                "อาวุธหุ่นนักรบผู้กล้า"
-              ]
-            }
+            "on": "weaponModAttached"
           },
           "oncePerTurn": true,
           "actions": [
             {
               "op": "draw",
-              "count": 1,
-              "player": "owner"
+              "count": 1
             }
           ]
         }
@@ -6253,7 +6250,11 @@
           ]
         }
       ],
-      "parseStatus": "partial"
+      "parseStatus": "auto",
+      "keywords": [
+        "เตะไข่"
+      ],
+      "onEggKickDestroyOwn": true
     },
     {
       "name": "อิศวร ประทานพร",
