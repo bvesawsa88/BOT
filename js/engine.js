@@ -1979,10 +1979,11 @@
       {
         const e = fxCard(c);
         if (e && e.halvePrintedInsteadDestroy && !c._halvedPrintedOnce) {
-          const before = +c.power || 0;
-          c.power = Math.floor(before / 2);
+          // ใช้ baseOverride (ล้างเมื่อออกจากสนาม) — ห้ามแก้ c.power ที่พิมพ์บนการ์ด ไม่งั้นค่าจะติดไปถึงนรก
+          const before = c.baseOverride != null ? +c.baseOverride : (+c.power || 0);
+          c.baseOverride = Math.floor(before / 2);
           c._halvedPrintedOnce = true;
-          addLog(st, 'S', `เอฟเฟกต์ ${c.name}: POWER ตั้งต้น ${before} → ${c.power} แทนการถูกทำลาย`);
+          addLog(st, 'S', `เอฟเฟกต์ ${c.name}: POWER ตั้งต้น ${before} → ${c.baseOverride} แทนการถูกทำลาย`);
           return false;
         }
       }
@@ -6534,7 +6535,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     ['swapCP', 'lifeHitsPerm', 'lifeOnBattleKillSeq', 'pojiUpgraded'].forEach(f => { if (c) delete c[f]; });
     if (c && c._copyOrig) { Object.assign(c, c._copyOrig.fields); if (c._copyOrig.base == null) delete c.baseOverride; else c.baseOverride = c._copyOrig.base; delete c._copyOrig; }
     ['baseOverride', 'replaceDestroyUsed', 'tempSymbol', 'tempSymbolUntil', 'addedSymbols', 'mustAttackSeq', 'mustAttackFrom',
-      'noAttackTargetUntil', 'nullifyUntilOppEnd', 'secondAttackSeq', 'secondAttackUsed', 'oppChoosesTargetSeq', 'saveByMillOnceSeq', 'saveByMill', 'extraNames', 'abilityDestroyImmuneSeq', 'immuneOppMagicSeq', 'abilitiesReplaced', 'drawOppOnAttackSeq', '_battleKillTurnSeq', 'forceTargetWhileTapped', 'noActivateWhileOnField', 'combatImmuneUntilOpp'].forEach(f => { delete c[f]; });
+      'noAttackTargetUntil', 'nullifyUntilOppEnd', 'secondAttackSeq', 'secondAttackUsed', 'oppChoosesTargetSeq', 'saveByMillOnceSeq', 'saveByMill', 'extraNames', 'abilityDestroyImmuneSeq', 'immuneOppMagicSeq', 'abilitiesReplaced', 'drawOppOnAttackSeq', '_battleKillTurnSeq', 'forceTargetWhileTapped', 'noActivateWhileOnField', 'combatImmuneUntilOpp', '_halvedPrintedOnce'].forEach(f => { delete c[f]; });
   }
   /* จบเทิร์นของ ending: ล้างผลที่กำหนด "จนจบเทิร์นของ…" */
   function clearTurnFlags(st, ending) {
