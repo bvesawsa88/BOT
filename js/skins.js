@@ -347,7 +347,7 @@
       return;
     }
     if (!customAllowed) {
-      alert('☕ ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน (เลี้ยงกาแฟ)\nกรุณาติดต่อแอดมินหรือเลี้ยงกาแฟเพื่อปลดล็อกสิทธิ์');
+      alert('🔒 ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน\nกรุณาติดต่อแอดมินเพื่อปลดล็อกสิทธิ์');
       return;
     }
     if (readCustom()[slot]) setSlot(slot, 'custom');
@@ -359,7 +359,7 @@
       return;
     }
     if (!customAllowed) {
-      alert('☕ ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน (เลี้ยงกาแฟ)\nกรุณาติดต่อแอดมินหรือเลี้ยงกาแฟเพื่อปลดล็อกสิทธิ์');
+      alert('🔒 ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน\nกรุณาติดต่อแอดมินเพื่อปลดล็อกสิทธิ์');
       return;
     }
     fileSlot = slot;
@@ -392,7 +392,7 @@
     ).join('');
     const customSrc = thumbFor('cardBack', 'custom');
     const customOn = packMatch(sel) === 'custom' ? ' on' : '';
-    const customHint = !loggedIn ? 'ล็อกอินก่อน' : (!customAllowed ? '🔒 ปลดล็อกด้วยการเลี้ยงกาแฟ' : (hasAnyCustom() ? 'แตะเพื่อแก้รูป' : 'แตะเพื่อนำเข้า'));
+    const customHint = !loggedIn ? 'ล็อกอินก่อน' : (!customAllowed ? '🔒 ติดต่อแอดมินเพื่อปลดล็อก' : (hasAnyCustom() ? 'แตะเพื่อแก้รูป' : 'แตะเพื่อนำเข้า'));
     const customMatSrc = thumbFor('playmat', 'custom');
     const matBtns = playmatChoices().map(p =>
       `<button type="button" class="skin-pack-btn skin-pack-mat${sel.playmat === p.id ? ' on' : ''}" data-skin-slot="playmat" data-skin-id="${p.id}">

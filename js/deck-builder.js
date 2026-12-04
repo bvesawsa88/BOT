@@ -712,8 +712,8 @@
         if (typeof window.openAuth === 'function') window.openAuth('login');
         return;
       }
-      msg(`⚠️ บันทึกครบโควตา ${max} เด็คแล้ว (เลี้ยงกาแฟเพื่อปลดล็อก 40 เด็ค)`);
-      toastMsg(`⚠️ จำกัด ${max} เด็ค — เลี้ยงกาแฟเพื่อปลดล็อก 40 เด็ค`);
+      msg(`⚠️ บันทึกครบโควตา ${max} เด็คแล้ว (ติดต่อแอดมินเพื่อปลดล็อก 40 เด็ค)`);
+      toastMsg(`⚠️ จำกัด ${max} เด็ค — ติดต่อแอดมินเพื่อปลดล็อก 40 เด็ค`);
       return;
     }
     sv[name] = { main: DB.deck.main, life: DB.deck.life };
@@ -1034,7 +1034,7 @@
     if (!(CardDB.isLoggedIn && CardDB.isLoggedIn())) {
       html += `<div class="dk-empty-mini">ยังไม่ล็อกอิน (เก็บได้สูงสุด ${maxDecks} เด็คบนเครื่องนี้) — <button type="button" class="btn-dark mini" style="display:inline-block;padding:2px 8px;font-size:11.5px;margin-left:4px" onclick="if(window.openAuth)window.openAuth('login')">เข้าสู่ระบบ</button> เพื่อจัดเด็คเพิ่มและซิงค์ข้ามเครื่อง</div>`;
     } else if (!isSupp && savedNames.length >= maxDecks) {
-      html += `<div class="dk-empty-mini" style="color:#d49d2b">☕ เลี้ยงกาแฟเพื่อปลดล็อก 40 เด็ค และคัสตอมสนาม/การ์ด</div>`;
+      html += `<div class="dk-empty-mini" style="color:#d49d2b">🔓 ติดต่อแอดมินเพื่อปลดล็อก 40 เด็ค และคัสตอมสนาม/การ์ด</div>`;
     }
     if (!savedNames.length) html += `<div class="dk-empty-mini">ยังไม่มีเด็คที่บันทึก — กด «จัดเด็คใหม่» มุมบนขวา</div>`;
     else html += savedNames.map(n => itemBtn('saved', n, n, saved[n])).join('');

@@ -50,17 +50,14 @@ html body .menu-btns .btn-primary.big,html body .menu-btns .btn-dark.big,html bo
 }
 html body .btn-primary,html body .screen .btn-primary,html body .menu-btns .btn-primary.big{background:var(--pp-red);color:#fff}
 html body .btn-gold{background:var(--px-gold);color:var(--pp-ink)}
-html body .btn-donate,html body .screen .btn-donate,html body .menu-btns .btn-donate{background:#f3dcb4;color:#5a3000}
 html body .btn-primary:hover,html body .screen .btn-primary:hover{background:var(--pp-red-d);color:#fff;filter:none!important}
 html body .btn-dark:hover,html body .btn-ghost:hover,html body .btn-mini:hover,
 html body .screen .btn-ghost:hover,html body .screen .btn-dark:hover,html body .screen .btn-mini:hover,
 html body .screen .btn-ghost:focus-visible,html body .screen .btn-dark:focus-visible{background:#fff;color:var(--pp-ink);filter:none!important}
-html body .screen .btn-donate:hover{background:#f7e5c4}
 html body .btn-primary:active,html body .btn-dark:active,html body .btn-ghost:active,html body .btn-mini:active,html body .btn-gold:active,html body .btn-donate:active,
 html body .screen .btn-ghost:active,html body .screen .btn-primary:active,html body .screen .btn-dark:active,html body .screen .btn-mini:active,
 html body .menu-btns button.big:not(:disabled):active,html body .btn-campaign:active{transform:translate(2px,2px)!important;box-shadow:0 0 0 var(--pp-ink)!important}
-html body .menu-btns button.big:hover::before,html body .menu-btns button.big:focus-visible::before,
-html body .menu-btns .btn-donate:hover::before{content:none}
+html body .menu-btns button.big:hover::before,html body .menu-btns button.big:focus-visible::before{content:none}
 html body .screen .btn-primary.big.start-btn,html body .start-btn,html body #btnBotStart,html body #btnSoloStart,html body #btnRealStart{background:var(--pp-red)!important;color:#fff!important;border:2px solid var(--pp-ink)!important}
 html body #btnBotStart:hover,html body #btnSoloStart:hover,html body #btnRealStart:hover{background:var(--pp-red-d)!important}
 html body .btn-campaign{background:var(--px-gold)!important;color:var(--pp-ink);border:2.5px solid var(--pp-ink)!important}
@@ -103,10 +100,7 @@ html body .btn-ready-on{background:var(--pp-green)!important;color:#fff!importan
 html body .tut-title::before{content:none}
 html body .tut-body,html body .tut-body *{color:var(--pp-text)}
 html body .tut-body b{color:var(--pp-red)}
-html body #tut,html body #donateModal{background:rgba(43,36,32,.45)!important}
-html body .donate-qr-wrap,html body .donate-qr-ph{border-radius:12px!important}
-html body .donate-amt,html body .donate-tmn{border-radius:999px!important;border-width:2px!important}
-html body .donate-amt.on{background:var(--pp-red)!important;color:#fff!important;border-color:var(--pp-ink)!important}
+html body #tut{background:rgba(43,36,32,.45)!important}
 
 /* ── ปุ่มลอยมุมจอ ── */
 html body .home-btn{border-radius:999px!important;border:2px solid var(--pp-ink);background:var(--pp-sheet);color:var(--pp-ink);box-shadow:2px 2px 0 var(--pp-ink)!important}

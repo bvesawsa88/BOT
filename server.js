@@ -34,6 +34,8 @@ const MIME = {
   '.svg':  'image/svg+xml',
   '.woff2':'font/woff2',
   '.woff': 'font/woff',
+  '.txt':  'text/plain; charset=utf-8',
+  '.xml':  'application/xml; charset=utf-8',
 };
 
 function lanIPs() {
@@ -72,6 +74,30 @@ function json(res, code, obj) {
   });
   res.end(body);
 }
+
+/* จำกัดความถี่แบบหน้าต่างเวลา (in-memory) — กันเดารหัส / สแปม webhook */
+const rateBuckets = new Map();
+function clientIp(req) {
+  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return xf || (req.socket && req.socket.remoteAddress) || '?';
+}
+function rateHit(key, max, windowMs) {
+  const now = Date.now();
+  let b = rateBuckets.get(key);
+  if (!b || now - b.start >= windowMs) { b = { start: now, n: 0 }; rateBuckets.set(key, b); }
+  b.n += 1;
+  return b.n > max;
+}
+function rateCount(key, windowMs) {
+  const b = rateBuckets.get(key);
+  if (!b || Date.now() - b.start >= windowMs) return 0;
+  return b.n;
+}
+function rateReset(key) { rateBuckets.delete(key); }
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, b] of rateBuckets) if (now - b.start > 3600000) rateBuckets.delete(k);
+}, 600000).unref();
 
 function clip(s, n) {
   const t = String(s == null ? '' : s);
@@ -179,6 +205,10 @@ async function handleFeedback(req, res) {
   if (!FEEDBACK_WEBHOOK || !isDiscordWebhook(FEEDBACK_WEBHOOK)) {
     console.warn('[feedback] ตั้ง DISCORD_FEEDBACK_WEBHOOK บน Render (Discord webhook URL)');
     json(res, 503, { ok: false, m: 'webhook not configured' });
+    return;
+  }
+  if (rateHit('fb:' + clientIp(req), 5, 60000)) {
+    json(res, 429, { ok: false, m: 'ส่งถี่เกินไป — รอสักครู่แล้วลองใหม่' });
     return;
   }
   try {
@@ -421,7 +451,9 @@ function issueSession(user, res) {
   user.tokenExp = tokenExp;
 
   if (res && typeof res.setHeader === 'function') {
-    res.setHeader('Set-Cookie', `bot_auth_token=${token}; Path=/; SameSite=Lax; Max-Age=${Math.floor(TOKEN_TTL_MS / 1000)}`);
+    const req0 = res.req;
+    const https0 = !!(req0 && (req0.socket && req0.socket.encrypted || String(req0.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https'));
+    res.setHeader('Set-Cookie', `bot_auth_token=${token}; Path=/; SameSite=Lax; Max-Age=${Math.floor(TOKEN_TTL_MS / 1000)}${https0 ? '; Secure' : ''}`);
   }
 
   return {
@@ -433,6 +465,17 @@ function issueSession(user, res) {
     maxDecks: userMaxDecks(user),
     customSkinsAllowed: canUseCustomSkins(user)
   };
+}
+
+/* origin ที่ยอมให้รับ token จากป๊อปอัป OAuth — เว็บนี้เอง + Firebase Hosting ของโปรเจกต์ + OAUTH_ALLOWED_ORIGINS */
+function oauthOpenerOrigins(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const out = new Set([proto + '://' + (req.headers.host || 'localhost:' + PORT)]);
+  const pid = cloud.projectId || 'bot-by-wsm-3f447';
+  out.add('https://' + pid + '.web.app');
+  out.add('https://' + pid + '.firebaseapp.com');
+  String(process.env.OAUTH_ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean).forEach(o => out.add(o));
+  return [...out];
 }
 
 async function handleAuth(req, res, urlPath) {
@@ -544,11 +587,14 @@ async function handleAuth(req, res, urlPath) {
         return issueSession(users[baseKey], res);
       });
 
+      const okOrigins = oauthOpenerOrigins(req);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(`<!DOCTYPE html><html><body><script>
         try { localStorage.setItem('bot_auth_token', ${JSON.stringify(session.token)}); } catch(e){}
         if (window.opener) {
-          window.opener.postMessage({ type: 'oauth_success', session: ${JSON.stringify(session)} }, '*');
+          ${JSON.stringify(okOrigins)}.forEach(function (o) {
+            try { window.opener.postMessage({ type: 'oauth_success', session: ${JSON.stringify(session).replace(/</g, '\\u003c')} }, o); } catch (e) { }
+          });
           window.close();
         } else {
           window.location.href = '/';
@@ -672,6 +718,15 @@ async function handleAuth(req, res, urlPath) {
     }
     const key = username.toLowerCase();
     const isReg = route === '/auth/register';
+    const ip = clientIp(req);
+    const FAIL_WIN = 15 * 60000;
+    if (isReg) {
+      if (rateHit('reg:' + ip, 10, 3600000)) { json(res, 429, { ok: false, error: 'สมัครถี่เกินไป — ลองใหม่ภายหลัง' }); return; }
+    } else if (rateCount('lf:' + ip + ':' + key, FAIL_WIN) >= 8 || rateCount('lfu:' + key, FAIL_WIN) >= 40 || rateCount('lfi:' + ip, FAIL_WIN) >= 30) {
+      json(res, 429, { ok: false, error: 'ใส่รหัสผิดหลายครั้ง — รอ 15 นาทีแล้วลองใหม่' });
+      return;
+    }
+    const noteFail = () => { rateHit('lf:' + ip + ':' + key, Infinity, FAIL_WIN); rateHit('lfu:' + key, Infinity, FAIL_WIN); rateHit('lfi:' + ip, Infinity, FAIL_WIN); };
     try {
       const out = await mutateUsers(async (users) => {
         if (isReg) {
@@ -691,13 +746,14 @@ async function handleAuth(req, res, urlPath) {
           return { status: 200, body: issueSession(users[key], res) };
         }
         const u = users[key];
-        if (!u || !u.salt || !u.hash) return { status: 401, body: { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' } };
+        if (!u || !u.salt || !u.hash) { noteFail(); return { status: 401, body: { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' } }; }
         const hash = await scryptHash(password, u.salt);
         let ok = false;
         try {
           ok = crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(String(u.hash), 'hex'));
         } catch (e) { ok = false; }
-        if (!ok) return { status: 401, body: { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' } };
+        if (!ok) { noteFail(); return { status: 401, body: { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' } }; }
+        rateReset('lf:' + ip + ':' + key);
         u.username = u.username || username;
         return { status: 200, body: issueSession(u, res) };
       });
@@ -746,7 +802,7 @@ async function handleAuth(req, res, urlPath) {
       if (reqDeckCount > maxLimit) {
         json(res, 403, {
           ok: false,
-          error: `จำกัดบันทึกได้สูงสุด ${maxLimit} เด็ค (ติดต่อแอดมินหรือเลี้ยงกาแฟเพื่อปลดล็อก ${SUPPORTER_MAX_DECKS} เด็ค)`
+          error: `จำกัดบันทึกได้สูงสุด ${maxLimit} เด็ค (ติดต่อแอดมินเพื่อปลดล็อก ${SUPPORTER_MAX_DECKS} เด็ค)`
         });
         return;
       }
@@ -1027,7 +1083,7 @@ async function handleAuthSkins(req, res, route) {
       try { body = JSON.parse(await readBody(req, 8192) || '{}'); }
       catch (e) { json(res, 400, { ok: false, error: 'invalid json' }); return; }
       if (!allowedCustom && body.sel && Object.values(body.sel).includes('custom')) {
-        json(res, 403, { ok: false, error: 'ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน (เลี้ยงกาแฟ) — ติดต่อแอดมินเพื่อปลดล็อก' });
+        json(res, 403, { ok: false, error: 'ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน — ติดต่อแอดมินเพื่อปลดล็อก' });
         return;
       }
       try {
@@ -1051,7 +1107,7 @@ async function handleAuthSkins(req, res, route) {
 
   if (req.method !== 'POST') { json(res, 405, { ok: false, error: 'method not allowed' }); return; }
   if (!allowedCustom) {
-    json(res, 403, { ok: false, error: 'ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน (เลี้ยงกาแฟ) — ติดต่อแอดมินเพื่อปลดล็อก' });
+    json(res, 403, { ok: false, error: 'ฟังก์ชันคัสตอมสนามและการ์ดเปิดให้เฉพาะผู้สนับสนุน — ติดต่อแอดมินเพื่อปลดล็อก' });
     return;
   }
   let body;
@@ -1106,11 +1162,13 @@ async function writeAdminPassword(user, password) {
   user.passRev = ADMIN_PASS_REV;
   delete user.token;
   delete user.tokenExp;
+  user.tokens = [];
 }
 
 async function ensureAdmin() {
   const fromEnv = String(process.env.BOT_ADMIN_PASSWORD || '').trim();
-  const password = fromEnv || DEFAULT_ADMIN_PASSWORD;
+  /* ไม่ตั้ง BOT_ADMIN_PASSWORD → สุ่มรหัสใหม่ (พิมพ์ใน console ครั้งเดียว) แทน 123456 ที่ใครก็เดาได้ */
+  const password = fromEnv || crypto.randomBytes(9).toString('base64').replace(/[^A-Za-z0-9]/g, 'x');
   if (password.length < 6) return { created: false, error: 'BOT_ADMIN_PASSWORD สั้นเกินไป' };
   const users = loadUsers();
   let admin = Object.values(users).find(isAdminUser) || users.admin || null;
@@ -1120,7 +1178,9 @@ async function ensureAdmin() {
     const stale = !admin.passRev || admin.passRev < ADMIN_PASS_REV;
     if (!force && !stale) {
       saveUsers(users);
-      return { created: false };
+      let weak = false;
+      try { weak = (await scryptHash(DEFAULT_ADMIN_PASSWORD, admin.salt)) === admin.hash; } catch (e) { }
+      return { created: false, weak };
     }
     await writeAdminPassword(admin, password);
     saveUsers(users);
@@ -1213,6 +1273,7 @@ async function handleAdminApi(req, res, urlPath) {
     let body;
     try { body = JSON.parse(await readBody(req, 4096) || '{}'); }
     catch (e) { json(res, 400, { ok: false, error: 'invalid json' }); return; }
+    if (rateCount('apw:' + admin.key, 15 * 60000) >= 8) { json(res, 429, { ok: false, error: 'ลองผิดหลายครั้ง — รอ 15 นาที' }); return; }
     const cur = String(body.password || '');
     const next = String(body.next || '');
     if (next.length < 6 || next.length > 64) { json(res, 400, { ok: false, error: 'รหัสใหม่ต้องอย่างน้อย 6 ตัว' }); return; }
@@ -1224,7 +1285,7 @@ async function handleAdminApi(req, res, urlPath) {
         let ok = false;
         try { ok = crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(String(hit.user.hash), 'hex')); }
         catch (e) { ok = false; }
-        if (!ok) return { status: 401, body: { ok: false, error: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' } };
+        if (!ok) { rateHit('apw:' + admin.key, Infinity, 15 * 60000); return { status: 401, body: { ok: false, error: 'รหัสผ่านปัจจุบันไม่ถูกต้อง' } }; }
         await writeAdminPassword(hit.user, next);
         return { status: 200, body: issueSession(hit.user) };
       });
@@ -1294,6 +1355,7 @@ async function handleAdminApi(req, res, urlPath) {
             u.hash = hash;
             delete u.token;
             delete u.tokenExp;
+            u.tokens = [];
           }
 
           return {
@@ -1656,6 +1718,8 @@ const server = http.createServer((req, res) => {
   }
 
   // 🛡️ ป้องกันการเข้าถึงไฟล์และโฟลเดอร์ลับโดยตรง (tools, .git, server.js, users.json, etc.)
+  // ถอด %xx ก่อนตรวจ — กัน /data/%75sers.json หลุดรายการห้าม
+  try { urlPath = decodeURIComponent(urlPath); } catch (e) { res.writeHead(400); res.end('Bad Request'); return; }
   const cleanPath = urlPath.replace(/\\/g, '/');
   const forbiddenPatterns = [
     /^\/tools(\/|$)/i,
@@ -1674,6 +1738,9 @@ const server = http.createServer((req, res) => {
     /^\/(node_modules|src)(\/|$)/i,
     /^\/apphosting\.ya?ml$/i,
     /^\/firestore\.(rules|indexes\.json)$/i,
+    /^\/(e2e|scratch|test-results|playwright-report)(\/|$)/i,
+    /^\/playwright\.config\.js$/i,
+    /\.md$/i,
     /\.tmp$/i
   ];
   if (forbiddenPatterns.some(pat => pat.test(cleanPath))) {
@@ -1732,7 +1799,7 @@ const server = http.createServer((req, res) => {
   if (urlPath === '/') urlPath = '/index.html';
 
   const filePath = path.join(ROOT, urlPath);
-  if (!filePath.startsWith(ROOT)) {
+  if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403); res.end('Forbidden'); return;
   }
 
@@ -1843,6 +1910,11 @@ function attachWs(socket) {
         off = 10;
       }
       const maskLen = masked ? 4 : 0;
+      if (len > MAX_WS_MESSAGE || (b1 & 0x7f) === 127 && buf.readUInt32BE(2) !== 0) {
+        try { socket.destroy(); } catch (e) { }
+        emitClose();
+        return;
+      }
       if (buf.length < off + maskLen + len) return;
       let payload = buf.slice(off + maskLen, off + maskLen + len);
       if (masked) {
@@ -2227,6 +2299,9 @@ cloud.init().then(() => server.listen(PORT, '0.0.0.0', () => {
       console.log(`   บัญชีแอดมิน: admin / ${info.password}  (เปลี่ยนได้ที่ /admin)`);
     } else if (info && (info.created || info.reset)) {
       console.log(`   บัญชีแอดมิน: admin (รหัสจาก BOT_ADMIN_PASSWORD)`);
+    }
+    if (info && info.weak) {
+      console.warn(`   ⚠️  แอดมินยังใช้รหัสเริ่มต้น 123456 — เปลี่ยนที่ /admin หรือตั้ง BOT_ADMIN_PASSWORD ทันที`);
     }
     console.log(`   Press Ctrl+C to stop.\n`);
   }).catch((err) => {
