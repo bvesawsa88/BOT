@@ -798,6 +798,14 @@
             if (mine.length > enemies.length + 1) score += 12;
             if (myL.critical) score -= 55;
             if (egg && (lethal || forceLife || racing)) score -= 80;
+            // แลกตัวต่อตัวกับบล็อกเกอร์ใบสุดท้าย แล้วตัวที่เหลือได้ตี LIFE ต่อ
+            if (life && allowLife && !egg) {
+              const busy = new Set();
+              assigned.forEach((k2, e2) => { if (e2 !== e) busy.add(k2); });
+              const covered = enemies.every(x => x === e || (assigned.has(x) && assigned.get(x) !== atk));
+              const spare = atkMine.filter(x => x !== atk && !busy.has(x) && eff(x) > 0).length;
+              if (covered && spare > 0) score += lethal && spare >= 1 ? 240 : 45;
+            }
             if (score > 15) plans.push({ atk, def: e, score });
           } else if (isHard() && ap + 1 >= dp && mine.length >= 3 && enemies.length >= 2 && th > myTh + 20) {
             plans.push({ atk, def: e, score: 18 + th - myTh });
