@@ -4859,9 +4859,9 @@
         else pool = (p.ids || []).filter(k => (st.zones[p.chooser + '.deck'] || []).includes(k));
       }
       else if (p.from === 'deckAll') pool = (st.zones[p.chooser + '.deck'] || []).slice();
-      else if (p.from === 'hell') pool = (st.zones[p.chooser + '.hell'] || []).filter(x => x !== p.src && !(st.inst[x] && st.inst[x].hellLocked));
+      else if (p.from === 'hell') pool = (st.zones[p.chooser + '.hell'] || []).filter(x => (p.includeSelf || x !== p.src) && !(st.inst[x] && st.inst[x].hellLocked));
       else if (p.from === 'anyHell')
-        pool = (st.zones['A.hell'] || []).concat(st.zones['B.hell'] || []).filter(x => x !== p.src && !(st.inst[x] && st.inst[x].hellLocked));
+        pool = (st.zones['A.hell'] || []).concat(st.zones['B.hell'] || []).filter(x => (p.includeSelf || x !== p.src) && !(st.inst[x] && st.inst[x].hellLocked));
       else if (p.from === 'deckOrHell') {
         pool = (st.zones[p.chooser + '.deck'] || []).slice()
           .concat((st.zones[p.chooser + '.hell'] || []).filter(x => x !== p.src));
@@ -11760,7 +11760,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           optional: ac.optional != null ? !!ac.optional : true, paidCost: !!ac.paidCost,
           summonTapped: !!ac.summonTapped, summonUntappedIfLandNameIncludes: ac.summonUntappedIfLandNameIncludes || null,
           scheduleDestroyAfterOppTurn: !!ac.scheduleDestroyAfterOppTurn, multiMax: ac.multiMax || null, multiMin: ac.multiMin || null, multiGot: 0,
-          distinctNames: !!ac.distinctNames, pickedNames: [],
+          distinctNames: !!ac.distinctNames, pickedNames: [], includeSelf: !!ac.includeSelf,
           showAllHell: !!ac.showAll, grantSummoned: ac.grantSummoned || null, then: ac.then || null, thenAfterExile: !!ac.thenAfterExile,
           shuffleAfter: !!ac.shuffleAfter, onceTag: ctx.onceTag || null, countsAsMagic: !!ac.countsAsMagic,
           lockSummonAndAbility: !!ac.lockSummonAndAbility,

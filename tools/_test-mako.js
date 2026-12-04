@@ -168,4 +168,33 @@ function zone(st, k) { return BoT.zoneOf(st, k); }
   ok(BoT.cardSymbols(st, tree).includes('เทพ'), 'tree on avatar zone now has symbol god from asgard');
 }
 
+/* 6. อัญเชิญ จุติ มาโกะ แล้วโดนอุบัติเหตุทำลาย — จุติยังทำงาน และเลือกมาโกะ (ชื่อมี มะม่วง) จากนรกได้ด้วย */
+{
+  const st = emptyState();
+  for (let i = 0; i < 5; i++) { put(st, 'A.deck', 'SD01-001'); put(st, 'B.deck', 'SD01-001'); }
+  const payIds = [];
+  for (let i = 0; i < 10; i++) payIds.push(put(st, 'A.hand', 'BT10-040'));
+  const mako = put(st, 'A.hand', 'BT10-039');
+  const tree = put(st, 'A.hell', 'BT02-036');
+  const acc = put(st, 'B.hand', 'SD01-017'); // อุบัติเหตุ!!!
+
+  const fx = apply(st, { type: 'summon', k: mako, to: 'A.avatar', payIds, by: 'A' });
+  if (fx.deny) fail('summon mako deny: ' + fx.deny);
+  let p = st.prompts[0];
+  ok(p && p.kind === 'react' && (p.options || []).includes(acc), 'accident window opened');
+  apply(st, { type: 'chooseTarget', k: acc, by: 'B' });
+  let n = 0;
+  while (st.prompts[0] && st.prompts[0].kind === 'react' && n++ < 6) apply(st, { type: 'reactNo', by: st.prompts[0].chooser });
+  ok(zone(st, mako) === 'A.hell', 'mako destroyed to hell: ' + zone(st, mako));
+  p = st.prompts[0];
+  ok(p && p.from === 'hell' && p.dest === 'magic', 'juti hell pick still runs');
+  const cands = BoT.promptCandidates(st, p);
+  ok(cands.includes(mako), 'mako itself is pickable from hell');
+  ok(cands.includes(tree), 'other mango in hell pickable');
+  apply(st, { type: 'chooseTarget', k: mako, by: 'A' });
+  ok(zone(st, mako) === 'A.magic', 'mako put onto magic zone');
+  apply(st, { type: 'chooseTarget', k: tree, by: 'A' });
+  ok(zone(st, tree) === 'A.magic', 'tree put onto magic zone');
+}
+
 console.log('ALL MAKO TESTS PASSED');

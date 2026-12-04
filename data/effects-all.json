@@ -18696,7 +18696,8 @@
               "dest": "magic",
               "distinctNames": true,
               "multiMax": 99,
-              "optional": true
+              "optional": true,
+              "includeSelf": true
             }
           ]
         },
@@ -40860,7 +40861,8 @@
               "dest": "magic",
               "distinctNames": true,
               "multiMax": 99,
-              "optional": true
+              "optional": true,
+              "includeSelf": true
             }
           ]
         },
