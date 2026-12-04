@@ -77,7 +77,30 @@
       if (l2.has(c.name)) lim = Math.min(lim, 2);
       return lim;
     }
-    return { isOnly, limitOf, banned, chooseOne: ban.chooseOne || [] };
+    const special = ban.special || [];
+    const specialTrigger = new Set(special.map(r => r.if));
+    return { isOnly, limitOf, banned, chooseOne: ban.chooseOne || [], special, specialTrigger };
+  }
+
+  /* การ์ดบาป "เงื่อนไขพิเศษ": ถ้าเด็คมีการ์ด r.if → การ์ดในขอบเขต (Avatar / ทั้ง Main) ต้องผ่านเงื่อนไข
+     cards = รายการการ์ดใน Main Deck (ซ้ำได้) · คืน [{ rule, bad: [ชื่อที่ไม่ผ่าน] }] */
+  function specialViolations(special, cards) {
+    const out = [];
+    (special || []).forEach(r => {
+      if (!cards.some(c => c && c.name === r.if)) return;
+      const bad = new Set();
+      cards.forEach(c => {
+        if (!c || c.name === r.if) return;
+        if (r.scope === 'Avatar' ? c.type !== 'Avatar' : (c.type === 'Life' || !String(c.symbol || '').trim())) return;
+        const text = String(c.effect || '');
+        let ok = false;
+        if (r.nameOrText && (c.name.includes(r.nameOrText) || text.includes(r.nameOrText))) ok = true;
+        if (r.symbol && (symbolsOf(c).includes(r.symbol) || (r.symbolInText && text.includes('{symbol ' + r.symbol + '}')))) ok = true;
+        if (!ok) bad.add(c.name);
+      });
+      if (bad.size) out.push({ rule: r, bad: [...bad] });
+    });
+    return out;
   }
 
   /* การ์ดตัวแทนต่อรหัส (พิมพ์หลัก) */
@@ -132,7 +155,8 @@
       if (!(code in fxMap)) fxMap[code] = effectOf(code, name) || null;
       return fxMap[code];
     };
-    const pool = uniqueByCode(allCards).filter(c => playable(c, cachedFx) && rules.limitOf(c) > 0);
+    const pool = uniqueByCode(allCards).filter(c => playable(c, cachedFx) && rules.limitOf(c) > 0
+      && !(rules.specialTrigger && rules.specialTrigger.has(c.name)));
     const byCode = {}, score = {};
     pool.forEach(c => { byCode[c.code] = c; score[c.code] = cardScore(c, cachedFx); });
     poolCache = { cards: allCards, effectOf, rules, pool, byCode, score };
@@ -335,6 +359,8 @@
     });
     if (onlyN.size !== 1) errs.push('only#1 names=' + onlyN.size);
     rules.chooseOne.forEach(pair => { if (pair.filter(p => nameN[p]).length > 1) errs.push('chooseOne ' + pair.join('/')); });
+    const mainCards = Object.keys(deck.main || {}).map(k => by[k]).filter(Boolean);
+    specialViolations(rules.special, mainCards).forEach(v => errs.push('special ' + v.rule.if + ': ' + v.bad.slice(0, 3).join(', ')));
     return errs;
   }
 
@@ -513,7 +539,7 @@
   }
 
   return {
-    makeRng, hashStr, makeRules, preparePool, uniqueByCode, playable, generateDeck, validateDeck,
+    makeRng, hashStr, makeRules, specialViolations, preparePool, uniqueByCode, playable, generateDeck, validateDeck,
     stageInfo, chapterInfo, deckProfile, pickPublicDeck, starsFor, xpNeed, defaultProgress, normalize, applyResult,
     COLORS, COLOR_META, STYLES, LEVEL_META, KIND_META,
   };

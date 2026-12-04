@@ -460,6 +460,12 @@
         || Object.keys(DB.deck.life).some(k => nameOf(k) === nm));
       if (have.length > 1) checks.push([false, `เลือกใส่ได้อย่างเดียว: ${pair.join(' หรือ ')}`]);
     });
+    // การ์ดบาป "เงื่อนไขพิเศษ" (เช่น ใส่ ปิ๊ก → Avatar ทุกใบต้องเป็น อีสานสลิงเกอร์)
+    if (window.Campaign && window.Campaign.specialViolations) {
+      const mainCards = Object.keys(DB.deck.main).map(cardOf).filter(Boolean);
+      window.Campaign.specialViolations(DB.db.ban.special, mainCards).forEach(v => checks.push([false,
+        `${v.rule.label} — ไม่ผ่าน ${v.bad.length} ชื่อ: ${v.bad.slice(0, 3).join(' · ')}${v.bad.length > 3 ? ' …' : ''}`]));
+    }
     const checkHtml = ([ok, label, warn]) =>
       `<div class="db-check ${ok ? 'ok' : warn ? 'warn' : 'bad'}">${ok ? '✓' : warn ? '!' : '✗'} ${esc(label)}</div>`;
     byId('dbChecks').innerHTML = checks.map(checkHtml).join('');

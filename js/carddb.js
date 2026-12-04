@@ -69,7 +69,8 @@
           onlyNames, onlyCodes, customLimitByName,
           ban: {
             banned: ban.banned || [], limit1: ban.limit1 || [],
-            limit2: ban.limit2 || [], chooseOne: ban.chooseOne || []
+            limit2: ban.limit2 || [], chooseOne: ban.chooseOne || [],
+            special: ban.special || []
           }
         };
         return cache;
