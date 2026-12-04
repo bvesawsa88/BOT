@@ -135,4 +135,30 @@ function summonWarden(st, seed) {
   ok(BoT.zoneOf(st, mako) === 'A.magic', 'Only from hell after tree');
 }
 
+/* เทคจุติ: โดนอุบัติเหตุทำลาย → คำสั่งเสียย้ายไป Magic Zone → จุติยังทำงาน (ค้นเด็คได้) */
+{
+  const st = emptyState();
+  const tree = put(st, 'A.deck', 'BT02-036');
+  put(st, 'A.deck', 'BT11-046');
+  const acc = put(st, 'B.hand', 'SD01-017'); // อุบัติเหตุ!!!
+  const warden = put(st, 'A.hand', 'BT10-040');
+  const g1 = put(st, 'A.hand', 'SD01-006');
+  const g2 = put(st, 'A.hand', 'SD01-006');
+  let fx = BoT.applyAction(st, { type: 'summon', k: warden, to: 'A.avatar', payIds: [g1, g2], by: 'A', seed: 41 });
+  if (fx.deny) fail('summon deny: ' + fx.deny);
+  const r = st.prompts[0];
+  ok(r && r.kind === 'react' && (r.options || []).includes(acc), 'accident window opened');
+  fx = BoT.applyAction(st, { type: 'chooseTarget', k: acc, by: 'B', seed: 42 });
+  if (fx.deny) fail('accident deny: ' + fx.deny);
+  drainReact(st, 43);
+  ok(BoT.zoneOf(st, warden) === 'A.magic', 'warden destroyed → last words to magic: ' + BoT.zoneOf(st, warden));
+  const p = pickPrompt(st);
+  ok(p && p.from === 'deckAll' && p.dest === 'magic', 'juti still searches deck after accident');
+  fx = BoT.applyAction(st, { type: 'chooseTarget', k: tree, by: 'A', seed: 44 });
+  if (fx.deny) fail('pick tree deny: ' + fx.deny);
+  ok(BoT.zoneOf(st, tree) === 'A.magic', 'tree on magic via juti after accident');
+  const p2 = pickPrompt(st);
+  ok(p2 && p2.from === 'deckOrHell', 'tree follow-up search still opens');
+}
+
 console.log('all ok');

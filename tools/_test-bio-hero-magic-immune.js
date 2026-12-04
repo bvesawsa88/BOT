@@ -131,6 +131,46 @@ function toBTurn(st) {
   ok(BoT.zoneOf(st, av) !== 'A.deck', 'ลุ้นเยี่ยวเหนียว does not send protected Avatar to deck (now ' + BoT.zoneOf(st, av) + ')');
 }
 
+// เชาว์ปัญญาลิง (Magic React ของฝ่ายตรงข้าม): ใช้กับ Avatar ที่ไม่รับผลไม่ได้ — ความสามารถตอนอัญเชิญยังทำงาน
+{
+  const greenWithSummonAb = cards.filter(c => c.type === 'Avatar' && c.color === 'เขียว' && +c.cost >= 1 && +c.cost <= 4);
+  let tested = 0;
+  for (const g of greenWithSummonAb) {
+    const run = withHero => {
+      const st = emptyState();
+      for (let i = 0; i < 10; i++) {
+        put(st, 'A.deck', 'SD01-003'); put(st, 'B.deck', 'SD01-003');
+        put(st, 'A.life', 'SD01-011', { faceUp: false }); put(st, 'B.life', 'SD01-011', { faceUp: false });
+      }
+      const pay = put(st, 'A.hand', withHero ? 'BT05-042' : cards.find(c => c.type === 'Avatar' && c.gemColor === 'เขียว' && c.gem >= 4 && !/วีรชนชีวภาพ/.test(c.name)));
+      const av = put(st, 'A.hand', g);
+      const monkey = put(st, 'B.hand', 'BT04-050');
+      const fx = BoT.applyAction(st, { type: 'summon', k: av, to: 'A.avatar', payIds: [pay], by: 'A', seed: 1 });
+      if (fx && fx.deny) return null;
+      let offered = false, n = 0;
+      while ((st.prompts || []).length && n++ < 12) {
+        const pr = st.prompts[0];
+        if (pr.kind === 'react' && pr.chooser === 'B' && (pr.options || []).includes(monkey)) { offered = true; break; }
+        if (pr.kind === 'react') { BoT.applyAction(st, { type: 'reactNo', by: pr.chooser }); continue; }
+        break;
+      }
+      return { st, av, monkey, offered };
+    };
+    const ctrl = run(false);
+    if (!ctrl || !ctrl.offered) continue; // ใบนี้ไม่เปิดหน้าต่างเชาว์ปัญญาลิง
+    const prot = run(true);
+    ok(prot && !prot.offered, `${g.code} ${g.name}: เชาว์ปัญญาลิง not offered vs protected Avatar`);
+    ok(!prot.st.inst[prot.av].nullifyUntilEOT, `${g.code}: protected Avatar keeps its abilities`);
+    // ตรงไปที่ op: ถ้าหลุดเข้ามาก็ต้องไม่มีผล
+    act(ctrl.st, { type: 'chooseTarget', k: ctrl.monkey, by: 'B' });
+    { let n = 0; while ((ctrl.st.prompts || []).length && ctrl.st.prompts[0].kind === 'react' && n++ < 6) act(ctrl.st, { type: 'reactNo', by: ctrl.st.prompts[0].chooser }); }
+    const ctrlLog = (ctrl.st.log || []).map(x => x.t).join('\n');
+    ok(!!ctrl.st.inst[ctrl.av].nullifyUntilEOT || /สูญเสียความสามารถ/.test(ctrlLog), `${g.code}: control (no hero) still nullified by เชาว์ปัญญาลิง`);
+    if (++tested >= 2) break;
+  }
+  ok(tested > 0, 'found green Avatar that opens เชาว์ปัญญาลิง window');
+}
+
 // หมดเวลาหลังจบเทิร์นต่อไปของฝ่ายตรงข้าม
 {
   const { st, av } = setup();

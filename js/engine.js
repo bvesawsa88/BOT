@@ -5446,7 +5446,10 @@
   function offerAbilityReact(st, fx, activator, avatarK, pending) {
     const opp = other(activator);
     if (abilitiesNullified(st, avatarK)) return false; // ถูก nullify อยู่แล้ว — ไม่ต้องถามซ้ำตอนใช้ความสามารถที่ไม่มีแล้ว
+    // วีรชนชีวภาพ ฯลฯ: Avatar ไม่รับผล Magic ฝ่ายตรงข้าม — เชาว์ปัญญาลิง (Magic จากมือ) ใช้กับใบนี้ไม่ได้
+    const immune = isImmuneOppMagicTarget(st, avatarK);
     const options = collectReactOptions(st, opp, 'enemyActivateAbility', null, { targetK: avatarK })
+      .filter(k => !(immune && st.inst[k] && st.inst[k].type === 'Magic'))
       .concat((st.zones[opp + '.avatar'] || []).filter(k => k !== avatarK && fieldAbilityReactAb(st, opp, k)));
     if (!options.length) return false;
     const rab = abilitiesOf(st.inst[options[0]].code, 'enemyActivateAbility')[0];
@@ -9692,7 +9695,7 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
           doMove(st, ctx.src, ctx.owner + '.magic', null, fx);
           c.faceUp = true;
           c.tapped = false;
-          addLog(st, ctx.owner, `จุติ ${c.name}: ย้ายไป Magic Zone (ใช้ความสามารถจาก Magic Zone ได้)`);
+          addLog(st, ctx.owner, `${c.name}: ย้ายไป Magic Zone (ใช้ความสามารถจาก Magic Zone ได้)`);
           fx.snd = 'place';
         }
       } else if (ac.op === 'summonSelfFromMagic') {
@@ -12277,6 +12280,11 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
         fx.snd = 'draw';
       } else if (ac.op === 'nullifyTriggerAvatarUntilEOT') {
         const t = ctx.triggerSource || ctx.target;
+        const srcIsMagic = st.inst[ctx.src] && st.inst[ctx.src].type === 'Magic';
+        if (t && st.inst[t] && srcIsMagic && ownerOf(st, t) !== ctx.owner && isImmuneOppMagicTarget(st, t)) {
+          addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ${nameOf(st, t)} ไม่รับผล Magic ฝ่ายตรงข้าม — ไม่มีผล`);
+          return;
+        }
         if (t && st.inst[t]) {
           st.inst[t].nullifyUntilEOT = true;
           addLog(st, 'S', `เอฟเฟกต์ ${nameOf(st, ctx.src)}: ${nameOf(st, t)} สูญเสียความสามารถจนจบเทิร์น — ความสามารถที่กำลังใช้ถูกยกเลิก`);
@@ -12600,9 +12608,9 @@ function applySelfPowerBuffsFromAb(st, k, ab, logLabel) {
     if (!ps || !ps.k) return;
     if (!st.inst[ps.k]) return;
     const z = zoneOf(st, ps.k) || '';
-    // เทคจุติ: โดนอุบัติเหตุทำลายแล้วยังทำงาน (อาจอยู่นรกแล้ว)
-    if (!z.endsWith('.avatar') && !z.endsWith('.hell') && !z.endsWith('.dark')) return;
-    if (z.endsWith('.hell') || z.endsWith('.dark'))
+    // เทคจุติ: โดนอุบัติเหตุทำลายแล้วยังทำงาน (อาจอยู่นรกแล้ว หรือย้ายไป Magic Zone ด้วยคำสั่งเสีย เช่น ผู้คุมกฎแห่งภาคีมะม่วง)
+    if (!z.endsWith('.avatar') && !z.endsWith('.hell') && !z.endsWith('.dark') && !z.endsWith('.magic')) return;
+    if (!z.endsWith('.avatar'))
       addLog(st, 'S', `จุติ ${nameOf(st, ps.k)}: ยังทำงานหลังโดนอุบัติเหตุ`);
     // หลังหน้าต่างอุบัติเหตุจบ — ยังต้องถาม React ขัดจุติ (Hypersense / เชาว์ปัญญาลิง)
     runAvatarSummonedAbilities(st, fx, ps.k, ps.owner, ps.opts || {});
