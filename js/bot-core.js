@@ -129,6 +129,11 @@
           if (fx && fx.deny) break;
           continue;
         }
+        if (s.pending && s.pending.by === foe && s.pending.target === me) {
+          fx = step({ type: 'resolveAttack', by: me });
+          if (fx && fx.deny) break;
+          continue;
+        }
         break;
       }
       return s;
@@ -136,9 +141,18 @@
     function botEval(s) {
       return AI.evalPosition(s, me);
     }
+    /** React ที่ใช้เมื่อไหร่ก็ได้ — ใช้ถ้าผลจำลองดีกว่าไม่ใช้เกินค่าที่เก็บไว้ในมือ */
+    const REACT_HOLD_MARGIN = 20;
+    function botReactWorth(k) {
+      const yes = botSimAction({ type: 'chooseTarget', k, by: me });
+      if (!yes) return false;
+      const no = botSimAction({ type: 'reactNo', by: me });
+      if (!no) return true;
+      return botEval(yes) >= botEval(no) + REACT_HOLD_MARGIN;
+    }
     function botLookaheadPick(cands) {
       if (!cands.length) return {};
-      const hard = isHard();
+      const hard = level() !== 'easy';
       return U.chooseAction(st, me, cands, {
         sim: hard ? botSimAction : null,
         evalPos: hard ? botEval : null,
@@ -636,7 +650,8 @@
       if (botTryLosingLine()) return true;
       if (lv !== 'easy' && AI.boardLosing(st, me)) {
         const hasEggBoard = (st.zones[me + '.avatar'] || []).some(k => botHasEgg(k) || /มะเฟือง/.test((st.inst[k] && st.inst[k].name) || ''));
-        if (hasEggBoard && !(AI.finishComboReady(st, me)))
+        // เด็คมะเฟือง: เตะไข่ทีละใบ ไม่ปูบอร์ดเพิ่ม · เด็คอื่นยังต้องลงตัวกันบอร์ดตามปกติ
+        if (hasEggBoard && botArch() === AI.ARCH.FOREST && !(AI.finishComboReady(st, me)))
           return false;
       }
       // แลนด์เป้าหมายยังไม่อยู่บนสนาม — วางก่อนลงอย่างอื่น
@@ -1026,6 +1041,11 @@
           return;
         }
         const pick = (pr.options && pr.options[0]) || pr.src;
+        // React ทั่วไป: จำลองใช้/ไม่ใช้ แล้วใช้เมื่อกระดานดีขึ้นชัดเจน (เก็บไว้ยังมีค่าในมือ)
+        if (pick && level() !== 'easy' && pr.mode === 'runActions' && !botReactWorth(pick)) {
+          botSend({ type: 'reactNo', by: me });
+          return;
+        }
         if (pick) {
           if (!botSend({ type: 'chooseTarget', k: pick, by: me }))
             botSend({ type: 'reactNo', by: me });
