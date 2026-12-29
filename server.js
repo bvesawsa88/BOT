@@ -2264,19 +2264,21 @@ function shutdown(sig) {
 /* Keep-alive สำหรับ Render แพ็กเกจฟรี: ไม่มีคำขอเข้า 15 นาที → เซิร์ฟเวอร์หลับ
    เรียก URL สาธารณะของตัวเองทุก 10 นาที (ต้องวิ่งผ่าน proxy ของ Render ถึงจะนับเป็น traffic)
    Render ตั้ง RENDER_EXTERNAL_URL ให้อัตโนมัติ · ปิดได้ด้วย KEEP_ALIVE=0 · ใช้ URL อื่นได้ด้วย KEEP_ALIVE_URL */
-(function startKeepAlive() {
-  const base = String(process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
-  if (!base || String(process.env.KEEP_ALIVE || '') === '0') return;
-  const url = base + '/api/version?keepalive=1';
-  const ping = () => {
-    https.get(url, { timeout: 20000 }, (r) => { r.resume(); })
-      .on('timeout', function () { this.destroy(); })
-      .on('error', (e) => console.warn('[keep-alive]', e.message || e));
-  };
-  const t = setInterval(ping, 10 * 60 * 1000);
-  if (t.unref) t.unref();
-  console.log('[keep-alive] ping ' + url + ' ทุก 10 นาที');
-})();
+/* ปิดไว้ (2026-12-29): ให้เซิร์ฟเวอร์หลับเมื่อไม่มีคนใช้ แล้วตื่นเองเมื่อมีคนเปิดเว็บ (ครั้งแรกอาจรอราว 1 นาที)
+   อยากกลับไปปลุกตลอด → เอา // ด้านล่างออก */
+// (function startKeepAlive() {
+//   const base = String(process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
+//   if (!base || String(process.env.KEEP_ALIVE || '') === '0') return;
+//   const url = base + '/api/version?keepalive=1';
+//   const ping = () => {
+//     https.get(url, { timeout: 20000 }, (r) => { r.resume(); })
+//       .on('timeout', function () { this.destroy(); })
+//       .on('error', (e) => console.warn('[keep-alive]', e.message || e));
+//   };
+//   const t = setInterval(ping, 10 * 60 * 1000);
+//   if (t.unref) t.unref();
+//   console.log('[keep-alive] ping ' + url + ' ทุก 10 นาที');
+// })();
 
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
